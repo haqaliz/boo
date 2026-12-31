@@ -3,6 +3,43 @@ import Testing
 @testable import Boo
 
 struct BooTabsTests {
+    @Test func paneLayoutsKeepTheirOrderWhenGivenCommands() {
+        let layout = BooPaneLayout.split(
+            sideBySide: true,
+            first: .split(sideBySide: false, first: .pane(directory: "/a", command: ""), second: .pane(directory: "/b", command: "")),
+            second: .pane(directory: "/c", command: ""))
+        let filled = layout.with(commands: ["1", "2", "3"])
+        #expect(filled.panes.map(\.directory) == ["/a", "/b", "/c"])
+        #expect(filled.panes.map(\.command) == ["1", "2", "3"])
+    }
+
+    @Test func worktreeBranchesCannotSmuggleShellText() {
+        #expect(BooWorktree.isValid(branch: "feat/thing_2.0"))
+        for bad in ["", "-x", "a b", "a;rm", "a$(x)", "../a", "a/"] {
+            #expect(!BooWorktree.isValid(branch: bad), "\(bad)")
+        }
+        #expect(BooWorktree.command(repository: "/r/app", branch: "feat/x").contains("/r/app-worktrees/feat-x"))
+    }
+
+    @Test func snippetsFillParametersAndCannotPressReturn() {
+        let snippet = BooSnippet(name: "n", command: "git checkout {branch} && echo ${HOME} {branch} {remote}")
+        #expect(snippet.parameters == ["branch", "remote"])
+        #expect(snippet.text(["branch": "a\nrm -rf x\u{1b}", "remote": "o"]) == "git checkout arm -rf x && echo ${HOME} arm -rf x o")
+        #expect(BooSnippet(name: "n", command: "ls\n").text([:]) == "ls")
+    }
+
+    @Test func profilesMatchFoldersAndSSHHosts() {
+        let folder = BooProfile(folder: "/w/prod", color: "Red")
+        #expect(folder.matches(folder: "/w/prod/api", host: nil))
+        #expect(!folder.matches(folder: "/w/production", host: nil))
+        #expect(folder.tabColor == .red)
+        #expect(BooProfile(host: "prod-*", color: "red").matches(folder: "/", host: "prod-1"))
+        #expect(BooProfile.sshHost(["/usr/bin/ssh", "-p", "22", "-v", "root@prod-1"]) == "prod-1")
+        #expect(BooProfile.sshHost(["ssh", "-p22", "-i", "key", "ssh://me@h:2200"]) == "h")
+        #expect(BooProfile.sshHost(["scp", "a", "b"]) == nil)
+        #expect(BooProfile.arguments(of: Int(ProcessInfo.processInfo.processIdentifier)).isEmpty == false)
+    }
+
     @Test func outputFilterSkipsBlankLinesAndKeepsTheNewest() {
         #expect(BooOutputFilter.lines("a\r\n\n  \nb") == ["a", "b"])
         #expect(BooOutputFilter.lines((1...2500).map(String.init).joined(separator: "\n")).first == "501")

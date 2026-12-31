@@ -533,6 +533,9 @@ private struct BooSidebar: View {
             guard let window = controller?.window, let boo = controller?.boo else { return }
             store.newTabInNewGroup(from: window, boo: boo)
         }
+        Button("New Worktree Tab…") {
+            if let controller { BooWorktree.ask(from: controller) }
+        }
         Button("New Tab Config…") {
             if let controller { store.newConfig(from: controller) }
         }
@@ -584,7 +587,13 @@ private struct BooSidebar: View {
                       },
                       menu: { groupMenu(group) })
                 .contextMenu { groupMenu(group) }
+                .draggable("group:" + group.id.uuidString)
                 .dropDestination(for: String.self) { items, _ in
+                    if let moving = items.first?.split(separator: ":").last.flatMap({ UUID(uuidString: String($0)) }),
+                       let window = controller?.window {
+                        store.moveGroup(moving, before: group.id, in: window)
+                        return true
+                    }
                     guard let window = dragged(items) else { return false }
                     store.setGroup(group.id, of: window)
                     return true

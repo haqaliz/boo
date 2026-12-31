@@ -58,11 +58,13 @@ Built on the shell integration marks, without replacing the shell's editor.
 
 ## M5: Workspaces
 
-- [ ] Tab configs with split layouts and a command per pane
-- [ ] Worktree config: branch name in, worktree and tab out
-- [ ] Parameterized command snippets in the command palette, per repo or personal
-- [ ] Profiles that switch by folder or SSH host
-- [ ] Drag to reorder groups
+- [x] Tab configs keep split layouts, with a command per pane (split sizes are not kept)
+- [x] New Worktree Tab: branch name in, worktree and tab out
+- [x] Snippets with `{parameters}` in the command palette, from `~/.config/boo/snippets.json`
+      and a repository's `.boo/snippets.json`; typed, never run
+- [x] Tab color by folder or SSH host, from `~/.config/boo/profiles.json`
+- [x] Drag a group's header onto another to reorder
+- [ ] Profiles that change theme or font, not only the tab color
 
 ## M6: Ship it
 

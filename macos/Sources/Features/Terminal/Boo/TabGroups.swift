@@ -19,8 +19,11 @@ struct BooTabConfig: Codable, Identifiable {
     var directory: String
     var command: String
     var color: TerminalTabColor
+    /// Set when the config has splits; the folder and command above are then unused.
+    var layout: BooPaneLayout?
 
     var surface: Boo.SurfaceConfiguration {
+        if let layout { return layout.surface }
         var surface = Boo.SurfaceConfiguration()
         let path = (directory as NSString).expandingTildeInPath
         if !path.isEmpty { surface.workingDirectory = path }
@@ -105,16 +108,24 @@ final class BooStore: ObservableObject {
         controller.titleOverride = config.name
         window.tabColor = config.color
         arrangeLater(window)
+        if let layout = config.layout {
+            // Splits need the new tab's first pane to be on screen.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                guard let view = controller.surfaceTree.first(where: { _ in true }) else { return }
+                layout.build(at: view, in: controller)
+            }
+        }
     }
 
     /// Asks for a config, prefilled from the current tab. Reusing a name replaces that config.
     func newConfig(from controller: TerminalController) {
         let window = controller.window as? TerminalWindow
-        let fields = [
-            ("Name", controller.titleOverride ?? ""),
-            ("Folder", controller.focusedSurface?.pwd ?? ""),
-            ("Command", ""),
-        ].map { label, value in
+        // A split tab asks for one command per pane; folders come from the panes themselves.
+        let layout = controller.surfaceTree.isSplit ? BooPaneLayout(controller.surfaceTree.root) : nil
+        let rows: [(String, String)] = layout.map { layout in
+            layout.panes.map { ("Command in \(($0.directory as NSString).abbreviatingWithTildeInPath)", "") }
+        } ?? [("Folder", controller.focusedSurface?.pwd ?? ""), ("Command", "")]
+        let fields = ([("Name", controller.titleOverride ?? "")] + rows).map { label, value in
             let field = NSTextField(string: value)
             field.placeholderString = label
             field.setAccessibilityLabel(label)
@@ -138,9 +149,10 @@ final class BooStore: ObservableObject {
         configs.removeAll { $0.name == name }
         configs.append(BooTabConfig(
             name: name,
-            directory: fields[1].stringValue,
-            command: fields[2].stringValue,
-            color: window?.tabColor ?? .none))
+            directory: layout == nil ? fields[1].stringValue : "",
+            command: layout == nil ? fields[2].stringValue : "",
+            color: window?.tabColor ?? .none,
+            layout: layout?.with(commands: fields.dropFirst().map(\.stringValue))))
     }
 
     func newTabInNewGroup(from parent: NSWindow, boo: Boo.App) {
@@ -253,6 +265,16 @@ final class BooStore: ObservableObject {
         guard let from = blocks.firstIndex(where: { groupID(of: $0[0]) == id }),
               blocks.indices.contains(from + offset) else { return }
         blocks.swapAt(from, from + offset)
+        apply(blocks.flatMap { $0 }, to: window)
+    }
+
+    /// Puts a group where another one is now.
+    func moveGroup(_ id: UUID, before target: UUID, in window: NSWindow) {
+        var blocks = blocks(of: window)
+        guard id != target,
+              let from = blocks.firstIndex(where: { groupID(of: $0[0]) == id }),
+              let to = blocks.firstIndex(where: { groupID(of: $0[0]) == target }) else { return }
+        blocks.insert(blocks.remove(at: from), at: to)
         apply(blocks.flatMap { $0 }, to: window)
     }
 

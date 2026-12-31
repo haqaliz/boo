@@ -232,6 +232,7 @@ class AppDelegate: NSObject,
         // Boo: Boo's updater stays off, it would replace Boo with stock Boo.
         BooTabsMenu.shared.install()
         BooLinkHandler.shared.install()
+        BooProfiles.shared.install()
 
         // Register our service provider. This must happen after everything is initialized.
         NSApp.servicesProvider = ServiceProvider()
