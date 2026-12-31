@@ -260,9 +260,17 @@ struct BooPaneRing: View {
     let isSplit: Bool
 
     @ObservedObject private var activity = BooActivity.shared
+    @ObservedObject private var store = BooStore.shared
+
+    private var broadcasting: Bool {
+        BooActivity.surface(surface)?.window.map { store.broadcasting.contains(ObjectIdentifier($0)) } == true
+    }
 
     var body: some View {
-        if isSplit, let pane = activity.panes[surface], pane.unread {
+        if isSplit && broadcasting {
+            Rectangle().strokeBorder(Color.red, lineWidth: 2).allowsHitTesting(false)
+                .accessibilityLabel("Typing goes to all panes")
+        } else if isSplit, let pane = activity.panes[surface], pane.unread {
             Rectangle()
                 .strokeBorder(pane.state == .idle ? Color.accentColor : pane.state.color, lineWidth: 2)
                 .allowsHitTesting(false)

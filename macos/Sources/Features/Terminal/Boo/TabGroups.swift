@@ -51,6 +51,10 @@ final class BooStore: ObservableObject {
     @Published var editing: Target?
     @Published var query = ""
     @Published var revision = 0
+    /// The window showing the tab switcher.
+    @Published var switching: ObjectIdentifier?
+    /// Windows where typing goes to every split.
+    @Published var broadcasting: Set<ObjectIdentifier> = []
 
     private var lastClick: (target: Target, time: TimeInterval)?
 

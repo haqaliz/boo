@@ -3,6 +3,22 @@ import Testing
 @testable import Boo
 
 struct BooTabsTests {
+    @Test func linksAcceptOnlyKnownShapes() throws {
+        func link(_ text: String) -> BooLink? { URL(string: text).flatMap(BooLink.init) }
+        #expect(link("boo://tab?dir=/tmp/a%20b") == .tab(directory: "/tmp/a b"))
+        #expect(link("boo://config/Dev%20server") == .config(name: "Dev server"))
+        #expect(link("boo://group/work") == .group(name: "work"))
+        #expect(link("boo://tab?dir=relative") == nil)
+        #expect(link("boo://config/") == nil)
+        #expect(link("boo://run?cmd=ls") == nil)
+        #expect(link("https://config/x") == nil)
+    }
+
+    @Test func switcherFindsTheLatestLineOfOutput() {
+        #expect(BooSwitcher.lastLine(containing: "error", in: "Error one\r\nok\n  error two  \n") == "error two")
+        #expect(BooSwitcher.lastLine(containing: "nope", in: "a\nb") == nil)
+    }
+
     @Test func savedOutputCannotCarryEscapeSequences() {
         #expect(BooPaneSession.clean("a\u{1b}]0;x\u{07}\nb\tc\u{9b}\r\n  \n\n") == "a]0;x\nb\tc")
         #expect(BooPaneSession.clean(String(repeating: "x\n", count: 3000)).split(separator: "\n").count == 2000)

@@ -41,10 +41,10 @@ The reason to leave Warp should not be losing this.
 
 ## M3: Find and drive
 
-- [ ] Switcher: fuzzy search every tab by title, folder, branch, status
-- [ ] Search output across all tabs
-- [ ] `boo` CLI and `boo://` links to open a tab, config or group
-- [ ] Type into all panes of a tab
+- [x] Switcher (⌘P): find any pane by title, folder, branch or status
+- [x] Search output across all tabs, in the same switcher
+- [x] `boo://` links to open a folder, config or group, after confirming (`open boo://…` from scripts)
+- [x] Type into all panes of a tab (View menu; red border while on; keys only, not paste)
 
 ## M4: Command blocks, lightly
 

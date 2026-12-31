@@ -64,14 +64,34 @@ final class BooTabsMenu: NSObject, NSMenuItemValidation {
         unread.keyEquivalentModifierMask = [.command, .shift]
         unread.target = self
         view.insertItem(unread, at: 1)
-        view.insertItem(.separator(), at: 2)
+        let switcher = NSMenuItem(title: "Switch Tab…", action: #selector(showSwitcher), keyEquivalent: "p")
+        switcher.target = self
+        view.insertItem(switcher, at: 2)
+        let broadcast = NSMenuItem(title: "Type into All Panes", action: #selector(toggleBroadcast), keyEquivalent: "")
+        broadcast.target = self
+        view.insertItem(broadcast, at: 3)
+        view.insertItem(.separator(), at: 4)
     }
 
     @objc private func toggle() { BooTabs.toggle() }
 
+    @objc private func showSwitcher() {
+        BooStore.shared.switching = NSApp.keyWindow.map(ObjectIdentifier.init)
+    }
+
+    @objc private func toggleBroadcast() {
+        guard let window = NSApp.keyWindow else { return }
+        BooStore.shared.broadcasting.formSymmetricDifference([ObjectIdentifier(window)])
+    }
+
     @objc private func jump() { BooActivity.shared.jumpToLatestUnread() }
 
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        if item.action == #selector(toggleBroadcast) {
+            item.state = NSApp.keyWindow.map { BooStore.shared.broadcasting.contains(ObjectIdentifier($0)) } == true ? .on : .off
+            let controller = NSApp.keyWindow?.windowController as? BaseTerminalController
+            return item.state == .on || controller?.surfaceTree.isSplit == true
+        }
         guard item.action == #selector(toggle) else { return true }
         item.state = BooTabs.isVertical ? .on : .off
         return true
@@ -85,10 +105,21 @@ struct BooLayout<Content: View>: View {
 
     @AppStorage(BooTabs.verticalKey, store: .boo) private var vertical = false
 
+    @ObservedObject private var store = BooStore.shared
+
     var body: some View {
         HStack(spacing: 0) {
             if vertical, let controller { BooSidebar(controller: controller) }
             content
+        }
+        .overlay {
+            if let window = controller?.window, store.switching == ObjectIdentifier(window) {
+                BooSwitcher(isPresented: Binding(get: { true }, set: { shown in
+                    guard !shown else { return }
+                    store.switching = nil
+                    if let view = controller?.focusedSurface { Boo.moveFocus(to: view) }
+                }))
+            }
         }
     }
 }

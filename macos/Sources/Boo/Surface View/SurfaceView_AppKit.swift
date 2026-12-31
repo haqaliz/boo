@@ -1119,6 +1119,8 @@ extension Boo {
         }
 
         override func keyDown(with event: NSEvent) {
+            BooBroadcast.forward(event, from: self) { $0.keyDown(with: event) }
+
             guard let surface = self.surface else {
                 self.interpretKeyEvents([event])
                 return
@@ -1290,6 +1292,7 @@ extension Boo {
         }
 
         override func keyUp(with event: NSEvent) {
+            BooBroadcast.forward(event, from: self) { $0.keyUp(with: event) }
             _ = keyAction(BOO_ACTION_RELEASE, event: event)
         }
 
