@@ -61,6 +61,11 @@ class TerminalWindow: NSWindow {
 
     /// The color assigned to this window's tab. Setting this updates the tab color indicator
     /// and marks the window's restorable state as dirty.
+    /// Boo: the sidebar group this tab belongs to.
+    var booGroup: UUID? {
+        didSet { invalidateRestorableState() }
+    }
+
     var tabColor: TerminalTabColor = .none {
         didSet {
             guard tabColor != oldValue else { return }
@@ -220,6 +225,7 @@ class TerminalWindow: NSWindow {
             tabBarDidDisappear()
         }
         viewModel.isMainWindow = true
+        applyBooTabLayout()
     }
 
     override func resignMain() {
@@ -260,6 +266,7 @@ class TerminalWindow: NSWindow {
         // it. This has been verified to work on macOS 12 to 26
         if isTabBar(childViewController) {
             childViewController.identifier = Self.tabBarIdentifier
+            childViewController.isHidden = BooTabs.isVertical
             tabBarDidAppear()
         }
     }
@@ -273,6 +280,13 @@ class TerminalWindow: NSWindow {
     }
 
     // MARK: Tab Bar
+
+    /// Boo: the native tab bar is hidden while the vertical sidebar replaces it.
+    func applyBooTabLayout() {
+        for accessory in titlebarAccessoryViewControllers where accessory.identifier == Self.tabBarIdentifier {
+            accessory.isHidden = BooTabs.isVertical
+        }
+    }
 
     /// This identifier is attached to the tab bar view controller when we detect it being
     /// added.

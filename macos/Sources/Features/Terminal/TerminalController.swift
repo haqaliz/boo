@@ -729,6 +729,7 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
         }
 
         cancelPendingInitialPresentation()
+        BooStore.shared.remember(self)
 
         // Undo
         if let undoManager, let undoState {
@@ -1027,6 +1028,7 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
         let tabIndex: Int?
         weak var tabGroup: NSWindowTabGroup?
         let tabColor: TerminalTabColor
+        let booGroup: UUID?
     }
 
     convenience init(_ ghostty: Ghostty.App, with undoState: UndoState) {
@@ -1038,6 +1040,7 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
             window.setFrame(undoState.frame, display: true)
             if let terminalWindow = window as? TerminalWindow {
                 terminalWindow.tabColor = undoState.tabColor
+                terminalWindow.booGroup = undoState.booGroup
             }
 
             // If we have a tab group and index, restore the tab to its original position
@@ -1082,7 +1085,8 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
             focusedSurface: focusedSurface?.id,
             tabIndex: window.tabGroup?.windows.firstIndex(of: window),
             tabGroup: window.tabGroup,
-            tabColor: (window as? TerminalWindow)?.tabColor ?? .none)
+            tabColor: (window as? TerminalWindow)?.tabColor ?? .none,
+            booGroup: (window as? TerminalWindow)?.booGroup)
     }
 
     // MARK: - NSWindowController
@@ -1114,14 +1118,20 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
 
         // Initialize our content view to the SwiftUI root
         let container = TerminalViewContainer {
-            TerminalView(ghostty: ghostty, viewModel: self, delegate: self)
+            BooLayout(controller: self) {
+                TerminalView(ghostty: ghostty, viewModel: self, delegate: self)
+            }
         }
 
         // Set the initial content size on the container so that
         // intrinsicContentSize returns the correct value immediately,
         // without waiting for @FocusedValue to propagate through the
         // SwiftUI focus chain.
-        container.initialContentSize = focusedSurface?.initialSize
+        container.initialContentSize = focusedSurface?.initialSize.map {
+            let stored = UserDefaults.ghostty.object(forKey: BooTabs.widthKey) as? Double
+            let sidebar = BooTabs.isVertical ? stored ?? BooTabs.defaultWidth : 0
+            return NSSize(width: $0.width + sidebar, height: $0.height)
+        }
 
         window.contentView = container
 

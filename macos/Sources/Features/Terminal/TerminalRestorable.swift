@@ -76,6 +76,9 @@ final class TerminalRestorableState: TerminalRestorable {
     var titleOverride: String? {
         internalState.titleOverride
     }
+    var booGroup: UUID? {
+        internalState.booGroup
+    }
 
     /// Internal State we use to perform unit tests
     ///
@@ -167,6 +170,8 @@ class TerminalWindowRestoration: NSObject, NSWindowRestoration {
         if let tabColor = state.tabColor {
             (window as? TerminalWindow)?.tabColor = tabColor
         }
+
+        (window as? TerminalWindow)?.booGroup = state.booGroup
 
         // Restore the tab title override
         c.titleOverride = state.titleOverride

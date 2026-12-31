@@ -229,8 +229,8 @@ class AppDelegate: NSObject,
         // Initial config loading
         ghosttyConfigDidChange(config: ghostty.config)
 
-        // Start our update checker.
-        updateController.startUpdater()
+        // Boo: Ghostty's updater stays off, it would replace Boo with stock Ghostty.
+        BooTabsMenu.shared.install()
 
         // Register our service provider. This must happen after everything is initialized.
         NSApp.servicesProvider = ServiceProvider()
@@ -1005,7 +1005,7 @@ class AppDelegate: NSObject,
     }
 
     @IBAction func checkForUpdates(_ sender: Any?) {
-        updateController.checkForUpdates()
+        // Boo: updates come from merging upstream releases, not from Ghostty's feed.
         // UpdateSimulator.happyPath.simulate(with: updateViewModel)
     }
 
