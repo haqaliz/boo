@@ -19,6 +19,10 @@ enum BooTabs {
 
     static func toggle() {
         UserDefaults.boo.set(!isVertical, forKey: verticalKey)
+        apply()
+    }
+
+    static func apply() {
         for window in NSApp.windows { (window as? TerminalWindow)?.applyBooTabLayout() }
     }
 
@@ -83,6 +87,10 @@ final class BooTabsMenu: NSObject, NSMenuItemValidation {
             view.insertItem(item, at: 5 + index)
         }
         view.insertItem(.separator(), at: 8)
+        let settings = NSMenuItem(title: "Sidebar Settings…", action: #selector(showSettings), keyEquivalent: "")
+        settings.target = self
+        view.insertItem(settings, at: 9)
+        view.insertItem(.separator(), at: 10)
     }
 
     @objc private func toggle() { BooTabs.toggle() }
@@ -108,6 +116,8 @@ final class BooTabsMenu: NSObject, NSMenuItemValidation {
         guard let window = NSApp.keyWindow else { return }
         withOutput { BooStore.shared.filtering = (ObjectIdentifier(window), BooOutputFilter.lines($0)) }
     }
+
+    @objc private func showSettings() { BooSettingsView.show() }
 
     @objc private func showSwitcher() {
         BooStore.shared.switching = NSApp.keyWindow.map(ObjectIdentifier.init)

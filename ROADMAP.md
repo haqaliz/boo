@@ -69,9 +69,10 @@ Built on the shell integration marks, without replacing the shell's editor.
 ## M6: Ship it
 
 - [ ] Pick a public name ("Boo" is taken by coder/boo, a terminal multiplexer)
-- [ ] Settings window for the sidebar and view options
-- [ ] Developer ID signing, notarization, our own update feed
-- [ ] Replace inherited artwork, site and docs that still read as Ghostty's
+- [x] Settings window for the sidebar and view options
+- [ ] Developer ID signing, notarization, our own update feed (on hold: no releases for now)
+- [x] Own README and Linux icons; release and packaging files removed
+- [ ] Replace the alternate app icons (still Ghostty's ghost art) and the Ghostty wording in `HACKING.md`
 
 ## Ideas to revisit
 
