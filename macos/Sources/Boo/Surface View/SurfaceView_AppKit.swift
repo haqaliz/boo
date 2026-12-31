@@ -1912,7 +1912,15 @@ extension Boo {
             let savedTitle = try container.decodeIfPresent(String.self, forKey: .title)
             let isUserSetTitle = try container.decodeIfPresent(Bool.self, forKey: .isUserSetTitle) ?? false
 
+            let session = uuid.flatMap { BooPaneSession.take($0) }
+            // Typed at the prompt without a newline: the user decides whether to resume.
+            config.initialInput = session?.resume
+
             self.init(app, baseConfig: config, uuid: uuid)
+
+            if let replay = session?.replay, !replay.isEmpty, let surface {
+                replay.withCString { boo_surface_restore_output(surface, $0, UInt(replay.utf8.count)) }
+            }
 
             // Restore the saved title after initialization
             if let title = savedTitle {

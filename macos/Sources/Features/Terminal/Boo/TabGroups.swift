@@ -55,14 +55,20 @@ final class BooStore: ObservableObject {
     private var lastClick: (target: Target, time: TimeInterval)?
 
     /// What is needed to reopen a closed tab. Its processes are gone; only the setup comes back.
-    struct ClosedTab {
+    struct ClosedTab: Codable {
         let directory: String?
         let title: String?
         let color: TerminalTabColor
         let group: UUID?
     }
 
-    @Published private(set) var closedTabs: [ClosedTab] = []
+    static let closedKey = "BooClosedTabs"
+
+    @Published private(set) var closedTabs: [ClosedTab] =
+        (UserDefaults.boo.data(forKey: BooStore.closedKey))
+            .flatMap { try? JSONDecoder().decode([ClosedTab].self, from: $0) } ?? [] {
+        didSet { UserDefaults.boo.set(try? JSONEncoder().encode(closedTabs), forKey: Self.closedKey) }
+    }
 
     func remember(_ controller: BaseTerminalController) {
         let window = controller.window as? TerminalWindow
@@ -71,11 +77,12 @@ final class BooStore: ObservableObject {
             title: controller.titleOverride,
             color: window?.tabColor ?? .none,
             group: window?.booGroup))
-        closedTabs = Array(closedTabs.suffix(20))
+        closedTabs = Array(closedTabs.suffix(50))
     }
 
-    func reopenClosedTab(from parent: NSWindow, boo: Boo.App) {
-        guard let tab = closedTabs.popLast() else { return }
+    func reopenClosedTab(from parent: NSWindow, boo: Boo.App, at index: Int? = nil) {
+        guard !closedTabs.isEmpty else { return }
+        let tab = closedTabs.remove(at: index ?? closedTabs.count - 1)
         var config = Boo.SurfaceConfiguration()
         config.workingDirectory = tab.directory
         guard let controller = TerminalController.newTab(boo, from: parent, withBaseConfig: config),

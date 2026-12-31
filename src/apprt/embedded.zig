@@ -2115,6 +2115,18 @@ pub const CAPI = struct {
         surface.textCallback(ptr[0..len]);
     }
 
+    /// Show saved output in a new surface, as if the program had written it.
+    ///
+    /// shortcut: assumes this runs before the shell's first output, which holds
+    /// when called right after creating the surface.
+    export fn boo_surface_restore_output(
+        surface: *Surface,
+        ptr: [*]const u8,
+        len: usize,
+    ) void {
+        surface.core_surface.io.processOutput(ptr[0..len]);
+    }
+
     /// Paste text into the terminal as if it came from the clipboard.
     /// Unlike boo_surface_text, this applies paste protection, so
     /// unsafe text (e.g. containing newlines) requests confirmation via

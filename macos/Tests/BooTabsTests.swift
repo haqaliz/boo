@@ -3,6 +3,31 @@ import Testing
 @testable import Boo
 
 struct BooTabsTests {
+    @Test func savedOutputCannotCarryEscapeSequences() {
+        #expect(BooPaneSession.clean("a\u{1b}]0;x\u{07}\nb\tc\u{9b}\r\n  \n\n") == "a]0;x\nb\tc")
+        #expect(BooPaneSession.clean(String(repeating: "x\n", count: 3000)).split(separator: "\n").count == 2000)
+        #expect(BooPaneSession(scrollback: "", resume: nil).replay == "")
+        #expect(BooPaneSession(scrollback: "a\nb", resume: nil).replay.contains("a\r\nb\r\n"))
+    }
+
+    @Test func agentsAreRecognisedByTheirExecutable() {
+        #expect(BooPaneSession.resumeCommand(executable: "/Users/u/.local/share/claude/versions/2.1.0") == "claude --continue")
+        #expect(BooPaneSession.resumeCommand(executable: "/opt/homebrew/bin/opencode") == "opencode --continue")
+        #expect(BooPaneSession.resumeCommand(executable: "/bin/zsh") == nil)
+    }
+
+    @Test func savedSessionsArePrivateAndReadOnce() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let id = UUID()
+        let session = BooPaneSession(scrollback: "hi", resume: "claude --continue")
+        BooPaneSession.write([id: session], to: directory)
+        let path = directory.appendingPathComponent(id.uuidString).path
+        #expect(try FileManager.default.attributesOfItem(atPath: path)[.posixPermissions] as? Int == 0o600)
+        #expect(BooPaneSession.take(id, from: directory) == session)
+        #expect(BooPaneSession.take(id, from: directory) == nil)
+    }
+
     @Test func activityFollowsAnAgentThroughItsStates() {
         func run(_ events: [BooEvent], watched: Bool = false) -> BooPaneActivity {
             events.reduce(BooPaneActivity()) { $0.applying($1, watched: watched) }

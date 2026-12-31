@@ -32,10 +32,12 @@ The reason to leave Warp should not be losing this.
 
 ## M2: Survive restarts
 
-- [ ] Restore groups, splits, folders and names reliably, independent of the macOS setting
-- [ ] Keep recent scrollback per pane (local only, with an off switch and secret care)
-- [ ] Offer to resume agent conversations in restored tabs
-- [ ] Longer, visible "reopen closed tab" history
+- [x] Restore groups, splits, folders and names, whatever the macOS setting says
+- [x] Keep recent scrollback per pane (local, plain text, deleted once restored; off switch)
+- [x] Offer to resume Claude Code and OpenCode in restored tabs (typed, not run)
+- [x] Longer, visible "reopen closed tab" history
+- [ ] Scrollback survives a crash too (today it is saved only on a normal quit)
+- [ ] Resume the exact conversation when two agents share a folder
 
 ## M3: Find and drive
 

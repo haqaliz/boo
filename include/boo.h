@@ -1201,6 +1201,7 @@ BOO_API bool boo_surface_key(boo_surface_t, boo_input_key_s);
 BOO_API bool boo_surface_key_is_binding(boo_surface_t,
                                                    boo_input_key_s,
                                                    boo_binding_flags_e*);
+BOO_API void boo_surface_restore_output(boo_surface_t, const char*, uintptr_t);
 BOO_API void boo_surface_text(boo_surface_t, const char*, uintptr_t);
 BOO_API void boo_surface_paste_text(boo_surface_t, const char*, uintptr_t);
 BOO_API void boo_surface_preedit(boo_surface_t, const char*, uintptr_t);

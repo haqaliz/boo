@@ -331,6 +331,7 @@ private struct BooSidebar: View {
     @ObservedObject private var store = BooStore.shared
     @ObservedObject private var activity = BooActivity.shared
     @State private var showingNotifications = false
+    @AppStorage(BooPaneSession.restoreKey, store: .boo) private var restoreScrollback = true
     @State private var dragStartWidth: Double?
     @State private var showingOptions = false
     @AppStorage(BooViewOptions.unitKey, store: .boo) private var unit = BooViewOptions.Unit.tabs
@@ -475,6 +476,16 @@ private struct BooSidebar: View {
             store.reopenClosedTab(from: window, boo: boo)
         }
         .disabled(store.closedTabs.isEmpty)
+        Menu("Recently Closed") {
+            ForEach(Array(store.closedTabs.enumerated().reversed()), id: \.offset) { index, tab in
+                Button(tab.title ?? (tab.directory as NSString?)?.abbreviatingWithTildeInPath ?? "Terminal") {
+                    guard let window = controller?.window, let boo = controller?.boo else { return }
+                    store.reopenClosedTab(from: window, boo: boo, at: index)
+                }
+            }
+        }
+        .disabled(store.closedTabs.isEmpty)
+        Toggle("Restore Scrollback After Quit", isOn: $restoreScrollback)
     }
 
     private func dragged(_ items: [String]) -> NSWindow? {

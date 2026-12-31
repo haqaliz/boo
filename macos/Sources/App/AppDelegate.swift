@@ -420,6 +420,12 @@ class AppDelegate: NSObject,
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        if boo.config.windowSaveState == "never" {
+            BooPaneSession.write([:])
+        } else {
+            BooPaneSession.saveAll()
+        }
+
         // We have no notifications we want to persist after death,
         // so remove them all now. In the future we may want to be
         // more selective and only remove surface-targeted notifications.
@@ -817,9 +823,9 @@ class AppDelegate: NSObject,
         // state restoration system.
         switch config.windowSaveState {
         case "never": UserDefaults.boo.setValue(false, forKey: "NSQuitAlwaysKeepsWindows")
-        case "always": UserDefaults.boo.setValue(true, forKey: "NSQuitAlwaysKeepsWindows")
-        case "default": fallthrough
-        default: UserDefaults.boo.removeObject(forKey: "NSQuitAlwaysKeepsWindows")
+        // Boo restores by default, whatever the macOS "close windows when quitting" setting says.
+        case "always", "default": fallthrough
+        default: UserDefaults.boo.setValue(true, forKey: "NSQuitAlwaysKeepsWindows")
         }
 
         // Sync our auto-update settings. If SUEnableAutomaticChecks (in our Info.plist) is
