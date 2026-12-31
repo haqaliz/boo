@@ -20,20 +20,20 @@ except ImportError as error:
 
 
 def load_native_manifest(path: Path) -> bytes:
-    """Call ghostty_type_json in a native shared library."""
+    """Call boo_type_json in a native shared library."""
     library = ctypes.CDLL(str(path.resolve()))
-    type_json = library.ghostty_type_json
+    type_json = library.boo_type_json
     type_json.argtypes = ()
     type_json.restype = ctypes.c_char_p
 
     result = type_json()
     if result is None:
-        raise RuntimeError("ghostty_type_json returned NULL")
+        raise RuntimeError("boo_type_json returned NULL")
     return result
 
 
 def load_wasm_manifest(path: Path) -> bytes:
-    """Call ghostty_type_json and read its result from WebAssembly memory."""
+    """Call boo_type_json and read its result from WebAssembly memory."""
     try:
         import wasmtime
     except ImportError as error:
@@ -48,13 +48,13 @@ def load_wasm_manifest(path: Path) -> bytes:
     instance = wasmtime.Instance(store, module, [])
     exports = instance.exports(store)
     memory = exports["memory"]
-    type_json = exports["ghostty_type_json"]
+    type_json = exports["boo_type_json"]
 
     pointer = type_json(store)
     data = memory.read(store, pointer, memory.data_len(store))
     terminator = data.find(b"\0")
     if terminator < 0:
-        raise RuntimeError("ghostty_type_json result is not NUL terminated")
+        raise RuntimeError("boo_type_json result is not NUL terminated")
     return bytes(data[:terminator])
 
 
@@ -67,7 +67,7 @@ def load_manifest(path: Path) -> dict[str, Any]:
     )
     value = json.loads(encoded)
     if not isinstance(value, dict):
-        raise ValueError("ghostty_type_json did not return a JSON object")
+        raise ValueError("boo_type_json did not return a JSON object")
     return value
 
 

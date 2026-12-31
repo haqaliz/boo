@@ -6,13 +6,13 @@ const DBus = @import("DBus.zig");
 
 /// Use a D-Bus method call to toggle the quick terminal on GTK.
 ///
-/// `ghostty +toggle-quick-terminal` is equivalent to the following command
+/// `boo +toggle-quick-terminal` is equivalent to the following command
 /// (on a release build):
 ///
 /// ```sh
 /// gdbus call --session \
-///   --dest com.mitchellh.ghostty \
-///   --object-path /com/mitchellh/ghostty \
+///   --dest ca.aliz.boo \
+///   --object-path /ca/aliz/boo \
 ///   --method org.gtk.Actions.Activate \
 ///   toggle-quick-terminal [] []
 /// ```

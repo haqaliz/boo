@@ -21,14 +21,14 @@ enum BooViewOptions {
 }
 
 struct BooViewOptionsPanel: View {
-    @AppStorage(BooViewOptions.unitKey, store: .ghostty) private var unit = BooViewOptions.Unit.tabs
-    @AppStorage(BooViewOptions.tabItemKey, store: .ghostty) private var tabItem = BooViewOptions.TabItem.focused
-    @AppStorage(BooViewOptions.densityKey, store: .ghostty) private var density = BooViewOptions.Density.compact
-    @AppStorage(BooViewOptions.titleKey, store: .ghostty) private var title = BooViewOptions.TitleSource.command
-    @AppStorage(BooViewOptions.metadataKey, store: .ghostty) private var metadata = BooViewOptions.Metadata.branch
-    @AppStorage(BooViewOptions.hoverKey, store: .ghostty) private var hover = true
-    @AppStorage(BooViewOptions.pullRequestKey, store: .ghostty) private var pullRequest = true
-    @AppStorage(BooViewOptions.diffKey, store: .ghostty) private var diffStats = true
+    @AppStorage(BooViewOptions.unitKey, store: .boo) private var unit = BooViewOptions.Unit.tabs
+    @AppStorage(BooViewOptions.tabItemKey, store: .boo) private var tabItem = BooViewOptions.TabItem.focused
+    @AppStorage(BooViewOptions.densityKey, store: .boo) private var density = BooViewOptions.Density.compact
+    @AppStorage(BooViewOptions.titleKey, store: .boo) private var title = BooViewOptions.TitleSource.command
+    @AppStorage(BooViewOptions.metadataKey, store: .boo) private var metadata = BooViewOptions.Metadata.branch
+    @AppStorage(BooViewOptions.hoverKey, store: .boo) private var hover = true
+    @AppStorage(BooViewOptions.pullRequestKey, store: .boo) private var pullRequest = true
+    @AppStorage(BooViewOptions.diffKey, store: .boo) private var diffStats = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {

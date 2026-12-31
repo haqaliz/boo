@@ -21,7 +21,7 @@ pub fn formatToken(buf: *TokenBuffer, token: usize) [:0]const u8 {
     return std.mem.printSentinel(buf, token_format, .{token}, 0) catch unreachable;
 }
 
-/// Get the XDG portal request path for the current Ghostty instance.
+/// Get the XDG portal request path for the current Boo instance.
 ///
 /// See https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Request.html
 /// for the protocol of the Request interface.

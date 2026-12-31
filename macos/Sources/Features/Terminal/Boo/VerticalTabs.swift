@@ -15,10 +15,10 @@ enum BooTabs {
     /// Space between the sidebar's edges and the cards of tabs view.
     static let cardMargin = 8.0
 
-    static var isVertical: Bool { UserDefaults.ghostty.bool(forKey: verticalKey) }
+    static var isVertical: Bool { UserDefaults.boo.bool(forKey: verticalKey) }
 
     static func toggle() {
-        UserDefaults.ghostty.set(!isVertical, forKey: verticalKey)
+        UserDefaults.boo.set(!isVertical, forKey: verticalKey)
         for window in NSApp.windows { (window as? TerminalWindow)?.applyBooTabLayout() }
     }
 
@@ -76,7 +76,7 @@ struct BooLayout<Content: View>: View {
     weak var controller: TerminalController?
     @ViewBuilder let content: Content
 
-    @AppStorage(BooTabs.verticalKey, store: .ghostty) private var vertical = false
+    @AppStorage(BooTabs.verticalKey, store: .boo) private var vertical = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -89,7 +89,7 @@ struct BooLayout<Content: View>: View {
 private struct BooTab: Identifiable {
     let window: NSWindow
     /// Set when viewing as panes: the split pane this row stands for.
-    let surface: Ghostty.SurfaceView?
+    let surface: Boo.SurfaceView?
     let id: String
     /// The terminal's own title, which is what renaming edits.
     let name: String
@@ -103,7 +103,7 @@ private struct BooTab: Identifiable {
     let color: TerminalTabColor
     let shortcut: String
 
-    init(_ window: NSWindow, surface: Ghostty.SurfaceView? = nil, first: Bool = true, summary: Bool = false) {
+    init(_ window: NSWindow, surface: Boo.SurfaceView? = nil, first: Bool = true, summary: Bool = false) {
         let controller = window.windowController as? BaseTerminalController
         self.window = window
         self.surface = surface
@@ -318,18 +318,18 @@ private struct BooNameField: View {
 private struct BooSidebar: View {
     weak var controller: TerminalController?
 
-    @AppStorage(BooTabs.widthKey, store: .ghostty) private var width = BooTabs.defaultWidth
+    @AppStorage(BooTabs.widthKey, store: .boo) private var width = BooTabs.defaultWidth
     @ObservedObject private var store = BooStore.shared
     @State private var dragStartWidth: Double?
     @State private var showingOptions = false
-    @AppStorage(BooViewOptions.unitKey, store: .ghostty) private var unit = BooViewOptions.Unit.tabs
-    @AppStorage(BooViewOptions.tabItemKey, store: .ghostty) private var tabItem = BooViewOptions.TabItem.focused
-    @AppStorage(BooViewOptions.densityKey, store: .ghostty) private var density = BooViewOptions.Density.compact
-    @AppStorage(BooViewOptions.titleKey, store: .ghostty) private var titleSource = BooViewOptions.TitleSource.command
-    @AppStorage(BooViewOptions.metadataKey, store: .ghostty) private var metadata = BooViewOptions.Metadata.branch
-    @AppStorage(BooViewOptions.hoverKey, store: .ghostty) private var hoverDetails = true
-    @AppStorage(BooViewOptions.pullRequestKey, store: .ghostty) private var showPullRequest = true
-    @AppStorage(BooViewOptions.diffKey, store: .ghostty) private var showDiff = true
+    @AppStorage(BooViewOptions.unitKey, store: .boo) private var unit = BooViewOptions.Unit.tabs
+    @AppStorage(BooViewOptions.tabItemKey, store: .boo) private var tabItem = BooViewOptions.TabItem.focused
+    @AppStorage(BooViewOptions.densityKey, store: .boo) private var density = BooViewOptions.Density.compact
+    @AppStorage(BooViewOptions.titleKey, store: .boo) private var titleSource = BooViewOptions.TitleSource.command
+    @AppStorage(BooViewOptions.metadataKey, store: .boo) private var metadata = BooViewOptions.Metadata.branch
+    @AppStorage(BooViewOptions.hoverKey, store: .boo) private var hoverDetails = true
+    @AppStorage(BooViewOptions.pullRequestKey, store: .boo) private var showPullRequest = true
+    @AppStorage(BooViewOptions.diffKey, store: .boo) private var showDiff = true
 
     var body: some View {
         // shortcut: polls for title/folder/branch changes; observe each surface if it ever shows up in CPU use.
@@ -350,7 +350,7 @@ private struct BooSidebar: View {
     }
 
     private var background: Color {
-        guard let config = controller?.ghostty.config else { return .clear }
+        guard let config = controller?.boo.config else { return .clear }
         return config.backgroundColor.opacity(config.backgroundOpacity)
     }
 
@@ -433,16 +433,16 @@ private struct BooSidebar: View {
     @ViewBuilder private var sidebarMenu: some View {
         ForEach(store.configs) { config in
             Button(config.name) {
-                guard let window = controller?.window, let ghostty = controller?.ghostty else { return }
-                store.open(config, from: window, ghostty: ghostty)
+                guard let window = controller?.window, let boo = controller?.boo else { return }
+                store.open(config, from: window, boo: boo)
             }
         }
         if !store.configs.isEmpty { Divider() }
         Button("New Terminal Tab") { controller?.newWindowForTab(nil) }
             .keyboardShortcut("t", modifiers: .command)
         Button("New Tab Group") {
-            guard let window = controller?.window, let ghostty = controller?.ghostty else { return }
-            store.newTabInNewGroup(from: window, ghostty: ghostty)
+            guard let window = controller?.window, let boo = controller?.boo else { return }
+            store.newTabInNewGroup(from: window, boo: boo)
         }
         Button("New Tab Config…") {
             if let controller { store.newConfig(from: controller) }
@@ -456,8 +456,8 @@ private struct BooSidebar: View {
         }
         Divider()
         Button("Reopen Closed Tab") {
-            guard let window = controller?.window, let ghostty = controller?.ghostty else { return }
-            store.reopenClosedTab(from: window, ghostty: ghostty)
+            guard let window = controller?.window, let boo = controller?.boo else { return }
+            store.reopenClosedTab(from: window, boo: boo)
         }
         .disabled(store.closedTabs.isEmpty)
     }
@@ -602,8 +602,8 @@ private struct BooSidebar: View {
             store.groups.removeAll { $0.id == group.id }
         }
         Button("New Tab in Group") {
-            guard let member = members.last, let ghostty = controller?.ghostty else { return }
-            store.newTab(in: group.id, after: member, ghostty: ghostty)
+            guard let member = members.last, let boo = controller?.boo else { return }
+            store.newTab(in: group.id, after: member, boo: boo)
         }
         Divider()
         Button("Move Group Up") {

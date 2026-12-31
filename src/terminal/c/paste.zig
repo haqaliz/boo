@@ -13,9 +13,9 @@ const Result = @import("result.zig").Result;
 
 /// Why a paste happened. The flat C form of the Zig tagged union
 /// (terminal.paste.Source); the location rides alongside in
-/// GhosttyPaste and only applies to a clipboard paste.
+/// BooPaste and only applies to a clipboard paste.
 ///
-/// C: GhosttyPasteSource
+/// C: BooPasteSource
 pub const Source = lib.Enum(lib.target, &.{
     "clipboard",
     "text",
@@ -23,7 +23,7 @@ pub const Source = lib.Enum(lib.target, &.{
 
 /// A paste of clipboard contents into the terminal. Sized struct.
 ///
-/// C: GhosttyPaste
+/// C: BooPaste
 pub const Request = extern struct {
     size: usize = @sizeOf(Request),
     location: clipboard.Location,
@@ -90,7 +90,7 @@ pub fn terminal_paste(
     return .success;
 }
 
-/// The sink handed to the C read callback: a GhosttyWriter over the
+/// The sink handed to the C read callback: a BooWriter over the
 /// Zig sink, remembering whether the sink itself failed so that can be
 /// told apart from the callback failing to read.
 const Sink = struct {
@@ -286,7 +286,7 @@ const TerminalPasteCapture = struct {
         last_read_granted = request.granted;
         const contents = [_]ClipboardContent{.{
             .mime = .init(@as([]const u8, "text/plain")),
-            .data = .init(@as([]const u8, "Ghostty")),
+            .data = .init(@as([]const u8, "Boo")),
         }};
         request.reply(request, &.{
             .size = @sizeOf(ClipboardReadReply),
@@ -559,7 +559,7 @@ test "terminal_paste event" {
     terminal_c.vt_write(t, read.ptr, read.len);
     try testing.expectEqual(@as(usize, 1), S.read_count);
     try testing.expect(S.last_read_granted);
-    try testing.expect(std.mem.indexOf(u8, S.writtenSlice(), ";R2hvc3R0eQ==\x1b\\") != null);
+    try testing.expect(std.mem.indexOf(u8, S.writtenSlice(), ";Qm9v\x1b\\") != null);
 
     S.reset();
     terminal_c.vt_write(t, read.ptr, read.len);

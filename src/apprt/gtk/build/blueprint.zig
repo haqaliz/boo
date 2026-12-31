@@ -15,14 +15,14 @@ const adw_c = @import("adw_c");
 
 pub const blueprint_compiler_help =
     \\
-    \\When building from a Git checkout, Ghostty requires
+    \\When building from a Git checkout, Boo requires
     \\version {f} or newer of `blueprint-compiler` as a
     \\build-time dependency. Please install it, ensure that it
-    \\is available on your PATH, and then retry building Ghostty.
+    \\is available on your PATH, and then retry building Boo.
     \\See `HACKING.md` for more details.
     \\
     \\This message should *not* appear for normal users, who
-    \\should build Ghostty from official release tarballs instead.
+    \\should build Boo from official release tarballs instead.
     \\Please consult https://ghostty.org/docs/install/build for
     \\more information on the recommended build instructions.
 ;
@@ -61,9 +61,9 @@ pub fn main(init: std.process.Init) !void {
         std.debug.print(
             \\`libadwaita` is too old.
             \\
-            \\Ghostty requires a version {f} or newer of `libadwaita` to
+            \\Boo requires a version {f} or newer of `libadwaita` to
             \\compile its blueprints. Please install it, ensure that it is
-            \\available on your PATH, and then retry building Ghostty.
+            \\available on your PATH, and then retry building Boo.
         , .{required_adwaita_version});
         std.process.exit(1);
     }

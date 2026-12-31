@@ -1,13 +1,13 @@
-# Chinese translations for com.mitchellh.ghostty package
-# com.mitchellh.ghostty 软件包的简体中文翻译.
-# Copyright (C) 2025 Mitchell Hashimoto, Ghostty contributors
-# This file is distributed under the same license as the com.mitchellh.ghostty package.
+# Chinese translations for ca.aliz.boo package
+# ca.aliz.boo 软件包的简体中文翻译.
+# Copyright (C) 2025 Mitchell Hashimoto, Boo contributors
+# This file is distributed under the same license as the ca.aliz.boo package.
 # Leah <hi@pluie.me>, 2025.
 # Lukas <134181853+bo2themax@users.noreply.github.com>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: com.mitchellh.ghostty\n"
+"Project-Id-Version: ca.aliz.boo\n"
 "Report-Msgid-Bugs-To: m@mitchellh.com\n"
 "POT-Creation-Date: 2026-10-14 14:34-0500\n"
 "PO-Revision-Date: 2026-09-13 10:50+0800\n"
@@ -19,9 +19,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: dist/linux/ghostty_nautilus.py:53
-msgid "Open in Ghostty"
-msgstr "在 Ghostty 中打开"
+#: dist/linux/boo_nautilus.py:53
+msgid "Open in Boo"
+msgstr "在 Boo 中打开"
 
 #: src/apprt/gtk/ui/1.0/search-overlay.blp:29
 msgid "Find…"
@@ -171,12 +171,12 @@ msgstr "重新加载配置"
 
 #: src/apprt/gtk/ui/1.3/debug-warning.blp:6
 msgid ""
-"⚠️ You're running a debug build of Ghostty! Performance will be degraded."
-msgstr "⚠️ Ghostty 正在以调试模式运行！性能将大打折扣。"
+"⚠️ You're running a debug build of Boo! Performance will be degraded."
+msgstr "⚠️ Boo 正在以调试模式运行！性能将大打折扣。"
 
 #: src/apprt/gtk/ui/1.4/inspector-window.blp:5
-msgid "Ghostty: Terminal Inspector"
-msgstr "Ghostty 终端调试器"
+msgid "Boo: Terminal Inspector"
+msgstr "Boo 终端调试器"
 
 #: src/apprt/gtk/ui/1.4/window.blp:62 src/apprt/gtk/ui/1.4/window.blp:113
 msgid "New Split"
@@ -199,8 +199,8 @@ msgid "Terminal Inspector"
 msgstr "终端调试器"
 
 #: src/apprt/gtk/ui/1.4/window.blp:328
-msgid "About Ghostty"
-msgstr "关于 Ghostty"
+msgid "About Boo"
+msgstr "关于 Boo"
 
 #: src/apprt/gtk/ui/1.4/window.blp:333 src/input/command.zig:702
 msgid "Quit"
@@ -308,8 +308,8 @@ msgid ""
 msgstr "将以下内容粘贴至终端内将可能执行有害命令。"
 
 #: src/apprt/gtk/class/close_confirmation_dialog.zig:183
-msgid "Quit Ghostty?"
-msgstr "退出 Ghostty 吗？"
+msgid "Quit Boo?"
+msgstr "退出 Boo 吗？"
 
 #: src/apprt/gtk/class/close_confirmation_dialog.zig:184
 msgid "Close Tab?"
@@ -378,8 +378,8 @@ msgid "Cleared clipboard"
 msgstr "已清空剪贴板"
 
 #: src/apprt/gtk/class/window.zig:2027
-msgid "Ghostty Developers"
-msgstr "Ghostty 开发团队"
+msgid "Boo Developers"
+msgstr "Boo 开发团队"
 
 #: src/input/command.zig:149
 msgid "Reset Terminal"
@@ -1087,9 +1087,9 @@ msgid "Quit the application."
 msgstr "退出应用。"
 
 #: src/input/command.zig:708
-msgid "Ghostty"
-msgstr "Ghostty"
+msgid "Boo"
+msgstr "Boo"
 
 #: src/input/command.zig:709
-msgid "Put a little Ghostty in your terminal."
-msgstr "把一只小 Ghostty 塞进终端里。"
+msgid "Put a little Boo in your terminal."
+msgstr "把一只小 Boo 塞进终端里。"

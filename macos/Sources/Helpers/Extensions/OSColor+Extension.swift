@@ -1,7 +1,7 @@
 import Foundation
 import AppKit
 #if !DOCK_TILE_PLUGIN
-import GhosttyKit
+import BooKit
 #endif
 
 extension NSColor {
@@ -72,14 +72,14 @@ extension NSColor {
     }
 }
 
-// MARK: Ghostty Types
+// MARK: Boo Types
 #if !DOCK_TILE_PLUGIN
 extension NSColor {
-    /// Create a color from a Ghostty color.
-    convenience init(ghostty: ghostty_config_color_s) {
-        let red = Double(ghostty.r) / 255
-        let green = Double(ghostty.g) / 255
-        let blue = Double(ghostty.b) / 255
+    /// Create a color from a Boo color.
+    convenience init(boo: boo_config_color_s) {
+        let red = Double(boo.r) / 255
+        let green = Double(boo.g) / 255
+        let blue = Double(boo.b) / 255
         self.init(red: red, green: green, blue: blue, alpha: 1)
     }
 }

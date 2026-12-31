@@ -51,8 +51,8 @@ pub const Health = enum(c_int) {
     healthy,
     unhealthy,
 
-    test "ghostty.h Health" {
-        try lib.checkGhosttyHEnum(Health, "GHOSTTY_RENDERER_HEALTH_");
+    test "boo.h Health" {
+        try lib.checkBooHEnum(Health, "BOO_RENDERER_HEALTH_");
     }
 };
 

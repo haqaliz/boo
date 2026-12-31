@@ -1,12 +1,12 @@
-# Kazakh translation for Ghostty.
-# Copyright (C) 2026 "Mitchell Hashimoto, Ghostty contributors"
-# This file is distributed under the same license as the com.mitchellh.ghostty package.
+# Kazakh translation for Boo.
+# Copyright (C) 2026 "Mitchell Hashimoto, Boo contributors"
+# This file is distributed under the same license as the ca.aliz.boo package.
 # Baurzhan Muftakhidinov <baurthefirst@gmail.com>, 2026.
 # AnmiTaliDev <anmitalidev@nuros.org>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: com.mitchellh.ghostty\n"
+"Project-Id-Version: ca.aliz.boo\n"
 "Report-Msgid-Bugs-To: m@mitchellh.com\n"
 "POT-Creation-Date: 2026-10-14 14:34-0500\n"
 "PO-Revision-Date: 2026-08-13 00:00+0500\n"
@@ -18,9 +18,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: dist/linux/ghostty_nautilus.py:53
-msgid "Open in Ghostty"
-msgstr "Ghostty ішінде ашу"
+#: dist/linux/boo_nautilus.py:53
+msgid "Open in Boo"
+msgstr "Boo ішінде ашу"
 
 #: src/apprt/gtk/ui/1.0/search-overlay.blp:29
 msgid "Find…"
@@ -171,14 +171,14 @@ msgstr "Конфигурацияны қайта жүктеу"
 
 #: src/apprt/gtk/ui/1.3/debug-warning.blp:6
 msgid ""
-"⚠️ You're running a debug build of Ghostty! Performance will be degraded."
+"⚠️ You're running a debug build of Boo! Performance will be degraded."
 msgstr ""
-"⚠️ Сіз Ghostty жөндеу құрастырылымын іске қосып тұрсыз! Өнімділік төмен болуы "
+"⚠️ Сіз Boo жөндеу құрастырылымын іске қосып тұрсыз! Өнімділік төмен болуы "
 "мүмкін."
 
 #: src/apprt/gtk/ui/1.4/inspector-window.blp:5
-msgid "Ghostty: Terminal Inspector"
-msgstr "Ghostty: Терминал инспекторы"
+msgid "Boo: Terminal Inspector"
+msgstr "Boo: Терминал инспекторы"
 
 #: src/apprt/gtk/ui/1.4/window.blp:62 src/apprt/gtk/ui/1.4/window.blp:113
 msgid "New Split"
@@ -201,8 +201,8 @@ msgid "Terminal Inspector"
 msgstr "Терминал инспекторы"
 
 #: src/apprt/gtk/ui/1.4/window.blp:328
-msgid "About Ghostty"
-msgstr "Ghostty туралы"
+msgid "About Boo"
+msgstr "Boo туралы"
 
 #: src/apprt/gtk/ui/1.4/window.blp:333 src/input/command.zig:702
 msgid "Quit"
@@ -317,8 +317,8 @@ msgstr ""
 "командалар орындалуы мүмкін сияқты."
 
 #: src/apprt/gtk/class/close_confirmation_dialog.zig:183
-msgid "Quit Ghostty?"
-msgstr "Ghostty-ден шығу керек пе?"
+msgid "Quit Boo?"
+msgstr "Boo-ден шығу керек пе?"
 
 #: src/apprt/gtk/class/close_confirmation_dialog.zig:184
 msgid "Close Tab?"
@@ -387,8 +387,8 @@ msgid "Cleared clipboard"
 msgstr "Алмасу буфері тазартылды"
 
 #: src/apprt/gtk/class/window.zig:2027
-msgid "Ghostty Developers"
-msgstr "Ghostty әзірлеушілері"
+msgid "Boo Developers"
+msgstr "Boo әзірлеушілері"
 
 #: src/input/command.zig:149
 msgid "Reset Terminal"
@@ -1124,9 +1124,9 @@ msgid "Quit the application."
 msgstr "Қолданбадан шығу."
 
 #: src/input/command.zig:708
-msgid "Ghostty"
-msgstr "Ghostty"
+msgid "Boo"
+msgstr "Boo"
 
 #: src/input/command.zig:709
-msgid "Put a little Ghostty in your terminal."
-msgstr "Терминалыңызға аздап Ghostty қосыңыз."
+msgid "Put a little Boo in your terminal."
+msgstr "Терминалыңызға аздап Boo қосыңыз."

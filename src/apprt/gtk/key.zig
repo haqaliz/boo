@@ -229,7 +229,7 @@ pub fn keyFromKeyval(keyval: c_uint) ?input.Key {
 
 /// Returns the logical key after applying any eligible XKB remapping.
 ///
-/// Modifier keyvals that Ghostty doesn't represent must not fall back to the
+/// Modifier keyvals that Boo doesn't represent must not fall back to the
 /// physical key. XKB can turn any physical key into a modifier, and using the
 /// original key in that case would encode an unrelated key press.
 pub fn remapKey(
@@ -308,7 +308,7 @@ test "remap key" {
     );
 
     // GDK's modifier flag also covers custom modifier actions whose keyval
-    // Ghostty doesn't represent.
+    // Boo doesn't represent.
     try testing.expectEqual(
         input.Key.unidentified,
         remapKey(.delete, gdk.KEY_VoidSymbol, true),

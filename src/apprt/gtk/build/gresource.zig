@@ -1,7 +1,7 @@
 //! This file contains a binary helper that builds our gresource XML
 //! file that we can then use with `glib-compile-resources`.
 //!
-//! This binary is expected to be run from the Ghostty source root.
+//! This binary is expected to be run from the Boo source root.
 //! Litmus test: `src/apprt/gtk` should exist relative to the pwd.
 
 const std = @import("std");
@@ -22,7 +22,7 @@ pub const css_path = "src/apprt/gtk/css";
 /// able to error when they don't exist that way.
 pub const icon_sizes: []const comptime_int = &.{ 16, 32, 128, 256, 512, 1024 };
 
-/// The oldest libadwaita Ghostty supports. Individual blueprints can
+/// The oldest libadwaita Boo supports. Individual blueprints can
 /// require newer than this, never older, so the build checks the headers
 /// against whichever of the two is higher.
 pub const minimum_adwaita: struct { major: u16, minor: u16 } = .{

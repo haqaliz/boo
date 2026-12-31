@@ -1,6 +1,6 @@
 //
 //  NSPasteboardTests.swift
-//  GhosttyTests
+//  BooTests
 //
 //  Tests for NSPasteboard.PasteboardType MIME type conversion and
 //  NSPasteboard.getOpinionatedStringContents.
@@ -8,8 +8,8 @@
 
 import Testing
 import AppKit
-@testable import Ghostty
-import GhosttyKit
+@testable import Boo
+import BooKit
 
 struct NSPasteboardTypeExtensionTests {
     /// Test text/plain MIME type converts to .string
@@ -256,12 +256,12 @@ struct NSPasteboardOpinionatedContentsTests {
     }
 }
 
-struct NSPasteboardGhosttyDataTests {
+struct NSPasteboardBooDataTests {
     // MARK: - Plain Texts
 
     @Test func testTextPlainMimeTypeNoStringReturnsNil() {
         let pasteboard = makePasteboard()
-        #expect(pasteboard.ghosttyData(forMime: "text/plain") == nil)
+        #expect(pasteboard.booData(forMime: "text/plain") == nil)
     }
 
     @Test func testTextPlainMimeTypeReturnsData() {
@@ -269,14 +269,14 @@ struct NSPasteboardGhosttyDataTests {
         let text = "hello world"
         pasteboard.writeObjects([stringItem(text)])
 
-        #expect(pasteboard.ghosttyData(forMime: "text/plain") == text.data(using: .utf8))
+        #expect(pasteboard.booData(forMime: "text/plain") == text.data(using: .utf8))
     }
 
     // MARK: - Text URI List
 
     @Test func testTextURIListNoFileURLsReturnsNil() {
         let pasteboard = makePasteboard()
-        #expect(pasteboard.ghosttyData(forMime: "text/uri-list") == nil)
+        #expect(pasteboard.booData(forMime: "text/uri-list") == nil)
     }
 
     @Test func testTextURIListReturnsData() {
@@ -287,7 +287,7 @@ struct NSPasteboardGhosttyDataTests {
             fileURLItem("file:///Users/test/b.txt"),
         ])
 
-        #expect(pasteboard.ghosttyData(forMime: "text/uri-list") == fileURLs.data(using: .utf8))
+        #expect(pasteboard.booData(forMime: "text/uri-list") == fileURLs.data(using: .utf8))
     }
 
     // MARK: - Other MIME types
@@ -299,11 +299,11 @@ struct NSPasteboardGhosttyDataTests {
         item.setData(imageData, forType: .png)
         pasteboard.writeObjects([item])
 
-        #expect(pasteboard.ghosttyData(forMime: "image/png") == imageData)
+        #expect(pasteboard.booData(forMime: "image/png") == imageData)
     }
 }
 
-struct NSPasteboardGhosttyAvailableMimesTests {
+struct NSPasteboardBooAvailableMimesTests {
     @Test func testWithMultipleTypesReturnsAvailableTypes() {
         let pasteboard = makePasteboard()
         let imageData = Data([0x89, 0x50, 0x4e, 0x47])
@@ -316,25 +316,25 @@ struct NSPasteboardGhosttyAvailableMimesTests {
             item,
         ])
 
-        #expect(pasteboard.ghosttyAvailableMimes() == ["text/plain", "text/uri-list", "image/png", "image/tiff"])
+        #expect(pasteboard.booAvailableMimes() == ["text/plain", "text/uri-list", "image/png", "image/tiff"])
     }
 }
 
-struct NSPasteboardGhosttyTests {
+struct NSPasteboardBooTests {
     @Test func testStandardClipboardReturnsGeneralPasteboard() {
-        #expect(NSPasteboard.ghostty(GHOSTTY_CLIPBOARD_STANDARD) === NSPasteboard.general)
+        #expect(NSPasteboard.boo(BOO_CLIPBOARD_STANDARD) === NSPasteboard.general)
     }
 
-    @Test func testSelectionClipboardReturnsGhosttySelectionPasteboard() {
-        #expect(NSPasteboard.ghostty(GHOSTTY_CLIPBOARD_SELECTION) === NSPasteboard.ghosttySelection)
+    @Test func testSelectionClipboardReturnsBooSelectionPasteboard() {
+        #expect(NSPasteboard.boo(BOO_CLIPBOARD_SELECTION) === NSPasteboard.booSelection)
     }
 
     @Test func testPrimaryClipboardReturnsNil() {
-        #expect(NSPasteboard.ghostty(GHOSTTY_CLIPBOARD_PRIMARY) == nil)
+        #expect(NSPasteboard.boo(BOO_CLIPBOARD_PRIMARY) == nil)
     }
 
     @Test func testUnknownClipboardReturnsNil() {
-        let unknown = ghostty_clipboard_e(rawValue: 999)
-        #expect(NSPasteboard.ghostty(unknown) == nil)
+        let unknown = boo_clipboard_e(rawValue: 999)
+        #expect(NSPasteboard.boo(unknown) == nil)
     }
 }

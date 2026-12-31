@@ -2,11 +2,11 @@ cmake_minimum_required(VERSION 3.19)
 project(c-vt-cmake LANGUAGES C)
 
 include(FetchContent)
-FetchContent_Declare(ghostty
+FetchContent_Declare(boo
     GIT_REPOSITORY https://github.com/ghostty-org/ghostty.git
     GIT_TAG main
 )
-FetchContent_MakeAvailable(ghostty)
+FetchContent_MakeAvailable(boo)
 
 add_executable(c_vt_cmake src/main.c)
-target_link_libraries(c_vt_cmake PRIVATE ghostty-vt)
+target_link_libraries(c_vt_cmake PRIVATE boo-vt)

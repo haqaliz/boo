@@ -13,11 +13,11 @@ struct QuickTerminalIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<[TerminalEntity]> {
         guard await requestIntentPermission() else {
-            throw GhosttyIntentError.permissionDenied
+            throw BooIntentError.permissionDenied
         }
 
         guard let delegate = NSApp.delegate as? AppDelegate else {
-            throw GhosttyIntentError.appUnavailable
+            throw BooIntentError.appUnavailable
         }
 
         let wasInitialized = delegate.quickControllerInitialized

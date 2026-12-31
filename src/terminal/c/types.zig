@@ -1,7 +1,7 @@
-//! Comptime-generated ABI metadata for the public libghostty-vt C types.
+//! Comptime-generated ABI metadata for the public libboo-vt C types.
 //!
 //! The manifest is embedded in the library and returned by
-//! `ghostty_type_json`. It is intended for FFI consumers that cannot use the
+//! `boo_type_json`. It is intended for FFI consumers that cannot use the
 //! C headers directly, most notably WebAssembly hosts. Its format is defined
 //! by `types.schema.json`.
 const std = @import("std");
@@ -50,13 +50,13 @@ const style = @import("style.zig");
 const sys = @import("sys.zig");
 const terminal = @import("terminal.zig");
 
-/// C: GhosttySurfacePosition
+/// C: BooSurfacePosition
 pub const SurfacePosition = extern struct {
     x: f64,
     y: f64,
 };
 
-/// C: GhosttyCodepoints
+/// C: BooCodepoints
 pub const Codepoints = extern struct {
     ptr: ?[*]const u32 = null,
     len: usize = 0,
@@ -171,213 +171,213 @@ const TypeDecl = struct {
 /// Public C types. Names and enum prefixes are intentionally explicit because
 /// Zig identifiers are not the C API contract.
 const type_decls = [_]TypeDecl{
-    .initStruct("GhosttyAllocator", lib.alloc.Allocator),
-    .initStruct("GhosttyAllocatorVtable", lib.alloc.VTable),
-    .initStruct("GhosttyBuffer", lib.Buffer),
-    .initStruct("GhosttyCellsView", cell.CellsView),
-    .initStruct("GhosttyClipboardContent", terminal.ClipboardContent),
-    .initStruct("GhosttyClipboardRead", terminal.ClipboardRead),
-    .initStruct("GhosttyClipboardReadReply", terminal.ClipboardReadReply),
-    .initStruct("GhosttyClipboardWrite", terminal.ClipboardWrite),
-    .initStruct("GhosttyClipboardWriteReply", terminal.ClipboardWriteReply),
-    .initStruct("GhosttyCodepoints", Codepoints),
-    .initStruct("GhosttyColorPaletteMask", color_c.PaletteMask),
-    .initStruct("GhosttyColorRgb", color.RGB.C),
-    .initStruct("GhosttyColorX11Entry", color_c.X11Entry),
-    .initStruct("GhosttyDeviceAttributes", terminal.DeviceAttributes),
-    .initStruct("GhosttyDeviceAttributesPrimary", terminal.DeviceAttributes.Primary),
-    .initStruct("GhosttyDeviceAttributesSecondary", terminal.DeviceAttributes.Secondary),
-    .initStruct("GhosttyDeviceAttributesTertiary", terminal.DeviceAttributes.Tertiary),
-    .initStruct("GhosttyFormatterScreenExtra", formatter.ScreenOptions.Extra),
-    .initStruct("GhosttyFormatterTerminalExtra", formatter.TerminalOptions.Extra),
-    .initStruct("GhosttyFormatterTerminalOptions", formatter.TerminalOptions),
-    .initStruct("GhosttyGridRef", grid_ref.CGridRef),
-    .initStruct("GhosttyKittyGraphicsPlacementRenderInfo", kitty_graphics.PlacementRenderInfo),
-    .initStruct("GhosttyMimeReader", io.MimeReader),
-    .initStruct("GhosttyMouseEncoderSize", mouse_encode.Size),
-    .initStruct("GhosttyMousePosition", mouse_event.Position),
-    .initStruct("GhosttyPaste", paste.Request),
-    .initTaggedStruct("GhosttyPoint", point.Point.C, "tag", "value", .generated),
-    .initStruct("GhosttyPointCoordinate", point.Coordinate),
-    .initUnion("GhosttyPointValue", point.Point.CValue, point.Point.C),
-    .initStruct("GhosttyReader", io.Reader),
-    .initStruct("GhosttyRenderStateColors", render.Colors),
-    .initStruct("GhosttyRenderStateCursor", render.Cursor),
-    .initStruct("GhosttyRenderStateOverscan", render.Overscan),
-    .initStruct("GhosttyRenderStateRowId", render.RowId),
-    .initStruct("GhosttyRenderStateRowSelection", render.RowSelection),
-    .initStruct("GhosttySelection", selection.CSelection),
-    .initStruct("GhosttySelectionBuffer", selection.CSelectionBuffer),
-    .initStruct("GhosttySelectionGestureBehaviors", selection_gesture.Behaviors),
-    .initStruct("GhosttySelectionGestureGeometry", selection_gesture.Geometry),
-    .initTaggedStruct("GhosttySgrAttribute", sgr.Attribute.C, "tag", "value", .generated),
-    .initStruct("GhosttySgrUnknown", sgr.Attribute.Unknown.C),
-    .initUnion("GhosttySgrAttributeValue", sgr.Attribute.CValue, sgr.Attribute.C),
-    .initStruct("GhosttySizeReportSize", size_report.Size),
-    .initStruct("GhosttyString", lib.String),
-    .initStruct("GhosttySurfacePosition", SurfacePosition),
-    .initStruct("GhosttyStyle", style.Style),
-    .initTaggedStruct("GhosttyStyleColor", style.Color, "tag", "value", .fields),
-    .initUnion("GhosttyStyleColorValue", style.ColorValue, null),
-    .initStruct("GhosttySysImage", sys.Image),
-    .initStruct("GhosttyTerminalDesktopNotification", terminal.DesktopNotification),
-    .initStruct("GhosttyTerminalMemoryUsage", terminal.TerminalMemoryUsage),
-    .initStruct("GhosttyTerminalModeConfig", terminal.ModeConfig),
-    .initStruct("GhosttyTerminalProgramStatus", terminal.ProgramStatus),
-    .initStruct("GhosttyTerminalProgressReport", terminal.ProgressReport),
-    .initTaggedStruct("GhosttyTerminalResizeWindow", terminal.ResizeWindow.C, "tag", "value", .generated),
-    .initStruct("GhosttyTerminalResizeWindowGrid", terminal.ResizeWindowGrid),
+    .initStruct("BooAllocator", lib.alloc.Allocator),
+    .initStruct("BooAllocatorVtable", lib.alloc.VTable),
+    .initStruct("BooBuffer", lib.Buffer),
+    .initStruct("BooCellsView", cell.CellsView),
+    .initStruct("BooClipboardContent", terminal.ClipboardContent),
+    .initStruct("BooClipboardRead", terminal.ClipboardRead),
+    .initStruct("BooClipboardReadReply", terminal.ClipboardReadReply),
+    .initStruct("BooClipboardWrite", terminal.ClipboardWrite),
+    .initStruct("BooClipboardWriteReply", terminal.ClipboardWriteReply),
+    .initStruct("BooCodepoints", Codepoints),
+    .initStruct("BooColorPaletteMask", color_c.PaletteMask),
+    .initStruct("BooColorRgb", color.RGB.C),
+    .initStruct("BooColorX11Entry", color_c.X11Entry),
+    .initStruct("BooDeviceAttributes", terminal.DeviceAttributes),
+    .initStruct("BooDeviceAttributesPrimary", terminal.DeviceAttributes.Primary),
+    .initStruct("BooDeviceAttributesSecondary", terminal.DeviceAttributes.Secondary),
+    .initStruct("BooDeviceAttributesTertiary", terminal.DeviceAttributes.Tertiary),
+    .initStruct("BooFormatterScreenExtra", formatter.ScreenOptions.Extra),
+    .initStruct("BooFormatterTerminalExtra", formatter.TerminalOptions.Extra),
+    .initStruct("BooFormatterTerminalOptions", formatter.TerminalOptions),
+    .initStruct("BooGridRef", grid_ref.CGridRef),
+    .initStruct("BooKittyGraphicsPlacementRenderInfo", kitty_graphics.PlacementRenderInfo),
+    .initStruct("BooMimeReader", io.MimeReader),
+    .initStruct("BooMouseEncoderSize", mouse_encode.Size),
+    .initStruct("BooMousePosition", mouse_event.Position),
+    .initStruct("BooPaste", paste.Request),
+    .initTaggedStruct("BooPoint", point.Point.C, "tag", "value", .generated),
+    .initStruct("BooPointCoordinate", point.Coordinate),
+    .initUnion("BooPointValue", point.Point.CValue, point.Point.C),
+    .initStruct("BooReader", io.Reader),
+    .initStruct("BooRenderStateColors", render.Colors),
+    .initStruct("BooRenderStateCursor", render.Cursor),
+    .initStruct("BooRenderStateOverscan", render.Overscan),
+    .initStruct("BooRenderStateRowId", render.RowId),
+    .initStruct("BooRenderStateRowSelection", render.RowSelection),
+    .initStruct("BooSelection", selection.CSelection),
+    .initStruct("BooSelectionBuffer", selection.CSelectionBuffer),
+    .initStruct("BooSelectionGestureBehaviors", selection_gesture.Behaviors),
+    .initStruct("BooSelectionGestureGeometry", selection_gesture.Geometry),
+    .initTaggedStruct("BooSgrAttribute", sgr.Attribute.C, "tag", "value", .generated),
+    .initStruct("BooSgrUnknown", sgr.Attribute.Unknown.C),
+    .initUnion("BooSgrAttributeValue", sgr.Attribute.CValue, sgr.Attribute.C),
+    .initStruct("BooSizeReportSize", size_report.Size),
+    .initStruct("BooString", lib.String),
+    .initStruct("BooSurfacePosition", SurfacePosition),
+    .initStruct("BooStyle", style.Style),
+    .initTaggedStruct("BooStyleColor", style.Color, "tag", "value", .fields),
+    .initUnion("BooStyleColorValue", style.ColorValue, null),
+    .initStruct("BooSysImage", sys.Image),
+    .initStruct("BooTerminalDesktopNotification", terminal.DesktopNotification),
+    .initStruct("BooTerminalMemoryUsage", terminal.TerminalMemoryUsage),
+    .initStruct("BooTerminalModeConfig", terminal.ModeConfig),
+    .initStruct("BooTerminalProgramStatus", terminal.ProgramStatus),
+    .initStruct("BooTerminalProgressReport", terminal.ProgressReport),
+    .initTaggedStruct("BooTerminalResizeWindow", terminal.ResizeWindow.C, "tag", "value", .generated),
+    .initStruct("BooTerminalResizeWindowGrid", terminal.ResizeWindowGrid),
     .initUnion(
-        "GhosttyTerminalResizeWindowValue",
+        "BooTerminalResizeWindowValue",
         terminal.ResizeWindow.CValue,
         terminal.ResizeWindow.C,
     ),
-    .initStruct("GhosttyTerminalScrollbar", terminal.TerminalScrollbar),
-    .initStruct("GhosttyTerminalSemanticPrompt", terminal.SemanticPrompt),
-    .initTaggedStruct("GhosttyTerminalScrollViewport", terminal.ScrollViewport, "tag", "value", .generated),
+    .initStruct("BooTerminalScrollbar", terminal.TerminalScrollbar),
+    .initStruct("BooTerminalSemanticPrompt", terminal.SemanticPrompt),
+    .initTaggedStruct("BooTerminalScrollViewport", terminal.ScrollViewport, "tag", "value", .generated),
     .initUnion(
-        "GhosttyTerminalScrollViewportValue",
+        "BooTerminalScrollViewportValue",
         terminal.ZigTerminal.ScrollViewport.CValue,
         terminal.ZigTerminal.ScrollViewport.C,
     ),
-    .initStruct("GhosttyTerminalSelectLineOptions", selection.SelectLineOptions),
-    .initStruct("GhosttyTerminalSelectWordBetweenOptions", selection.SelectWordBetweenOptions),
-    .initStruct("GhosttyTerminalSelectWordOptions", selection.SelectWordOptions),
-    .initStruct("GhosttyTerminalSelectionFormatOptions", selection.FormatOptions),
-    .initTaggedStruct("GhosttyTerminalUnknownSequence", terminal.UnknownSequence.C, "tag", "value", .generated),
-    .initStruct("GhosttyTerminalUnknownOscSequence", terminal.UnknownOscSequence),
-    .initStruct("GhosttyTerminalUnknownStringSequence", terminal.UnknownStringSequence),
-    .initStruct("GhosttyTerminalWriteStop", terminal.WriteStop),
+    .initStruct("BooTerminalSelectLineOptions", selection.SelectLineOptions),
+    .initStruct("BooTerminalSelectWordBetweenOptions", selection.SelectWordBetweenOptions),
+    .initStruct("BooTerminalSelectWordOptions", selection.SelectWordOptions),
+    .initStruct("BooTerminalSelectionFormatOptions", selection.FormatOptions),
+    .initTaggedStruct("BooTerminalUnknownSequence", terminal.UnknownSequence.C, "tag", "value", .generated),
+    .initStruct("BooTerminalUnknownOscSequence", terminal.UnknownOscSequence),
+    .initStruct("BooTerminalUnknownStringSequence", terminal.UnknownStringSequence),
+    .initStruct("BooTerminalWriteStop", terminal.WriteStop),
     .initUnion(
-        "GhosttyTerminalUnknownSequenceValue",
+        "BooTerminalUnknownSequenceValue",
         terminal.UnknownSequence.CValue,
         terminal.UnknownSequence.C,
     ),
-    .initStruct("GhosttyWriter", io.Writer),
+    .initStruct("BooWriter", io.Writer),
 
-    .initEnumSentinel("GhosttyResult", result.Result, "GHOSTTY_", "RESULT_MAX_VALUE"),
-    .initEnum("GhosttyBuildInfo", build_info.BuildInfo, "GHOSTTY_BUILD_INFO_"),
-    .initEnumSentinel("GhosttyOptimizeMode", build_info.OptimizeMode, "GHOSTTY_OPTIMIZE_", "MODE_MAX_VALUE"),
-    .initEnumSentinel("GhosttyCellContentTag", cell.ContentTag, "GHOSTTY_CELL_CONTENT_", "TAG_MAX_VALUE"),
-    .initEnum("GhosttyCellData", cell.CellData, "GHOSTTY_CELL_DATA_"),
-    .initEnum("GhosttyCellSemanticContent", cell.SemanticContent, "GHOSTTY_CELL_SEMANTIC_"),
-    .initEnum("GhosttyCellWide", cell.Wide, "GHOSTTY_CELL_WIDE_"),
-    .initEnum("GhosttyClipboardLocation", clipboard.Location, "GHOSTTY_CLIPBOARD_LOCATION_"),
-    .initEnum("GhosttyClipboardReadResult", clipboard.Read.Status, "GHOSTTY_CLIPBOARD_READ_RESULT_"),
-    .initEnum("GhosttyClipboardWriteResult", clipboard.Write.Status, "GHOSTTY_CLIPBOARD_WRITE_RESULT_"),
-    .initEnum("GhosttyColorScheme", device_status.ColorScheme, "GHOSTTY_COLOR_SCHEME_"),
-    .initEnum("GhosttyFocusEvent", focus_pkg.Event, "GHOSTTY_FOCUS_"),
-    .initEnum("GhosttyFormatterFormat", formatter_pkg.Format, "GHOSTTY_FORMATTER_FORMAT_"),
-    .initEnum("GhosttyImageProtocol", render.ImageProtocol, "GHOSTTY_IMAGE_PROTOCOL_"),
-    .initEnum("GhosttyKey", input_key.Key, "GHOSTTY_KEY_"),
-    .initEnum("GhosttyKeyAction", input_key.Action, "GHOSTTY_KEY_ACTION_"),
-    .initEnum("GhosttyKeyEncoderOption", key_encode.Option, "GHOSTTY_KEY_ENCODER_OPT_"),
-    .initEnum("GhosttyKittyGraphicsData", kitty_graphics.Data, "GHOSTTY_KITTY_GRAPHICS_DATA_"),
-    .initEnum("GhosttyKittyGraphicsImageData", kitty_graphics.ImageData, "GHOSTTY_KITTY_IMAGE_DATA_"),
-    .initEnum("GhosttyKittyGraphicsPlacementData", kitty_graphics.PlacementData, "GHOSTTY_KITTY_GRAPHICS_PLACEMENT_DATA_"),
-    .initEnum("GhosttyKittyGraphicsPlacementIteratorOption", kitty_graphics.PlacementIteratorOption, "GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPTION_"),
-    .initEnum("GhosttyKittyImageCompression", kitty_graphics.ImageCompression, "GHOSTTY_KITTY_IMAGE_COMPRESSION_"),
-    .initEnum("GhosttyKittyImageFormat", kitty_graphics.ImageFormat, "GHOSTTY_KITTY_IMAGE_FORMAT_"),
-    .initEnum("GhosttyKittyPlacementLayer", kitty_graphics.PlacementLayer, "GHOSTTY_KITTY_PLACEMENT_LAYER_"),
-    .initEnum("GhosttyModeReportState", modes_pkg.Report.State, "GHOSTTY_MODE_REPORT_"),
-    .initEnum("GhosttyMouseAction", input_mouse.Action, "GHOSTTY_MOUSE_ACTION_"),
-    .initEnum("GhosttyMouseButton", input_mouse.Button, "GHOSTTY_MOUSE_BUTTON_"),
-    .initEnum("GhosttyMouseEncoderOption", mouse_encode.Option, "GHOSTTY_MOUSE_ENCODER_OPT_"),
-    .initEnum("GhosttyMouseFormat", mouse_pkg.Format, "GHOSTTY_MOUSE_FORMAT_"),
-    .initEnum("GhosttyMouseShape", mouse_pkg.Shape, "GHOSTTY_MOUSE_SHAPE_"),
-    .initEnum("GhosttyMouseTrackingMode", mouse_pkg.Event, "GHOSTTY_MOUSE_TRACKING_"),
-    .initEnum("GhosttyOptionAsAlt", input_config.OptionAsAlt, "GHOSTTY_OPTION_AS_ALT_"),
-    .initEnum("GhosttyOscCommandData", osc.CommandData, "GHOSTTY_OSC_DATA_"),
-    .initEnum("GhosttyOscOption", osc.Option, "GHOSTTY_OSC_OPT_"),
-    .initEnum("GhosttyOscTerminator", osc.Terminator, "GHOSTTY_OSC_TERMINATOR_"),
+    .initEnumSentinel("BooResult", result.Result, "BOO_", "RESULT_MAX_VALUE"),
+    .initEnum("BooBuildInfo", build_info.BuildInfo, "BOO_BUILD_INFO_"),
+    .initEnumSentinel("BooOptimizeMode", build_info.OptimizeMode, "BOO_OPTIMIZE_", "MODE_MAX_VALUE"),
+    .initEnumSentinel("BooCellContentTag", cell.ContentTag, "BOO_CELL_CONTENT_", "TAG_MAX_VALUE"),
+    .initEnum("BooCellData", cell.CellData, "BOO_CELL_DATA_"),
+    .initEnum("BooCellSemanticContent", cell.SemanticContent, "BOO_CELL_SEMANTIC_"),
+    .initEnum("BooCellWide", cell.Wide, "BOO_CELL_WIDE_"),
+    .initEnum("BooClipboardLocation", clipboard.Location, "BOO_CLIPBOARD_LOCATION_"),
+    .initEnum("BooClipboardReadResult", clipboard.Read.Status, "BOO_CLIPBOARD_READ_RESULT_"),
+    .initEnum("BooClipboardWriteResult", clipboard.Write.Status, "BOO_CLIPBOARD_WRITE_RESULT_"),
+    .initEnum("BooColorScheme", device_status.ColorScheme, "BOO_COLOR_SCHEME_"),
+    .initEnum("BooFocusEvent", focus_pkg.Event, "BOO_FOCUS_"),
+    .initEnum("BooFormatterFormat", formatter_pkg.Format, "BOO_FORMATTER_FORMAT_"),
+    .initEnum("BooImageProtocol", render.ImageProtocol, "BOO_IMAGE_PROTOCOL_"),
+    .initEnum("BooKey", input_key.Key, "BOO_KEY_"),
+    .initEnum("BooKeyAction", input_key.Action, "BOO_KEY_ACTION_"),
+    .initEnum("BooKeyEncoderOption", key_encode.Option, "BOO_KEY_ENCODER_OPT_"),
+    .initEnum("BooKittyGraphicsData", kitty_graphics.Data, "BOO_KITTY_GRAPHICS_DATA_"),
+    .initEnum("BooKittyGraphicsImageData", kitty_graphics.ImageData, "BOO_KITTY_IMAGE_DATA_"),
+    .initEnum("BooKittyGraphicsPlacementData", kitty_graphics.PlacementData, "BOO_KITTY_GRAPHICS_PLACEMENT_DATA_"),
+    .initEnum("BooKittyGraphicsPlacementIteratorOption", kitty_graphics.PlacementIteratorOption, "BOO_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPTION_"),
+    .initEnum("BooKittyImageCompression", kitty_graphics.ImageCompression, "BOO_KITTY_IMAGE_COMPRESSION_"),
+    .initEnum("BooKittyImageFormat", kitty_graphics.ImageFormat, "BOO_KITTY_IMAGE_FORMAT_"),
+    .initEnum("BooKittyPlacementLayer", kitty_graphics.PlacementLayer, "BOO_KITTY_PLACEMENT_LAYER_"),
+    .initEnum("BooModeReportState", modes_pkg.Report.State, "BOO_MODE_REPORT_"),
+    .initEnum("BooMouseAction", input_mouse.Action, "BOO_MOUSE_ACTION_"),
+    .initEnum("BooMouseButton", input_mouse.Button, "BOO_MOUSE_BUTTON_"),
+    .initEnum("BooMouseEncoderOption", mouse_encode.Option, "BOO_MOUSE_ENCODER_OPT_"),
+    .initEnum("BooMouseFormat", mouse_pkg.Format, "BOO_MOUSE_FORMAT_"),
+    .initEnum("BooMouseShape", mouse_pkg.Shape, "BOO_MOUSE_SHAPE_"),
+    .initEnum("BooMouseTrackingMode", mouse_pkg.Event, "BOO_MOUSE_TRACKING_"),
+    .initEnum("BooOptionAsAlt", input_config.OptionAsAlt, "BOO_OPTION_AS_ALT_"),
+    .initEnum("BooOscCommandData", osc.CommandData, "BOO_OSC_DATA_"),
+    .initEnum("BooOscOption", osc.Option, "BOO_OSC_OPT_"),
+    .initEnum("BooOscTerminator", osc.Terminator, "BOO_OSC_TERMINATOR_"),
     .initEnumSentinel(
-        "GhosttyOscCommandType",
+        "BooOscCommandType",
         osc.CommandType,
-        "GHOSTTY_OSC_COMMAND_",
+        "BOO_OSC_COMMAND_",
         "TYPE_MAX_VALUE",
     ),
-    .initEnum("GhosttyPasteSource", paste.Source, "GHOSTTY_PASTE_SOURCE_"),
-    .initEnum("GhosttyPointTag", point.Tag, "GHOSTTY_POINT_TAG_"),
-    .initEnum("GhosttyProgramStatusKind", terminal.ProgramStatusKind, "GHOSTTY_PROGRAM_STATUS_KIND_"),
-    .initEnum("GhosttyProgramStatusState", terminal.ProgramStatusState, "GHOSTTY_PROGRAM_STATUS_STATE_"),
-    .initEnum("GhosttyRenderStateCursorVisualStyle", render.CursorVisualStyle, "GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_"),
-    .initEnum("GhosttyRenderStateData", render.Data, "GHOSTTY_RENDER_STATE_DATA_"),
-    .initEnum("GhosttyRenderStateDirty", render.Dirty, "GHOSTTY_RENDER_STATE_DIRTY_"),
-    .initEnum("GhosttyRenderStateImageData", render.ImageData, "GHOSTTY_RENDER_STATE_IMAGE_DATA_"),
-    .initEnum("GhosttyRenderStateImageLayer", render.ImageLayer, "GHOSTTY_RENDER_STATE_IMAGE_LAYER_"),
-    .initEnum("GhosttyRenderStateKittyPlacementKind", render.KittyPlacementKind, "GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_"),
-    .initEnum("GhosttyRenderStateOption", render.SetOption, "GHOSTTY_RENDER_STATE_OPTION_"),
-    .initEnum("GhosttyRenderStateRowCellsData", render.RowCellsData, "GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_"),
-    .initEnum("GhosttyRenderStateRowData", render.RowData, "GHOSTTY_RENDER_STATE_ROW_DATA_"),
-    .initEnum("GhosttyRenderStateRowOption", render.RowOption, "GHOSTTY_RENDER_STATE_ROW_OPTION_"),
-    .initEnum("GhosttyRowData", row.RowData, "GHOSTTY_ROW_DATA_"),
-    .initEnum("GhosttyRowSemanticPrompt", row.SemanticPrompt, "GHOSTTY_ROW_SEMANTIC_"),
-    .initEnum("GhosttySearchData", search.Data, "GHOSTTY_SEARCH_DATA_"),
-    .initEnum("GhosttySearchOption", search.Option, "GHOSTTY_SEARCH_OPT_"),
-    .initEnum("GhosttySearchScroll", search.Scroll, "GHOSTTY_SEARCH_SCROLL_"),
-    .initEnum("GhosttySearchStatus", search.Status, "GHOSTTY_SEARCH_STATUS_"),
-    .initEnum("GhosttySelectionAdjust", Selection.Adjustment, "GHOSTTY_SELECTION_ADJUST_"),
-    .initEnum("GhosttySelectionGestureAutoscroll", selection_gesture.Autoscroll, "GHOSTTY_SELECTION_GESTURE_AUTOSCROLL_"),
-    .initEnum("GhosttySelectionGestureBehavior", selection_gesture.Behavior, "GHOSTTY_SELECTION_GESTURE_BEHAVIOR_"),
-    .initEnum("GhosttySelectionGestureData", selection_gesture.Data, "GHOSTTY_SELECTION_GESTURE_DATA_"),
-    .initEnum("GhosttySelectionGestureEventOption", selection_gesture.EventOption, "GHOSTTY_SELECTION_GESTURE_EVENT_OPT_"),
-    .initEnum("GhosttySelectionGestureEventType", selection_gesture.EventType, "GHOSTTY_SELECTION_GESTURE_EVENT_TYPE_"),
-    .initEnum("GhosttySelectionOrder", Selection.Order, "GHOSTTY_SELECTION_ORDER_"),
-    .initEnum("GhosttySemanticPromptKind", terminal.SemanticPromptKind, "GHOSTTY_SEMANTIC_PROMPT_"),
-    .initEnum("GhosttySemanticPromptPromptKind", terminal.SemanticPromptPromptKind, "GHOSTTY_SEMANTIC_PROMPT_PROMPT_"),
-    .initEnum("GhosttySgrAttributeTag", sgr.Attribute.Tag, "GHOSTTY_SGR_ATTR_"),
-    .initEnum("GhosttySgrUnderline", sgr.Attribute.Underline, "GHOSTTY_SGR_UNDERLINE_"),
-    .initEnumSentinel("GhosttySizeReportStyle", size_report.Style, "GHOSTTY_SIZE_REPORT_", "STYLE_MAX_VALUE"),
-    .initEnum("GhosttySnapshotDecoderData", snapshot.DecoderData, "GHOSTTY_SNAPSHOT_DECODER_DATA_"),
-    .initEnum("GhosttySnapshotDecoderOption", snapshot.DecoderOption, "GHOSTTY_SNAPSHOT_DECODER_OPT_"),
-    .initEnum("GhosttySnapshotDecoderProgressKind", snapshot.DecoderProgressKind, "GHOSTTY_SNAPSHOT_DECODER_PROGRESS_KIND_"),
-    .initEnumSentinel("GhosttyStyleColorTag", style.ColorTag, "GHOSTTY_STYLE_COLOR_", "TAG_MAX_VALUE"),
-    .initEnum("GhosttySysLogLevel", sys.LogLevel, "GHOSTTY_SYS_LOG_LEVEL_"),
-    .initEnum("GhosttySysOption", sys.Option, "GHOSTTY_SYS_OPT_"),
-    .initEnum("GhosttyTerminalBoundary", terminal.Boundary, "GHOSTTY_TERMINAL_BOUNDARY_"),
-    .initEnum("GhosttyTerminalCompressionMode", terminal.CompressionMode, "GHOSTTY_TERMINAL_COMPRESSION_MODE_"),
-    .initEnum("GhosttyTerminalCompressionResult", terminal.CompressionResult, "GHOSTTY_TERMINAL_COMPRESSION_RESULT_"),
-    .initEnum("GhosttyTerminalCursorStyle", terminal.TerminalCursorStyle, "GHOSTTY_TERMINAL_CURSOR_STYLE_"),
-    .initEnum("GhosttyTerminalData", terminal.TerminalData, "GHOSTTY_TERMINAL_DATA_"),
-    .initEnum("GhosttyTerminalOption", terminal.Option, "GHOSTTY_TERMINAL_OPT_"),
-    .initEnum("GhosttyTerminalProgressState", terminal.ProgressState, "GHOSTTY_TERMINAL_PROGRESS_STATE_"),
-    .initEnum("GhosttyTerminalScreen", terminal.TerminalScreen, "GHOSTTY_TERMINAL_SCREEN_"),
-    .initEnum("GhosttyTerminalResizeWindowTag", terminal.ResizeWindow.Tag, "GHOSTTY_TERMINAL_RESIZE_WINDOW_"),
-    .initEnum("GhosttyTerminalScrollViewportTag", terminal.ZigTerminal.ScrollViewport.Tag, "GHOSTTY_SCROLL_VIEWPORT_"),
-    .initEnum("GhosttyTerminalStringEnd", terminal.StringEnd, "GHOSTTY_TERMINAL_STRING_END_"),
-    .initEnum("GhosttyTerminalStringIntroducer", terminal.StringIntroducer, "GHOSTTY_TERMINAL_STRING_INTRODUCER_"),
-    .initEnum("GhosttyTerminalStringKind", terminal.StringKind, "GHOSTTY_TERMINAL_STRING_KIND_"),
-    .initEnum("GhosttyTerminalUnknownSequenceTag", terminal.UnknownSequence.Tag, "GHOSTTY_TERMINAL_UNKNOWN_SEQUENCE_"),
+    .initEnum("BooPasteSource", paste.Source, "BOO_PASTE_SOURCE_"),
+    .initEnum("BooPointTag", point.Tag, "BOO_POINT_TAG_"),
+    .initEnum("BooProgramStatusKind", terminal.ProgramStatusKind, "BOO_PROGRAM_STATUS_KIND_"),
+    .initEnum("BooProgramStatusState", terminal.ProgramStatusState, "BOO_PROGRAM_STATUS_STATE_"),
+    .initEnum("BooRenderStateCursorVisualStyle", render.CursorVisualStyle, "BOO_RENDER_STATE_CURSOR_VISUAL_STYLE_"),
+    .initEnum("BooRenderStateData", render.Data, "BOO_RENDER_STATE_DATA_"),
+    .initEnum("BooRenderStateDirty", render.Dirty, "BOO_RENDER_STATE_DIRTY_"),
+    .initEnum("BooRenderStateImageData", render.ImageData, "BOO_RENDER_STATE_IMAGE_DATA_"),
+    .initEnum("BooRenderStateImageLayer", render.ImageLayer, "BOO_RENDER_STATE_IMAGE_LAYER_"),
+    .initEnum("BooRenderStateKittyPlacementKind", render.KittyPlacementKind, "BOO_RENDER_STATE_KITTY_PLACEMENT_KIND_"),
+    .initEnum("BooRenderStateOption", render.SetOption, "BOO_RENDER_STATE_OPTION_"),
+    .initEnum("BooRenderStateRowCellsData", render.RowCellsData, "BOO_RENDER_STATE_ROW_CELLS_DATA_"),
+    .initEnum("BooRenderStateRowData", render.RowData, "BOO_RENDER_STATE_ROW_DATA_"),
+    .initEnum("BooRenderStateRowOption", render.RowOption, "BOO_RENDER_STATE_ROW_OPTION_"),
+    .initEnum("BooRowData", row.RowData, "BOO_ROW_DATA_"),
+    .initEnum("BooRowSemanticPrompt", row.SemanticPrompt, "BOO_ROW_SEMANTIC_"),
+    .initEnum("BooSearchData", search.Data, "BOO_SEARCH_DATA_"),
+    .initEnum("BooSearchOption", search.Option, "BOO_SEARCH_OPT_"),
+    .initEnum("BooSearchScroll", search.Scroll, "BOO_SEARCH_SCROLL_"),
+    .initEnum("BooSearchStatus", search.Status, "BOO_SEARCH_STATUS_"),
+    .initEnum("BooSelectionAdjust", Selection.Adjustment, "BOO_SELECTION_ADJUST_"),
+    .initEnum("BooSelectionGestureAutoscroll", selection_gesture.Autoscroll, "BOO_SELECTION_GESTURE_AUTOSCROLL_"),
+    .initEnum("BooSelectionGestureBehavior", selection_gesture.Behavior, "BOO_SELECTION_GESTURE_BEHAVIOR_"),
+    .initEnum("BooSelectionGestureData", selection_gesture.Data, "BOO_SELECTION_GESTURE_DATA_"),
+    .initEnum("BooSelectionGestureEventOption", selection_gesture.EventOption, "BOO_SELECTION_GESTURE_EVENT_OPT_"),
+    .initEnum("BooSelectionGestureEventType", selection_gesture.EventType, "BOO_SELECTION_GESTURE_EVENT_TYPE_"),
+    .initEnum("BooSelectionOrder", Selection.Order, "BOO_SELECTION_ORDER_"),
+    .initEnum("BooSemanticPromptKind", terminal.SemanticPromptKind, "BOO_SEMANTIC_PROMPT_"),
+    .initEnum("BooSemanticPromptPromptKind", terminal.SemanticPromptPromptKind, "BOO_SEMANTIC_PROMPT_PROMPT_"),
+    .initEnum("BooSgrAttributeTag", sgr.Attribute.Tag, "BOO_SGR_ATTR_"),
+    .initEnum("BooSgrUnderline", sgr.Attribute.Underline, "BOO_SGR_UNDERLINE_"),
+    .initEnumSentinel("BooSizeReportStyle", size_report.Style, "BOO_SIZE_REPORT_", "STYLE_MAX_VALUE"),
+    .initEnum("BooSnapshotDecoderData", snapshot.DecoderData, "BOO_SNAPSHOT_DECODER_DATA_"),
+    .initEnum("BooSnapshotDecoderOption", snapshot.DecoderOption, "BOO_SNAPSHOT_DECODER_OPT_"),
+    .initEnum("BooSnapshotDecoderProgressKind", snapshot.DecoderProgressKind, "BOO_SNAPSHOT_DECODER_PROGRESS_KIND_"),
+    .initEnumSentinel("BooStyleColorTag", style.ColorTag, "BOO_STYLE_COLOR_", "TAG_MAX_VALUE"),
+    .initEnum("BooSysLogLevel", sys.LogLevel, "BOO_SYS_LOG_LEVEL_"),
+    .initEnum("BooSysOption", sys.Option, "BOO_SYS_OPT_"),
+    .initEnum("BooTerminalBoundary", terminal.Boundary, "BOO_TERMINAL_BOUNDARY_"),
+    .initEnum("BooTerminalCompressionMode", terminal.CompressionMode, "BOO_TERMINAL_COMPRESSION_MODE_"),
+    .initEnum("BooTerminalCompressionResult", terminal.CompressionResult, "BOO_TERMINAL_COMPRESSION_RESULT_"),
+    .initEnum("BooTerminalCursorStyle", terminal.TerminalCursorStyle, "BOO_TERMINAL_CURSOR_STYLE_"),
+    .initEnum("BooTerminalData", terminal.TerminalData, "BOO_TERMINAL_DATA_"),
+    .initEnum("BooTerminalOption", terminal.Option, "BOO_TERMINAL_OPT_"),
+    .initEnum("BooTerminalProgressState", terminal.ProgressState, "BOO_TERMINAL_PROGRESS_STATE_"),
+    .initEnum("BooTerminalScreen", terminal.TerminalScreen, "BOO_TERMINAL_SCREEN_"),
+    .initEnum("BooTerminalResizeWindowTag", terminal.ResizeWindow.Tag, "BOO_TERMINAL_RESIZE_WINDOW_"),
+    .initEnum("BooTerminalScrollViewportTag", terminal.ZigTerminal.ScrollViewport.Tag, "BOO_SCROLL_VIEWPORT_"),
+    .initEnum("BooTerminalStringEnd", terminal.StringEnd, "BOO_TERMINAL_STRING_END_"),
+    .initEnum("BooTerminalStringIntroducer", terminal.StringIntroducer, "BOO_TERMINAL_STRING_INTRODUCER_"),
+    .initEnum("BooTerminalStringKind", terminal.StringKind, "BOO_TERMINAL_STRING_KIND_"),
+    .initEnum("BooTerminalUnknownSequenceTag", terminal.UnknownSequence.Tag, "BOO_TERMINAL_UNKNOWN_SEQUENCE_"),
 
-    .initPacked("GhosttyCell", page.Cell.CLayout),
-    .initAlias("GhosttyColorPaletteIndex", u8, "u8"),
-    .initAlias("GhosttyKittyKeyFlags", u8, "u8"),
-    .initAlias("GhosttyMode", u16, "u16"),
-    .initAlias("GhosttyMods", u16, "u16"),
-    .initAlias("GhosttyRow", u64, "u64"),
-    .initAlias("GhosttyStyleId", u16, "u16"),
+    .initPacked("BooCell", page.Cell.CLayout),
+    .initAlias("BooColorPaletteIndex", u8, "u8"),
+    .initAlias("BooKittyKeyFlags", u8, "u8"),
+    .initAlias("BooMode", u16, "u16"),
+    .initAlias("BooMods", u16, "u16"),
+    .initAlias("BooRow", u64, "u64"),
+    .initAlias("BooStyleId", u16, "u16"),
 
-    .initOpaque("GhosttyFormatter"),
-    .initOpaque("GhosttyKeyEncoder"),
-    .initOpaque("GhosttyKeyEvent"),
-    .initOpaque("GhosttyKittyGraphics"),
-    .initOpaque("GhosttyKittyGraphicsImage"),
-    .initOpaque("GhosttyKittyGraphicsPlacementIterator"),
-    .initOpaque("GhosttyMouseEncoder"),
-    .initOpaque("GhosttyMouseEvent"),
-    .initOpaque("GhosttyOscCommand"),
-    .initOpaque("GhosttyOscParser"),
-    .initOpaque("GhosttyRenderState"),
-    .initOpaque("GhosttyRenderStateImageIterator"),
-    .initOpaque("GhosttyRenderStateRowCells"),
-    .initOpaque("GhosttyRenderStateRowIterator"),
-    .initOpaque("GhosttySearch"),
-    .initOpaque("GhosttySelectionGesture"),
-    .initOpaque("GhosttySelectionGestureEvent"),
-    .initOpaque("GhosttySgrParser"),
-    .initOpaque("GhosttySnapshotDecoder"),
-    .initOpaque("GhosttyTerminal"),
-    .initOpaque("GhosttyTrackedGridRef"),
+    .initOpaque("BooFormatter"),
+    .initOpaque("BooKeyEncoder"),
+    .initOpaque("BooKeyEvent"),
+    .initOpaque("BooKittyGraphics"),
+    .initOpaque("BooKittyGraphicsImage"),
+    .initOpaque("BooKittyGraphicsPlacementIterator"),
+    .initOpaque("BooMouseEncoder"),
+    .initOpaque("BooMouseEvent"),
+    .initOpaque("BooOscCommand"),
+    .initOpaque("BooOscParser"),
+    .initOpaque("BooRenderState"),
+    .initOpaque("BooRenderStateImageIterator"),
+    .initOpaque("BooRenderStateRowCells"),
+    .initOpaque("BooRenderStateRowIterator"),
+    .initOpaque("BooSearch"),
+    .initOpaque("BooSelectionGesture"),
+    .initOpaque("BooSelectionGestureEvent"),
+    .initOpaque("BooSgrParser"),
+    .initOpaque("BooSnapshotDecoder"),
+    .initOpaque("BooTerminal"),
+    .initOpaque("BooTrackedGridRef"),
 };
 
 comptime {
@@ -675,13 +675,13 @@ const Json = struct {
         comptime T: type,
         jws: *std.json.Stringify,
     ) std.Io.Writer.Error!void {
-        if (comptime std.mem.eql(u8, owner, "GhosttyCellsView") and
+        if (comptime std.mem.eql(u8, owner, "BooCellsView") and
             std.mem.eql(u8, field_name, "ptr"))
         {
-            try writePointerTypeNamed(T, true, "GhosttyCell", jws);
+            try writePointerTypeNamed(T, true, "BooCell", jws);
             return;
         }
-        if (comptime std.mem.eql(u8, owner, "GhosttyGridRef") and
+        if (comptime std.mem.eql(u8, owner, "BooGridRef") and
             std.mem.eql(u8, field_name, "node"))
         {
             try writePointerTypeNamed(T, true, "opaque", jws);
@@ -756,22 +756,22 @@ const Json = struct {
 
     fn fieldTypeOverride(comptime owner: []const u8, comptime field_name: []const u8) ?[]const u8 {
         if (std.mem.eql(u8, field_name, "value")) {
-            if (std.mem.eql(u8, owner, "GhosttyPoint")) return "GhosttyPointValue";
-            if (std.mem.eql(u8, owner, "GhosttySgrAttribute")) return "GhosttySgrAttributeValue";
-            if (std.mem.eql(u8, owner, "GhosttyStyleColor")) return "GhosttyStyleColorValue";
-            if (std.mem.eql(u8, owner, "GhosttyTerminalResizeWindow")) return "GhosttyTerminalResizeWindowValue";
-            if (std.mem.eql(u8, owner, "GhosttyTerminalScrollViewport")) return "GhosttyTerminalScrollViewportValue";
-            if (std.mem.eql(u8, owner, "GhosttyTerminalUnknownSequence")) return "GhosttyTerminalUnknownSequenceValue";
+            if (std.mem.eql(u8, owner, "BooPoint")) return "BooPointValue";
+            if (std.mem.eql(u8, owner, "BooSgrAttribute")) return "BooSgrAttributeValue";
+            if (std.mem.eql(u8, owner, "BooStyleColor")) return "BooStyleColorValue";
+            if (std.mem.eql(u8, owner, "BooTerminalResizeWindow")) return "BooTerminalResizeWindowValue";
+            if (std.mem.eql(u8, owner, "BooTerminalScrollViewport")) return "BooTerminalScrollViewportValue";
+            if (std.mem.eql(u8, owner, "BooTerminalUnknownSequence")) return "BooTerminalUnknownSequenceValue";
         }
-        if (std.mem.eql(u8, owner, "GhosttyStyleColorValue") and std.mem.eql(u8, field_name, "palette"))
-            return "GhosttyColorPaletteIndex";
-        if (std.mem.eql(u8, owner, "GhosttySgrAttributeValue")) {
-            if (std.mem.eql(u8, field_name, "underline")) return "GhosttySgrUnderline";
+        if (std.mem.eql(u8, owner, "BooStyleColorValue") and std.mem.eql(u8, field_name, "palette"))
+            return "BooColorPaletteIndex";
+        if (std.mem.eql(u8, owner, "BooSgrAttributeValue")) {
+            if (std.mem.eql(u8, field_name, "underline")) return "BooSgrUnderline";
             if (std.mem.endsWith(u8, field_name, "_8") or std.mem.endsWith(u8, field_name, "_256"))
-                return "GhosttyColorPaletteIndex";
+                return "BooColorPaletteIndex";
         }
-        if (std.mem.eql(u8, owner, "GhosttyTerminalModeConfig") and std.mem.eql(u8, field_name, "mode"))
-            return "GhosttyMode";
+        if (std.mem.eql(u8, owner, "BooTerminalModeConfig") and std.mem.eql(u8, field_name, "mode"))
+            return "BooMode";
         return null;
     }
 
@@ -855,9 +855,9 @@ const Json = struct {
         comptime zig_name: []const u8,
         jws: *std.json.Stringify,
     ) std.Io.Writer.Error!void {
-        if (std.mem.eql(u8, enum_name, "GhosttyKey") and std.mem.startsWith(u8, zig_name, "key_"))
+        if (std.mem.eql(u8, enum_name, "BooKey") and std.mem.startsWith(u8, zig_name, "key_"))
             return writeUpperObjectField(zig_name["key_".len..], jws);
-        if (std.mem.eql(u8, enum_name, "GhosttySgrAttributeTag")) {
+        if (std.mem.eql(u8, enum_name, "BooSgrAttributeTag")) {
             if (std.mem.eql(u8, zig_name, "256_underline_color")) return jws.objectField("UNDERLINE_COLOR_256");
             if (std.mem.eql(u8, zig_name, "8_bg")) return jws.objectField("BG_8");
             if (std.mem.eql(u8, zig_name, "8_fg")) return jws.objectField("FG_8");
@@ -866,7 +866,7 @@ const Json = struct {
             if (std.mem.eql(u8, zig_name, "256_bg")) return jws.objectField("BG_256");
             if (std.mem.eql(u8, zig_name, "256_fg")) return jws.objectField("FG_256");
         }
-        if (std.mem.eql(u8, enum_name, "GhosttyTerminalOption") and std.mem.eql(u8, zig_name, "size_cb"))
+        if (std.mem.eql(u8, enum_name, "BooTerminalOption") and std.mem.eql(u8, zig_name, "size_cb"))
             return jws.objectField("SIZE");
         return writeUpperObjectField(zig_name, jws);
     }
@@ -904,7 +904,7 @@ test "manifest parses and is versioned" {
     try std.testing.expectEqual(type_decls.len, manifest_types.count());
     inline for (type_decls) |decl| try std.testing.expect(manifest_types.contains(decl.name));
 
-    const cursor_fields = manifest_types.get("GhosttyRenderStateCursor").?.object
+    const cursor_fields = manifest_types.get("BooRenderStateCursor").?.object
         .get("fields").?.object;
     try std.testing.expect(cursor_fields.contains("size"));
     try std.testing.expect(cursor_fields.contains("viewport_has_value"));
@@ -922,19 +922,19 @@ test "manifest describes enums, arrays, and tagged unions" {
     defer parsed.deinit();
     const manifest_types = parsed.value.object.get("types").?.object;
 
-    const data = manifest_types.get("GhosttyRenderStateData").?.object;
+    const data = manifest_types.get("BooRenderStateData").?.object;
     try std.testing.expectEqualStrings("enum", data.get("kind").?.string);
     try std.testing.expectEqual(@as(i64, @backingInt(render.Data.dirty)), data.get("values").?.object.get("DIRTY").?.integer);
 
-    const colors = manifest_types.get("GhosttyRenderStateColors").?.object;
+    const colors = manifest_types.get("BooRenderStateColors").?.object;
     const palette = colors.get("fields").?.object.get("palette").?.object;
     try std.testing.expectEqualStrings("array", palette.get("type").?.string);
-    try std.testing.expectEqualStrings("GhosttyColorRgb", palette.get("elem").?.string);
+    try std.testing.expectEqualStrings("BooColorRgb", palette.get("elem").?.string);
     try std.testing.expectEqual(@as(i64, 256), palette.get("count").?.integer);
 
-    const style_color = manifest_types.get("GhosttyStyleColor").?.object;
+    const style_color = manifest_types.get("BooStyleColor").?.object;
     const value = style_color.get("fields").?.object.get("value").?.object;
-    try std.testing.expectEqualStrings("GhosttyStyleColorValue", value.get("type").?.string);
+    try std.testing.expectEqualStrings("BooStyleColorValue", value.get("type").?.string);
     try std.testing.expectEqualStrings("tag", value.get("tag").?.string);
     try std.testing.expectEqualStrings("palette", value.get("arms").?.object.get("PALETTE").?.string);
     try std.testing.expect(value.get("arms").?.object.get("NONE").? == .null);
@@ -945,30 +945,30 @@ test "manifest describes render state overscan types" {
     defer parsed.deinit();
     const manifest_types = parsed.value.object.get("types").?.object;
 
-    const overscan = manifest_types.get("GhosttyRenderStateOverscan").?.object;
+    const overscan = manifest_types.get("BooRenderStateOverscan").?.object;
     try std.testing.expectEqual(@as(i64, 4), overscan.get("size").?.integer);
     const overscan_fields = overscan.get("fields").?.object;
     try std.testing.expectEqual(@as(i64, 0), overscan_fields.get("above").?.object.get("offset").?.integer);
     try std.testing.expectEqual(@as(i64, 2), overscan_fields.get("below").?.object.get("offset").?.integer);
 
-    const row_id = manifest_types.get("GhosttyRenderStateRowId").?.object;
+    const row_id = manifest_types.get("BooRenderStateRowId").?.object;
     try std.testing.expectEqual(@as(i64, 16), row_id.get("size").?.integer);
     const bits = row_id.get("fields").?.object.get("bits").?.object;
     try std.testing.expectEqual(@as(i64, 0), bits.get("offset").?.integer);
     try std.testing.expectEqualStrings("array", bits.get("type").?.string);
     try std.testing.expectEqual(@as(i64, 2), bits.get("count").?.integer);
 
-    const data_values = manifest_types.get("GhosttyRenderStateData").?.object
+    const data_values = manifest_types.get("BooRenderStateData").?.object
         .get("values").?.object;
     try std.testing.expectEqual(@as(i64, 20), data_values.get("OVERSCAN").?.integer);
     try std.testing.expectEqual(@as(i64, 21), data_values.get("OVERSCAN_REQUEST").?.integer);
 
-    const row_data_values = manifest_types.get("GhosttyRenderStateRowData").?.object
+    const row_data_values = manifest_types.get("BooRenderStateRowData").?.object
         .get("values").?.object;
     try std.testing.expectEqual(@as(i64, 6), row_data_values.get("VIEWPORT_Y").?.integer);
     try std.testing.expectEqual(@as(i64, 7), row_data_values.get("ID").?.integer);
 
-    const option_values = manifest_types.get("GhosttyRenderStateOption").?.object
+    const option_values = manifest_types.get("BooRenderStateOption").?.object
         .get("values").?.object;
     try std.testing.expectEqual(@as(i64, 1), option_values.get("OVERSCAN").?.integer);
 }
@@ -977,7 +977,7 @@ test "manifest describes the complete packed cell layout" {
     const parsed = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, json, .{});
     defer parsed.deinit();
     const manifest_types = parsed.value.object.get("types").?.object;
-    const descriptor = manifest_types.get("GhosttyCell").?.object;
+    const descriptor = manifest_types.get("BooCell").?.object;
 
     try std.testing.expectEqualStrings("packed", descriptor.get("kind").?.string);
     try std.testing.expectEqual(@as(i64, @sizeOf(page.Cell.CLayout.Zig)), descriptor.get("size").?.integer);
@@ -1018,7 +1018,7 @@ test "manifest describes the complete packed cell layout" {
         "index",
         @FieldType(Content, "color_palette"),
         "data",
-        "GhosttyColorPaletteIndex",
+        "BooColorPaletteIndex",
     );
 
     const rgb = arms.get("BG_COLOR_RGB").?.object;
@@ -1031,7 +1031,7 @@ test "manifest packed cell layouts decode real values" {
     const parsed = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, json, .{});
     defer parsed.deinit();
     const manifest_types = parsed.value.object.get("types").?.object;
-    const cell_bits = manifest_types.get("GhosttyCell").?.object.get("bits").?.object;
+    const cell_bits = manifest_types.get("BooCell").?.object.get("bits").?.object;
 
     var codepoint = page.Cell.CLayout.Zig.init('A');
     try expectDecodedCellContent(manifest_types, cell_bits, @bitCast(codepoint), "codepoint", 'A');
@@ -1059,34 +1059,34 @@ test "manifest uses public enum names" {
     defer parsed.deinit();
     const manifest_types = parsed.value.object.get("types").?.object;
 
-    const cell_content = manifest_types.get("GhosttyCellContentTag").?.object.get("values").?.object;
+    const cell_content = manifest_types.get("BooCellContentTag").?.object.get("values").?.object;
     try std.testing.expect(cell_content.contains("TAG_MAX_VALUE"));
     try std.testing.expect(!cell_content.contains("MAX_VALUE"));
 
-    const sgr_values = manifest_types.get("GhosttySgrAttributeTag").?.object.get("values").?.object;
+    const sgr_values = manifest_types.get("BooSgrAttributeTag").?.object.get("values").?.object;
     try std.testing.expectEqual(@as(i64, 9), sgr_values.get("UNDERLINE_COLOR_256").?.integer);
     try std.testing.expectEqual(@as(i64, 23), sgr_values.get("BG_8").?.integer);
     try std.testing.expect(!sgr_values.contains("256_UNDERLINE_COLOR"));
 
-    const sgr_arms = manifest_types.get("GhosttySgrAttribute").?.object
+    const sgr_arms = manifest_types.get("BooSgrAttribute").?.object
         .get("fields").?.object.get("value").?.object.get("arms").?.object;
     try std.testing.expectEqualStrings("underline_color_256", sgr_arms.get("UNDERLINE_COLOR_256").?.string);
     try std.testing.expectEqualStrings("bg_8", sgr_arms.get("BG_8").?.string);
 
-    const terminal_values = manifest_types.get("GhosttyTerminalOption").?.object.get("values").?.object;
+    const terminal_values = manifest_types.get("BooTerminalOption").?.object.get("values").?.object;
     try std.testing.expectEqual(@as(i64, 6), terminal_values.get("SIZE").?.integer);
     try std.testing.expect(!terminal_values.contains("SIZE_CB"));
     try std.testing.expectEqual(@as(i64, 42), terminal_values.get("SEMANTIC_PROMPT").?.integer);
     try std.testing.expectEqual(@as(i64, 43), terminal_values.get("RESET").?.integer);
 
-    const semantic_prompt_values = manifest_types.get("GhosttySemanticPromptKind").?.object.get("values").?.object;
+    const semantic_prompt_values = manifest_types.get("BooSemanticPromptKind").?.object.get("values").?.object;
     try std.testing.expectEqual(@as(i64, 0), semantic_prompt_values.get("INVALID").?.integer);
     try std.testing.expectEqual(@as(i64, 4), semantic_prompt_values.get("COMMAND_END").?.integer);
 
-    const prompt_kind_values = manifest_types.get("GhosttySemanticPromptPromptKind").?.object.get("values").?.object;
+    const prompt_kind_values = manifest_types.get("BooSemanticPromptPromptKind").?.object.get("values").?.object;
     try std.testing.expectEqual(@as(i64, 3), prompt_kind_values.get("SECONDARY").?.integer);
 
-    const osc_values = manifest_types.get("GhosttyOscCommandType").?.object.get("values").?.object;
+    const osc_values = manifest_types.get("BooOscCommandType").?.object.get("values").?.object;
     try std.testing.expectEqual(@as(i64, 22), osc_values.get("KITTY_TEXT_SIZING").?.integer);
     try std.testing.expectEqual(@as(i64, 23), osc_values.get("KITTY_CLIPBOARD_PROTOCOL").?.integer);
     try std.testing.expectEqual(@as(i64, 24), osc_values.get("KITTY_DND_PROTOCOL").?.integer);
@@ -1095,23 +1095,23 @@ test "manifest uses public enum names" {
     try std.testing.expect(osc_values.contains("TYPE_MAX_VALUE"));
     try std.testing.expect(!osc_values.contains("MAX_VALUE"));
 
-    const mouse_shape_values = manifest_types.get("GhosttyMouseShape").?.object.get("values").?.object;
+    const mouse_shape_values = manifest_types.get("BooMouseShape").?.object.get("values").?.object;
     try std.testing.expectEqual(@as(i64, 8), mouse_shape_values.get("TEXT").?.integer);
     try std.testing.expectEqual(@as(i64, 33), mouse_shape_values.get("ZOOM_OUT").?.integer);
     try std.testing.expect(mouse_shape_values.contains("MAX_VALUE"));
 
-    const terminal_data_values = manifest_types.get("GhosttyTerminalData").?.object.get("values").?.object;
+    const terminal_data_values = manifest_types.get("BooTerminalData").?.object.get("values").?.object;
     try std.testing.expectEqual(@as(i64, 41), terminal_data_values.get("MOUSE_SHAPE").?.integer);
 
-    const key_values = manifest_types.get("GhosttyKey").?.object.get("values").?.object;
+    const key_values = manifest_types.get("BooKey").?.object.get("values").?.object;
     try std.testing.expect(key_values.contains("A"));
     try std.testing.expect(!key_values.contains("KEY_A"));
 
-    const mode_values = manifest_types.get("GhosttyModeReportState").?.object.get("values").?.object;
+    const mode_values = manifest_types.get("BooModeReportState").?.object.get("values").?.object;
     try std.testing.expectEqual(@as(i64, 0), mode_values.get("NOT_RECOGNIZED").?.integer);
     try std.testing.expectEqual(@as(i64, 4), mode_values.get("PERMANENTLY_RESET").?.integer);
 
-    const kitty_kind_values = manifest_types.get("GhosttyRenderStateKittyPlacementKind").?.object.get("values").?.object;
+    const kitty_kind_values = manifest_types.get("BooRenderStateKittyPlacementKind").?.object.get("values").?.object;
     try std.testing.expectEqual(@as(i64, 1), kitty_kind_values.get("RELATIVE").?.integer);
     try std.testing.expectEqual(@as(i64, 2), kitty_kind_values.get("FIXED").?.integer);
 }

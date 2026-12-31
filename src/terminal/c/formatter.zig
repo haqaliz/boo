@@ -20,17 +20,17 @@ const FormatterWrapper = struct {
     };
 };
 
-/// C: GhosttyFormatter
+/// C: BooFormatter
 pub const Formatter = ?*FormatterWrapper;
 
-/// C: GhosttyFormatterFormat
+/// C: BooFormatterFormat
 pub const Format = formatterpkg.Format;
 
 const CSelection = selection_c.CSelection;
 
-/// C: GhosttyFormatterScreenOptions
+/// C: BooFormatterScreenOptions
 pub const ScreenOptions = extern struct {
-    /// C: GhosttyFormatterScreenExtra
+    /// C: BooFormatterScreenExtra
     pub const Extra = extern struct {
         size: usize = @sizeOf(Extra),
         cursor: bool,
@@ -60,7 +60,7 @@ pub const ScreenOptions = extern struct {
     };
 };
 
-/// C: GhosttyFormatterTerminalOptions
+/// C: BooFormatterTerminalOptions
 pub const TerminalOptions = extern struct {
     size: usize = @sizeOf(TerminalOptions),
     emit: Format,
@@ -72,7 +72,7 @@ pub const TerminalOptions = extern struct {
     /// If null, the entire screen is formatted.
     selection: ?*const CSelection = null,
 
-    /// C: GhosttyFormatterTerminalExtra
+    /// C: BooFormatterTerminalExtra
     pub const Extra = extern struct {
         size: usize = @sizeOf(Extra),
         palette: bool,

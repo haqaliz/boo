@@ -1,8 +1,8 @@
 const std = @import("std");
-const ghostty_vt = @import("ghostty-vt");
+const boo_vt = @import("boo-vt");
 
 pub fn main(init: std.process.Init) !void {
-    var t: ghostty_vt.Terminal = try .init(init.io, init.gpa, .{ .cols = 80, .rows = 24 });
+    var t: boo_vt.Terminal = try .init(init.io, init.gpa, .{ .cols = 80, .rows = 24 });
     defer t.deinit(init.gpa);
 
     // Create a read-only VT stream for parsing terminal sequences

@@ -1,4 +1,4 @@
-//! Global constructor initialization for the libghostty-vt Windows DLL.
+//! Global constructor initialization for the libboo-vt Windows DLL.
 //!
 //! Zig's `std.start` exports a `_DllMainCRTStartup` for any dynamic library
 //! that returns TRUE without doing any C runtime work, and because it is the
@@ -9,13 +9,13 @@
 //! shipped DLL crashes.
 //!
 //! What we have to do by hand is run the C++ global constructors. Note that
-//! we do *not* have to bootstrap the CRT itself: libghostty-vt links the
+//! we do *not* have to bootstrap the CRT itself: libboo-vt links the
 //! DLL-based CRT (the image imports `api-ms-win-crt-*.dll` and
 //! `vcruntime140.dll`), and those DLLs initialize their own state from their
 //! own `DllMain`. The static-CRT entry points (`__vcrt_initialize`,
 //! `__acrt_initialize`) live in `libvcruntime.lib`/`libucrt.lib`, which are
-//! not linked into libghostty-vt, so calling them is both unnecessary and a
-//! link error. The full libghostty DLL is different: it links the static CRT
+//! not linked into libboo-vt, so calling them is both unnecessary and a
+//! link error. The full libboo DLL is different: it links the static CRT
 //! and bootstraps it from its own `DllMain` in `main_c.zig`.
 //!
 //! Running the initializers matters because we build the vendored simdutf
@@ -43,8 +43,8 @@ const Initializer = *const fn () callconv(.c) void;
 /// `.CRT$*` sections in alphabetical order, so a marker in `.CRT$XCA` and one
 /// in `.CRT$XCZ` bracket every initializer in the image. This is how the CRT's
 /// own `_initterm` finds them.
-export const ghostty_crt_xc_a: ?Initializer linksection(".CRT$XCA") = null;
-export const ghostty_crt_xc_z: ?Initializer linksection(".CRT$XCZ") = null;
+export const boo_crt_xc_a: ?Initializer linksection(".CRT$XCA") = null;
+export const boo_crt_xc_z: ?Initializer linksection(".CRT$XCZ") = null;
 
 /// MinGW collects global constructors into `__CTOR_LIST__` instead: a
 /// sentinel of -1, then the initializers, then a null terminator. This is
@@ -84,8 +84,8 @@ fn runGlobalConstructors() void {
         return;
     }
 
-    const start: [*]const ?Initializer = @ptrCast(&ghostty_crt_xc_a);
-    const end: [*]const ?Initializer = @ptrCast(&ghostty_crt_xc_z);
+    const start: [*]const ?Initializer = @ptrCast(&boo_crt_xc_a);
+    const end: [*]const ?Initializer = @ptrCast(&boo_crt_xc_z);
     const len = (@intFromPtr(end) - @intFromPtr(start)) / @sizeOf(?Initializer);
     for (start[0..len]) |initializer| if (initializer) |f| f();
 }

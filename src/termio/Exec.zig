@@ -635,13 +635,13 @@ const Subprocess = struct {
 
         // If we have a resources dir then set our env var
         if (cfg.resources_dir) |dir| {
-            log.info("found Ghostty resources dir: {s}", .{dir});
-            try env.put("GHOSTTY_RESOURCES_DIR", dir);
+            log.info("found Boo resources dir: {s}", .{dir});
+            try env.put("BOO_RESOURCES_DIR", dir);
         }
 
         // Set our TERM var. This is a bit complicated because we want to use
-        // the ghostty TERM value but we want to only do that if we have
-        // ghostty in the TERMINFO database.
+        // the boo TERM value but we want to only do that if we have
+        // boo in the TERMINFO database.
         //
         // For now, we just look up a bundled dir but in the future we should
         // also load the terminfo database and look for it.
@@ -658,7 +658,7 @@ const Subprocess = struct {
             try env.put("TERMINFO", dir);
         } else {
             if (comptime builtin.target.os.tag.isDarwin()) {
-                log.warn("ghostty terminfo not found, using xterm-256color", .{});
+                log.warn("boo terminfo not found, using xterm-256color", .{});
                 log.warn("the terminfo SHOULD exist on macos, please ensure", .{});
                 log.warn("you're using a valid app bundle.", .{});
             }
@@ -668,12 +668,12 @@ const Subprocess = struct {
         }
 
         // Add our binary to the path if we can find it.
-        ghostty_path: {
+        boo_path: {
             // Skip this for flatpak since host cannot reach them
             if ((comptime build_config.flatpak) and
                 internal_os.isFlatpak())
             {
-                break :ghostty_path;
+                break :boo_path;
             }
 
             var exe_buf: [std.Io.Dir.max_path_bytes]u8 = undefined;
@@ -681,25 +681,25 @@ const Subprocess = struct {
                 global.io(),
                 &exe_buf,
             ) catch |err| {
-                log.warn("failed to get ghostty exe path err={}", .{err});
-                break :ghostty_path;
+                log.warn("failed to get boo exe path err={}", .{err});
+                break :boo_path;
             }];
-            const exe_dir = std.fs.path.dirname(exe_bin_path) orelse break :ghostty_path;
-            log.debug("appending ghostty bin to path dir={s}", .{exe_dir});
+            const exe_dir = std.fs.path.dirname(exe_bin_path) orelse break :boo_path;
+            log.debug("appending boo bin to path dir={s}", .{exe_dir});
 
             // We always set this so that if the shell overwrites the path
-            // scripts still have a way to find the Ghostty binary when
-            // running in Ghostty.
-            try env.put("GHOSTTY_BIN_DIR", exe_dir);
+            // scripts still have a way to find the Boo binary when
+            // running in Boo.
+            try env.put("BOO_BIN_DIR", exe_dir);
 
-            // Append if we have a path. We want to append so that ghostty is
+            // Append if we have a path. We want to append so that boo is
             // the last priority in the path. If we don't have a path set
             // then we just set it to the directory of the binary.
             if (env.get("PATH")) |path| {
                 // Verify that our path doesn't already contain this entry
                 var it = std.mem.tokenizeScalar(u8, path, std.fs.path.delimiter);
                 while (it.next()) |entry| {
-                    if (std.mem.eql(u8, entry, exe_dir)) break :ghostty_path;
+                    if (std.mem.eql(u8, entry, exe_dir)) break :boo_path;
                 }
 
                 try env.put(
@@ -752,7 +752,7 @@ const Subprocess = struct {
 
         // Set environment variables used by some programs (such as neovim) to detect
         // which terminal emulator and version they're running under.
-        try env.put("TERM_PROGRAM", "ghostty");
+        try env.put("TERM_PROGRAM", "boo");
         try env.put("TERM_PROGRAM_VERSION", build_config.version_string);
 
         // VTE_VERSION is set by gnome-terminal and other VTE-based terminals.
@@ -768,7 +768,7 @@ const Subprocess = struct {
                     else => "sh",
                 } };
 
-            // Always set up shell features (GHOSTTY_SHELL_FEATURES). These are
+            // Always set up shell features (BOO_SHELL_FEATURES). These are
             // used by both automatic and manual shell integrations.
             try shell_integration.setupFeatures(
                 &env,
@@ -779,7 +779,7 @@ const Subprocess = struct {
             const force: ?shell_integration.Shell = switch (cfg.shell_integration) {
                 .none => {
                     // This is a source of confusion for users despite being
-                    // opt-in since it results in some Ghostty features not
+                    // opt-in since it results in some Boo features not
                     // working. We always want to log it.
                     log.info("shell integration disabled by configuration", .{});
                     break :shell default_shell_command;
@@ -834,7 +834,7 @@ const Subprocess = struct {
         ) catch |err| switch (err) {
             // If we fail to allocate space for the command we want to
             // execute, we'd still like to try to run something so
-            // Ghostty can launch (and maybe the user can debug this further).
+            // Boo can launch (and maybe the user can debug this further).
             // Realistically, if you're getting OOM, I think other stuff is
             // about to crash, but we can try.
             error.OutOfMemory => oom: {
@@ -1096,7 +1096,7 @@ const Subprocess = struct {
 
     /// This should be called after fork but before exec in the child process.
     /// To repeat: this function RUNS IN THE FORKED CHILD PROCESS before
-    /// exec is called; it does NOT run in the main Ghostty process.
+    /// exec is called; it does NOT run in the main Boo process.
     fn childPreExec(self: *Subprocess) !void {
         // Setup our pty
         try self.pty.?.childPreExec();
@@ -2319,7 +2319,7 @@ test "init frees the env when it fails" {
             var env: EnvMap = .init(alloc);
             {
                 errdefer env.deinit();
-                try env.put("HOME", "/home/ghostty");
+                try env.put("HOME", "/home/boo");
                 try env.put("SHELL", "/bin/sh");
             }
 
@@ -2328,7 +2328,7 @@ test "init frees the env when it fails" {
             var exec = try init(alloc, .{
                 .env = env,
                 .resources_dir = null,
-                .term = "xterm-ghostty",
+                .term = "xterm-boo",
                 .rt_pre_exec_info = .init(cfg),
                 .rt_post_fork_info = .init(cfg),
             });

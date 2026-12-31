@@ -1,7 +1,7 @@
 using Gtk 4.0;
 using Adw 1;
 
-template $GhosttyConfigErrorsDialog: Adw.AlertDialog {
+template $BooConfigErrorsDialog: Adw.AlertDialog {
   heading: _("Configuration Errors");
   body: _(
     "One or more configuration errors were found. Please review the errors below, and either reload your configuration or ignore these errors."
@@ -23,7 +23,7 @@ template $GhosttyConfigErrorsDialog: Adw.AlertDialog {
       bottom-margin: 8;
       left-margin: 8;
       right-margin: 8;
-      buffer: bind (template.config as <$GhosttyConfig>).diagnostics-buffer;
+      buffer: bind (template.config as <$BooConfig>).diagnostics-buffer;
     }
   };
 }

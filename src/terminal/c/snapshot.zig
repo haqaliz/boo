@@ -16,7 +16,7 @@ const apc = @import("../apc.zig");
 const default_max_continuation_bytes = apc.Protocol.maxDefaultBytes();
 const terminal_c = @import("terminal.zig");
 
-/// C: GhosttySnapshotDecoderOption.
+/// C: BooSnapshotDecoderOption.
 ///
 /// Options configure validation and returned-terminal policy before snapshot
 /// decoding begins.
@@ -28,7 +28,7 @@ pub const DecoderOption = enum(c_int) {
     _,
 };
 
-/// C: GhosttySnapshotDecoderProgressKind.
+/// C: BooSnapshotDecoderProgressKind.
 ///
 /// What the most recent successful `decoder_next` call decoded.
 pub const DecoderProgressKind = enum(c_int) {
@@ -37,7 +37,7 @@ pub const DecoderProgressKind = enum(c_int) {
     _,
 };
 
-/// C: GhosttySnapshotDecoderData.
+/// C: BooSnapshotDecoderData.
 ///
 /// Data keys select typed values exposed by the decoder getter APIs.
 pub const DecoderData = enum(c_int) {
@@ -145,7 +145,7 @@ const DecoderWrapper = struct {
     kitty_image_storage_limit: ?u64,
 };
 
-/// C: GhosttySnapshotDecoder, an opaque nullable decoder handle.
+/// C: BooSnapshotDecoder, an opaque nullable decoder handle.
 pub const Decoder = ?*DecoderWrapper;
 
 /// Create a decoder backed by a synchronous C reader callback.

@@ -20,8 +20,8 @@ struct BooTabConfig: Codable, Identifiable {
     var command: String
     var color: TerminalTabColor
 
-    var surface: Ghostty.SurfaceConfiguration {
-        var surface = Ghostty.SurfaceConfiguration()
+    var surface: Boo.SurfaceConfiguration {
+        var surface = Boo.SurfaceConfiguration()
         let path = (directory as NSString).expandingTildeInPath
         if !path.isEmpty { surface.workingDirectory = path }
         // Typed into the shell, so the tab stays open after the command ends.
@@ -46,7 +46,7 @@ final class BooStore: ObservableObject {
 
     @Published var groups: [BooGroup] { didSet { save() } }
     @Published var configs: [BooTabConfig] {
-        didSet { UserDefaults.ghostty.set(try? JSONEncoder().encode(configs), forKey: Self.configsKey) }
+        didSet { UserDefaults.boo.set(try? JSONEncoder().encode(configs), forKey: Self.configsKey) }
     }
     @Published var editing: Target?
     @Published var query = ""
@@ -74,11 +74,11 @@ final class BooStore: ObservableObject {
         closedTabs = Array(closedTabs.suffix(20))
     }
 
-    func reopenClosedTab(from parent: NSWindow, ghostty: Ghostty.App) {
+    func reopenClosedTab(from parent: NSWindow, boo: Boo.App) {
         guard let tab = closedTabs.popLast() else { return }
-        var config = Ghostty.SurfaceConfiguration()
+        var config = Boo.SurfaceConfiguration()
         config.workingDirectory = tab.directory
-        guard let controller = TerminalController.newTab(ghostty, from: parent, withBaseConfig: config),
+        guard let controller = TerminalController.newTab(boo, from: parent, withBaseConfig: config),
               let window = controller.window as? TerminalWindow else { return }
         controller.titleOverride = tab.title
         window.tabColor = tab.color
@@ -86,8 +86,8 @@ final class BooStore: ObservableObject {
         arrangeLater(window)
     }
 
-    func open(_ config: BooTabConfig, from parent: NSWindow, ghostty: Ghostty.App) {
-        guard let controller = TerminalController.newTab(ghostty, from: parent, withBaseConfig: config.surface),
+    func open(_ config: BooTabConfig, from parent: NSWindow, boo: Boo.App) {
+        guard let controller = TerminalController.newTab(boo, from: parent, withBaseConfig: config.surface),
               let window = controller.window as? TerminalWindow else { return }
         controller.titleOverride = config.name
         window.tabColor = config.color
@@ -130,8 +130,8 @@ final class BooStore: ObservableObject {
             color: window?.tabColor ?? .none))
     }
 
-    func newTabInNewGroup(from parent: NSWindow, ghostty: Ghostty.App) {
-        guard let window = TerminalController.newTab(ghostty, from: parent)?.window else { return }
+    func newTabInNewGroup(from parent: NSWindow, boo: Boo.App) {
+        guard let window = TerminalController.newTab(boo, from: parent)?.window else { return }
         // The new window joins the tab group on a later run loop turn.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self.newGroup(with: window) }
     }
@@ -141,14 +141,14 @@ final class BooStore: ObservableObject {
     }
 
     private init() {
-        let data = UserDefaults.ghostty.data(forKey: Self.key)
+        let data = UserDefaults.boo.data(forKey: Self.key)
         groups = data.flatMap { try? JSONDecoder().decode([BooGroup].self, from: $0) } ?? []
-        let saved = UserDefaults.ghostty.data(forKey: Self.configsKey)
+        let saved = UserDefaults.boo.data(forKey: Self.configsKey)
         configs = saved.flatMap { try? JSONDecoder().decode([BooTabConfig].self, from: $0) } ?? []
     }
 
     private func save() {
-        UserDefaults.ghostty.set(try? JSONEncoder().encode(groups), forKey: Self.key)
+        UserDefaults.boo.set(try? JSONEncoder().encode(groups), forKey: Self.key)
     }
 
     /// Double-click detection that survives the first click switching to another window.
@@ -264,10 +264,10 @@ final class BooStore: ObservableObject {
         arrange(moving)
     }
 
-    func newTab(in id: UUID, after member: NSWindow, ghostty: Ghostty.App) {
-        var config = Ghostty.SurfaceConfiguration()
+    func newTab(in id: UUID, after member: NSWindow, boo: Boo.App) {
+        var config = Boo.SurfaceConfiguration()
         config.workingDirectory = (member.windowController as? BaseTerminalController)?.focusedSurface?.pwd
-        guard let controller = TerminalController.newTab(ghostty, from: member, withBaseConfig: config),
+        guard let controller = TerminalController.newTab(boo, from: member, withBaseConfig: config),
               let window = controller.window else { return }
         (window as? TerminalWindow)?.booGroup = id
         update(id) { $0.collapsed = false }

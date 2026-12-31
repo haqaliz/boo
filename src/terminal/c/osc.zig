@@ -6,16 +6,16 @@ const Result = @import("result.zig").Result;
 
 const log = std.log.scoped(.osc);
 
-/// C: GhosttyOscParser
+/// C: BooOscParser
 pub const Parser = ?*osc.Parser;
 
-/// C: GhosttyOscCommand
+/// C: BooOscCommand
 pub const Command = ?*osc.Command;
 
-/// C: GhosttyOscCommandType
+/// C: BooOscCommandType
 pub const CommandType = osc.Command.Key;
 
-/// C: GhosttyOscTerminator
+/// C: BooOscTerminator
 pub const Terminator = osc.Terminator.C;
 
 pub fn new(
@@ -50,7 +50,7 @@ pub fn end(parser_: Parser, terminator: u8) callconv(lib.calling_conv) Command {
     return parser_.?.end(terminator);
 }
 
-/// C: GhosttyOscOption
+/// C: BooOscOption
 pub const Option = enum(c_int) {
     unknown_max_bytes = 0,
 };
@@ -83,7 +83,7 @@ pub fn commandType(command_: Command) callconv(lib.calling_conv) CommandType {
     return command.*;
 }
 
-/// C: GhosttyOscCommandData
+/// C: BooOscCommandData
 pub const CommandData = enum(c_int) {
     invalid = 0,
     change_window_title_str = 1,

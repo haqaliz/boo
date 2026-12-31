@@ -309,9 +309,9 @@ pub const Options = struct {
     /// The total storage limit for Kitty images in bytes. Has no effect
     /// if kitty images are disabled at build-time.
     kitty_image_storage_limit: usize = switch (build_options.artifact) {
-        .ghostty => 320 * 1000 * 1000, // 320MB
+        .boo => 320 * 1000 * 1000, // 320MB
 
-        // libghostty we start with a much lower limit since this is an
+        // libboo we start with a much lower limit since this is an
         // embedded library and we want to be more conservative with memory
         // usage by default.
         .lib => 10 * 1000 * 1000, // 10MB
@@ -2208,7 +2208,7 @@ pub fn semanticPrompt(
             // nested more deeply). If no aid is specified, treat as an
             // aid whose value is the empty string.
 
-            // Ghostty:
+            // Boo:
             // We don't currently do explicit command tracking in any way
             // so there is no need to terminate prior commands. We just
             // perform the `A` action.
@@ -2923,7 +2923,7 @@ pub fn compressionActivity(self: *const Terminal) u64 {
 
 /// The amount of compression work performed by `compress` before returning.
 ///
-/// The declaration order is part of the libghostty-vt C ABI. Removed values
+/// The declaration order is part of the libboo-vt C ABI. Removed values
 /// must leave a `null` hole so later values retain their integer values.
 pub const CompressionMode = lib.Enum(lib.target, &.{
     "incremental",
@@ -2932,7 +2932,7 @@ pub const CompressionMode = lib.Enum(lib.target, &.{
 
 /// The scheduling result of a `compress` call.
 ///
-/// The declaration order is part of the libghostty-vt C ABI. Removed values
+/// The declaration order is part of the libboo-vt C ABI. Removed values
 /// must leave a `null` hole so later values retain their integer values.
 pub const CompressionResult = lib.Enum(lib.target, &.{
     "unsupported",
@@ -4896,9 +4896,9 @@ test "Terminal: setTitle accepts its current value" {
     var t = try init(testing.io, testing.allocator, .{ .cols = 5, .rows = 1 });
     defer t.deinit(testing.allocator);
 
-    try t.setTitle("Ghostty");
+    try t.setTitle("Boo");
     try t.setTitle(t.getTitle().?);
-    try testing.expectEqualStrings("Ghostty", t.getTitle().?);
+    try testing.expectEqualStrings("Boo", t.getTitle().?);
 }
 
 /// Switch to the given screen type (alternate or primary).
@@ -16399,7 +16399,7 @@ test "Terminal: fullReset preserves kitty graphics limits" {
     if (comptime !build_options.kitty_graphics) return error.SkipZigTest;
 
     const alloc = testing.allocator;
-    const temp_dir = "/tmp/ghostty-kitty-images";
+    const temp_dir = "/tmp/boo-kitty-images";
 
     var t = try init(testing.io, alloc, .{ .cols = 10, .rows = 10 });
     defer t.deinit(alloc);

@@ -258,16 +258,16 @@ test "url regex" {
             .expect = "news:comp.infosystems.www.servers.unix",
         },
         .{
-            .input = "/Users/ghostty.user/code/example.py",
-            .expect = "/Users/ghostty.user/code/example.py",
+            .input = "/Users/boo.user/code/example.py",
+            .expect = "/Users/boo.user/code/example.py",
         },
         .{
-            .input = "/Users/ghostty.user/code/../example.py",
-            .expect = "/Users/ghostty.user/code/../example.py",
+            .input = "/Users/boo.user/code/../example.py",
+            .expect = "/Users/boo.user/code/../example.py",
         },
         .{
-            .input = "/Users/ghostty.user/code/../example.py hello world",
-            .expect = "/Users/ghostty.user/code/../example.py",
+            .input = "/Users/boo.user/code/../example.py hello world",
+            .expect = "/Users/boo.user/code/../example.py",
         },
         .{
             .input = "../example.py",
@@ -282,8 +282,8 @@ test "url regex" {
             .expect = "../example.py",
         },
         .{
-            .input = "[link](/home/user/ghostty.user/example)",
-            .expect = "/home/user/ghostty.user/example",
+            .input = "[link](/home/user/boo.user/example)",
+            .expect = "/home/user/boo.user/example",
         },
         // IPv6 URL tests - Basic tests
         .{
@@ -384,8 +384,8 @@ test "url regex" {
             .expect = "src/config/url.zig",
         },
         .{
-            .input = "lib/ghostty/terminal.zig:42:10",
-            .expect = "lib/ghostty/terminal.zig:42:10",
+            .input = "lib/boo/terminal.zig:42:10",
+            .expect = "lib/boo/terminal.zig:42:10",
         },
         .{
             .input = "some-pkg/src/file.txt more text",
@@ -405,8 +405,8 @@ test "url regex" {
             .expect = "~/Documents/notes.md",
         },
         .{
-            .input = "~/.config/ghostty/config",
-            .expect = "~/.config/ghostty/config",
+            .input = "~/.config/boo/config",
+            .expect = "~/.config/boo/config",
         },
         .{
             .input = "directory: ~/src/ghostty-org/ghostty",
@@ -417,8 +417,8 @@ test "url regex" {
             .expect = "$HOME/src/config/url.zig",
         },
         .{
-            .input = "project dir: $PWD/src/ghostty/main.zig",
-            .expect = "$PWD/src/ghostty/main.zig",
+            .input = "project dir: $PWD/src/boo/main.zig",
+            .expect = "$PWD/src/boo/main.zig",
         },
         // $VAR mid-path should match fully, not partially from the $
         .{
@@ -430,12 +430,12 @@ test "url regex" {
             .expect = ".foo/bar/$VAR",
         },
         .{
-            .input = ".config/ghostty/config",
-            .expect = ".config/ghostty/config",
+            .input = ".config/boo/config",
+            .expect = ".config/boo/config",
         },
         .{
-            .input = "loaded from .local/share/ghostty/state.db now",
-            .expect = ".local/share/ghostty/state.db",
+            .input = "loaded from .local/share/boo/state.db now",
+            .expect = ".local/share/boo/state.db",
         },
         .{
             .input = "../some/where",
@@ -467,8 +467,8 @@ test "url regex" {
         },
         // trailing colon should not be part of the path
         .{
-            .input = "./.config/ghostty: Needs upstream (main)",
-            .expect = "./.config/ghostty",
+            .input = "./.config/boo: Needs upstream (main)",
+            .expect = "./.config/boo",
         },
         .{
             .input = "./Downloads: Operation not permitted",

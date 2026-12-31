@@ -16,7 +16,7 @@ pub const Adjustment = Selection.Adjustment;
 pub const Order = Selection.Order;
 pub const Format = formatterpkg.Format;
 
-/// C: GhosttySelection
+/// C: BooSelection
 pub const CSelection = extern struct {
     size: usize = @sizeOf(CSelection),
     start: grid_ref.CGridRef,
@@ -38,19 +38,19 @@ pub const CSelection = extern struct {
     }
 };
 
-/// C: GhosttySelectionBuffer
+/// C: BooSelectionBuffer
 ///
 /// A caller-provided buffer of selections. This follows the same
-/// conventions as GhosttyBuffer: ptr may be NULL with cap 0 to query
+/// conventions as BooBuffer: ptr may be NULL with cap 0 to query
 /// the required capacity, and len is set to the entries written on
-/// success or to the required capacity on GHOSTTY_OUT_OF_SPACE.
+/// success or to the required capacity on BOO_OUT_OF_SPACE.
 pub const CSelectionBuffer = extern struct {
     ptr: ?[*]CSelection = null,
     cap: usize = 0,
     len: usize = 0,
 };
 
-/// C: GhosttyTerminalSelectWordOptions
+/// C: BooTerminalSelectWordOptions
 pub const SelectWordOptions = extern struct {
     size: usize = @sizeOf(SelectWordOptions),
     ref: grid_ref.CGridRef,
@@ -58,7 +58,7 @@ pub const SelectWordOptions = extern struct {
     boundary_codepoints_len: usize = 0,
 };
 
-/// C: GhosttyTerminalSelectWordBetweenOptions
+/// C: BooTerminalSelectWordBetweenOptions
 pub const SelectWordBetweenOptions = extern struct {
     size: usize = @sizeOf(SelectWordBetweenOptions),
     start: grid_ref.CGridRef,
@@ -67,7 +67,7 @@ pub const SelectWordBetweenOptions = extern struct {
     boundary_codepoints_len: usize = 0,
 };
 
-/// C: GhosttyTerminalSelectLineOptions
+/// C: BooTerminalSelectLineOptions
 pub const SelectLineOptions = extern struct {
     size: usize = @sizeOf(SelectLineOptions),
     ref: grid_ref.CGridRef,
@@ -76,7 +76,7 @@ pub const SelectLineOptions = extern struct {
     semantic_prompt_boundary: bool = false,
 };
 
-/// C: GhosttyTerminalSelectionFormatOptions
+/// C: BooTerminalSelectionFormatOptions
 pub const FormatOptions = extern struct {
     size: usize = @sizeOf(FormatOptions),
     emit: Format,

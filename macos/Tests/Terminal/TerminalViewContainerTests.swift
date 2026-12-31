@@ -1,13 +1,13 @@
 //
 //  TerminalViewContainerTests.swift
-//  Ghostty
+//  Boo
 //
 //  Created by Lukas on 26.02.2026.
 //
 
 import SwiftUI
 import Testing
-@testable import Ghostty
+@testable import Boo
 
 class MockTerminalViewContainer: TerminalViewContainer {
     var _windowCornerRadius: CGFloat?
@@ -20,19 +20,19 @@ class MockTerminalViewContainer: TerminalViewContainer {
     }
 }
 
-class MockConfig: Ghostty.Config {
-    internal init(backgroundBlur: Ghostty.Config.BackgroundBlur, backgroundColor: Color, backgroundOpacity: Double) {
+class MockConfig: Boo.Config {
+    internal init(backgroundBlur: Boo.Config.BackgroundBlur, backgroundColor: Color, backgroundOpacity: Double) {
         self._backgroundBlur = backgroundBlur
         self._backgroundColor = backgroundColor
         self._backgroundOpacity = backgroundOpacity
         super.init(config: nil)
     }
 
-    var _backgroundBlur: Ghostty.Config.BackgroundBlur
+    var _backgroundBlur: Boo.Config.BackgroundBlur
     var _backgroundColor: Color
     var _backgroundOpacity: Double
 
-    override var backgroundBlur: Ghostty.Config.BackgroundBlur {
+    override var backgroundBlur: Boo.Config.BackgroundBlur {
         _backgroundBlur
     }
 
@@ -52,7 +52,7 @@ struct TerminalViewContainerTests {
         }
 
         let config = MockConfig(backgroundBlur: .macosGlassRegular, backgroundColor: .clear, backgroundOpacity: 1)
-        await view.ghosttyConfigDidChange(config, preferredBackgroundColor: nil)
+        await view.booConfigDidChange(config, preferredBackgroundColor: nil)
         try await Task.sleep(nanoseconds: UInt64(1e8)) // wait for the view to be setup if needed
         if #available(macOS 26.0, *) {
             #expect(view.glassEffectView != nil)

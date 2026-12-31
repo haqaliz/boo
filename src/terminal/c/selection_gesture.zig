@@ -14,10 +14,10 @@ const Result = @import("result.zig").Result;
 
 const log = std.log.scoped(.selection_gesture_c);
 
-/// C: GhosttySelectionGesture
+/// C: BooSelectionGesture
 pub const Gesture = ?*GestureWrapper;
 
-/// C: GhosttySelectionGestureEvent
+/// C: BooSelectionGestureEvent
 pub const Event = ?*EventWrapper;
 
 const GestureWrapper = struct {
@@ -127,20 +127,20 @@ const EventWrapper = struct {
     }
 };
 
-/// C: GhosttySelectionGestureBehavior
+/// C: BooSelectionGestureBehavior
 pub const Behavior = SelectionGesture.Behavior;
 
-/// C: GhosttySelectionGestureAutoscroll
+/// C: BooSelectionGestureAutoscroll
 pub const Autoscroll = SelectionGesture.Autoscroll;
 
-/// C: GhosttySelectionGestureBehaviors
+/// C: BooSelectionGestureBehaviors
 pub const Behaviors = extern struct {
     single_click: Behavior,
     double_click: Behavior,
     triple_click: Behavior,
 };
 
-/// C: GhosttySelectionGestureData
+/// C: BooSelectionGestureData
 pub const Data = enum(c_int) {
     click_count = 0,
     dragged = 1,
@@ -159,7 +159,7 @@ pub const Data = enum(c_int) {
     }
 };
 
-/// C: GhosttySelectionGestureEventType
+/// C: BooSelectionGestureEventType
 pub const EventType = enum(c_int) {
     press = 0,
     release = 1,
@@ -168,7 +168,7 @@ pub const EventType = enum(c_int) {
     deep_press = 4,
 };
 
-/// C: GhosttySelectionGestureEventOption
+/// C: BooSelectionGestureEventOption
 pub const EventOption = enum(c_int) {
     ref = 0,
     position = 1,
@@ -197,7 +197,7 @@ pub const EventOption = enum(c_int) {
     }
 };
 
-/// C: GhosttySelectionGestureGeometry
+/// C: BooSelectionGestureGeometry
 pub const Geometry = extern struct {
     columns: u32,
     cell_width: u32,

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=KonqPopupMenu/Plugin
+MimeType=inode/directory
+Actions=RunBooDir
+
+[Desktop Action RunBooDir]
+Name=Open Boo Here
+Icon=ca.aliz.boo
+Exec=boo +new-window --working-directory=%F

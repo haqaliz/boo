@@ -26,11 +26,11 @@ in
           overlay
         ];
 
-        users.groups.ghostty = {
+        users.groups.boo = {
           gid = gid;
         };
 
-        users.users.ghostty = {
+        users.users.boo = {
           uid = uid;
         };
 

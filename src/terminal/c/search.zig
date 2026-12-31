@@ -11,7 +11,7 @@ const Result = @import("result.zig").Result;
 
 const log = std.log.scoped(.search_c);
 
-/// C: GhosttySearch
+/// C: BooSearch
 pub const Search = ?*SearchWrapper;
 
 pub const SearchWrapper = struct {
@@ -46,7 +46,7 @@ pub const SearchWrapper = struct {
     }
 };
 
-/// C: GhosttySearchStatus
+/// C: BooSearchStatus
 pub const Status = enum(c_int) {
     running = 0,
     feed_required = 1,
@@ -61,7 +61,7 @@ pub const Status = enum(c_int) {
     }
 };
 
-/// C: GhosttySearchScroll
+/// C: BooSearchScroll
 pub const Scroll = enum(c_int) {
     if_needed = 0,
     none = 1,
@@ -81,7 +81,7 @@ pub const Scroll = enum(c_int) {
     }
 };
 
-/// C: GhosttySearchData
+/// C: BooSearchData
 pub const Data = enum(c_int) {
     status = 0,
     needle = 1,
@@ -105,7 +105,7 @@ pub const Data = enum(c_int) {
     }
 };
 
-/// C: GhosttySearchOption
+/// C: BooSearchOption
 pub const Option = enum(c_int) {
     needle = 0,
     select_next = 1,

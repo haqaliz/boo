@@ -1,6 +1,6 @@
 //! Wasm allocation conveniences for caller-owned storage and opaque out slots.
 //!
-//! The primary use case for this is Wasm builds. Ghostty relies a lot on
+//! The primary use case for this is Wasm builds. Boo relies a lot on
 //! pointers to various types for ABI compatibility and creating those pointers
 //! in Wasm is tedious. This file contains the small set of functions exposed by
 //! the Wasm module without changing the API from the C library.

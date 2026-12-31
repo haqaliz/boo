@@ -58,16 +58,16 @@ class ServiceProvider: NSObject {
         }
 
         for url in directoryURLs {
-            var config = Ghostty.SurfaceConfiguration()
+            var config = Boo.SurfaceConfiguration()
             config.workingDirectory = url.pathWithoutTrailingSlash
 
             switch target {
             case .window:
-                _ = TerminalController.newWindow(delegate.ghostty, withBaseConfig: config)
+                _ = TerminalController.newWindow(delegate.boo, withBaseConfig: config)
 
             case .tab:
                 _ = TerminalController.newTab(
-                    delegate.ghostty,
+                    delegate.boo,
                     from: TerminalController.preferredParent?.window,
                     withBaseConfig: config)
             }

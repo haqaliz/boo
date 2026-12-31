@@ -1,6 +1,6 @@
 //! Thin EGL bindings via GLAD.
 //!
-//! Only types and functions used in Ghostty are modelled,
+//! Only types and functions used in Boo are modelled,
 //! although the API design is rather flexible and can be extended
 //! to add whatever is required. Drop down to `gl.egl.c` to access
 //! raw EGL functions.

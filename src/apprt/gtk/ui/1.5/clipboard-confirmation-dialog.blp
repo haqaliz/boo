@@ -1,7 +1,7 @@
 using Gtk 4.0;
 using Adw 1;
 
-template $GhosttyClipboardConfirmationDialog: Adw.AlertDialog {
+template $BooClipboardConfirmationDialog: Adw.AlertDialog {
   styles [
     "clipboard-confirmation-dialog",
   ]
@@ -10,7 +10,7 @@ template $GhosttyClipboardConfirmationDialog: Adw.AlertDialog {
   notify::request => $notify_request();
   heading: _("Authorize Clipboard Access");
   // Not localized because this is a placeholder users never see.
-  body: "If you see this text, there is a bug in Ghostty. Please report it.";
+  body: "If you see this text, there is a bug in Boo. Please report it.";
 
   responses [
     cancel: _("Deny") suggested,

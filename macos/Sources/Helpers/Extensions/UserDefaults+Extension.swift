@@ -1,15 +1,15 @@
 import Foundation
 
 extension UserDefaults {
-    static var ghosttySuite: String? {
+    static var booSuite: String? {
         #if DEBUG
-        ProcessInfo.processInfo.environment["GHOSTTY_USER_DEFAULTS_SUITE"]
+        ProcessInfo.processInfo.environment["BOO_USER_DEFAULTS_SUITE"]
         #else
         nil
         #endif
     }
 
-    static var ghostty: UserDefaults {
-        ghosttySuite.flatMap(UserDefaults.init(suiteName:)) ?? .standard
+    static var boo: UserDefaults {
+        booSuite.flatMap(UserDefaults.init(suiteName:)) ?? .standard
     }
 }

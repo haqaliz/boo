@@ -12,7 +12,7 @@
     settings = {
       trusted-users = [
         "root"
-        "ghostty"
+        "boo"
       ];
     };
     extraOptions = ''
@@ -22,12 +22,12 @@
 
   users.mutableUsers = false;
 
-  users.groups.ghostty = {};
+  users.groups.boo = {};
 
-  users.users.ghostty = {
+  users.users.boo = {
     isNormalUser = true;
-    description = "Ghostty";
-    group = "ghostty";
+    description = "Boo";
+    group = "boo";
     extraGroups = ["wheel"];
     hashedPassword = "";
   };
@@ -35,7 +35,7 @@
   environment.systemPackages = [
     pkgs.kitty
     pkgs.fish
-    pkgs.ghostty
+    pkgs.boo
     pkgs.helix
     pkgs.neovim
     pkgs.xterm
@@ -53,7 +53,7 @@
   services.displayManager = {
     autoLogin = {
       enable = true;
-      user = "ghostty";
+      user = "boo";
     };
   };
 

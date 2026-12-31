@@ -7,12 +7,12 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "swift-vt-xcframework",
-            dependencies: ["GhosttyVt"],
+            dependencies: ["BooVt"],
             path: "Sources"
         ),
         .binaryTarget(
-            name: "GhosttyVt",
-            path: "../../zig-out/lib/ghostty-vt.xcframework"
+            name: "BooVt",
+            path: "../../zig-out/lib/boo-vt.xcframework"
         ),
     ]
 )

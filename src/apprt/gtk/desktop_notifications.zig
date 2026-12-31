@@ -49,12 +49,12 @@ pub fn send(
     assert(self.surface_id != 0);
     const app = Application.default().as(gio.Application);
 
-    const display_title = if (title.len == 0) "Ghostty" else title;
+    const display_title = if (title.len == 0) "Boo" else title;
     const notification = gio.Notification.new(display_title);
     defer notification.unref();
     notification.setBody(body);
 
-    const icon = gio.ThemedIcon.new("com.mitchellh.ghostty");
+    const icon = gio.ThemedIcon.new("ca.aliz.boo");
     defer icon.unref();
     notification.setIcon(icon.as(gio.Icon));
     notification.setDefaultActionAndTargetValue(
@@ -219,7 +219,7 @@ fn formatId(
 ) [:0]u8 {
     return std.mem.printSentinel(
         buf,
-        "ghostty-surface-{x}-{x}",
+        "boo-surface-{x}-{x}",
         .{ surface_id, hash },
         0,
     ) catch unreachable;

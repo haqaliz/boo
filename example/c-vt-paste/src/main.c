@@ -3,9 +3,9 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <ghostty/vt.h>
+#include <boo/vt.h>
 
-#define GS(s) ((GhosttyString){.ptr = (const uint8_t*)(s), .len = sizeof(s) - 1})
+#define GS(s) ((BooString){.ptr = (const uint8_t*)(s), .len = sizeof(s) - 1})
 
 // Print bytes destined for the pty with control characters made visible.
 static void print_escaped(const uint8_t* data, size_t len) {
@@ -25,7 +25,7 @@ static char event_pw[128];
 
 // Everything the terminal writes to the running program: the pasted
 // text, or the paste event packets when mode 5522 is enabled.
-static void on_write_pty(GhosttyTerminal terminal,
+static void on_write_pty(BooTerminal terminal,
                          void* userdata,
                          const uint8_t* data,
                          size_t len) {
@@ -52,9 +52,9 @@ static void on_write_pty(GhosttyTerminal terminal,
 // Serves clipboard reads. After a paste event the program's read arrives
 // with `granted` set, because it carries the event's one-time password,
 // so the embedder skips its permission prompt.
-static void on_clipboard_read(GhosttyTerminal terminal,
+static void on_clipboard_read(BooTerminal terminal,
                               void* userdata,
-                              const GhosttyClipboardRead* read) {
+                              const BooClipboardRead* read) {
   (void)terminal;
   (void)userdata;
   printf("  clipboard read: name=\"");
@@ -62,13 +62,13 @@ static void on_clipboard_read(GhosttyTerminal terminal,
   printf("\" granted=%s\n", read->granted ? "yes (no prompt needed)" : "no");
 
   const char* text = "hello from the clipboard";
-  GhosttyClipboardContent content = {
+  BooClipboardContent content = {
       .mime = GS("text/plain"),
       .data = {.ptr = (const uint8_t*)text, .len = strlen(text)},
   };
-  GhosttyClipboardReadReply reply = {
+  BooClipboardReadReply reply = {
       .size = sizeof(reply),
-      .result = GHOSTTY_CLIPBOARD_READ_RESULT_SUCCESS,
+      .result = BOO_CLIPBOARD_READ_RESULT_SUCCESS,
       .contents = &content,
       .contents_len = 1,
       .available = NULL,
@@ -96,7 +96,7 @@ typedef struct {
 // but never requested, so a large image costs nothing to paste.
 // Nothing written to the writer is retained, so the data can be
 // streamed from anywhere in pieces of any size.
-static bool read_clipboard(void* userdata, GhosttyString mime, GhosttyWriter writer) {
+static bool read_clipboard(void* userdata, BooString mime, BooWriter writer) {
   clipboard_t* clipboard = userdata;
   if (mime.len == strlen("text/plain") &&
       memcmp(mime.ptr, "text/plain", mime.len) == 0) {
@@ -116,18 +116,18 @@ static bool read_clipboard(void* userdata, GhosttyString mime, GhosttyWriter wri
 // Paste whatever the clipboard holds. The terminal applies its own
 // state: bracketed paste framing (mode 2004) or a Kitty paste event
 // (mode 5522) instead of the text.
-static void paste_clipboard(GhosttyTerminal terminal, const char* text) {
+static void paste_clipboard(BooTerminal terminal, const char* text) {
   clipboard_t clipboard = {.text = text};
-  GhosttyString mimes[] = {
+  BooString mimes[] = {
       // The first text representation is what a text paste writes.
       GS("text/plain"),
       // Listed on a paste event, never read.
       GS("image/png"),
   };
-  GhosttyPaste paste = {
+  BooPaste paste = {
       .size = sizeof(paste),
-      .location = GHOSTTY_CLIPBOARD_LOCATION_STANDARD,
-      .source = GHOSTTY_PASTE_SOURCE_CLIPBOARD,
+      .location = BOO_CLIPBOARD_LOCATION_STANDARD,
+      .source = BOO_PASTE_SOURCE_CLIPBOARD,
       .mimes = mimes,
       .mimes_len = sizeof(mimes) / sizeof(mimes[0]),
       .reader = {.read = read_clipboard, .userdata = &clipboard},
@@ -135,15 +135,15 @@ static void paste_clipboard(GhosttyTerminal terminal, const char* text) {
   };
 
   bool written = false;
-  GhosttyResult result = ghostty_terminal_paste(terminal, &paste, &written);
-  if (result == GHOSTTY_REJECTED) {
+  BooResult result = boo_terminal_paste(terminal, &paste, &written);
+  if (result == BOO_REJECTED) {
     // The text could inject commands (e.g. a newline outside of a
     // bracketed paste). Nothing was written; ask, then retry.
     if (!confirm_with_user()) return;
     paste.allow_unsafe = true;
-    result = ghostty_terminal_paste(terminal, &paste, &written);
+    result = boo_terminal_paste(terminal, &paste, &written);
   }
-  if (result != GHOSTTY_SUCCESS) {
+  if (result != BOO_SUCCESS) {
     fprintf(stderr, "paste failed: %d\n", (int)result);
     return;
   }
@@ -160,11 +160,11 @@ void safety_example() {
   const char* safe_data = "hello world";
   const char* unsafe_data = "rm -rf /\n";
 
-  if (ghostty_paste_is_safe(safe_data, strlen(safe_data))) {
+  if (boo_paste_is_safe(safe_data, strlen(safe_data))) {
     printf("Safe to paste\n");
   }
 
-  if (!ghostty_paste_is_safe(unsafe_data, strlen(unsafe_data))) {
+  if (!boo_paste_is_safe(unsafe_data, strlen(unsafe_data))) {
     printf("Unsafe! Contains newline\n");
   }
 }
@@ -177,10 +177,10 @@ void encode_example() {
   char buf[64];
   size_t written = 0;
 
-  GhosttyResult result = ghostty_paste_encode(
+  BooResult result = boo_paste_encode(
       data, strlen(data), true, buf, sizeof(buf), &written);
 
-  if (result == GHOSTTY_SUCCESS) {
+  if (result == BOO_SUCCESS) {
     printf("Encoded %zu bytes: ", written);
     print_escaped((const uint8_t*)buf, written);
     printf("\n");
@@ -188,13 +188,13 @@ void encode_example() {
 }
 //! [paste-encode]
 
-static void vt_write(GhosttyTerminal terminal, const char* seq) {
-  ghostty_terminal_vt_write(terminal, (const uint8_t*)seq, strlen(seq));
+static void vt_write(BooTerminal terminal, const char* seq) {
+  boo_terminal_vt_write(terminal, (const uint8_t*)seq, strlen(seq));
 }
 
 int main() {
-  GhosttyTerminal terminal = NULL;
-  if (ghostty_terminal_new(NULL, &terminal, 80, 24) != GHOSTTY_SUCCESS) {
+  BooTerminal terminal = NULL;
+  if (boo_terminal_new(NULL, &terminal, 80, 24) != BOO_SUCCESS) {
     fprintf(stderr, "Failed to create terminal\n");
     return 1;
   }
@@ -203,9 +203,9 @@ int main() {
   // reads is what lets the terminal send paste events at all: without
   // this callback the program could never read the clipboard, so pastes
   // stay text even when mode 5522 is enabled.
-  ghostty_terminal_set(terminal, GHOSTTY_TERMINAL_OPT_WRITE_PTY,
+  boo_terminal_set(terminal, BOO_TERMINAL_OPT_WRITE_PTY,
                        (const void*)on_write_pty);
-  ghostty_terminal_set(terminal, GHOSTTY_TERMINAL_OPT_CLIPBOARD_READ,
+  boo_terminal_set(terminal, BOO_TERMINAL_OPT_CLIPBOARD_READ,
                        (const void*)on_clipboard_read);
 
   printf("Plain paste:\n");
@@ -242,24 +242,24 @@ int main() {
   printf("IME text with mode 5522 enabled:\n");
   {
     clipboard_t clipboard = {.text = "committed"};
-    GhosttyString mime = GS("text/plain");
-    GhosttyPaste paste = {
+    BooString mime = GS("text/plain");
+    BooPaste paste = {
         .size = sizeof(paste),
-        .location = GHOSTTY_CLIPBOARD_LOCATION_STANDARD,
-        .source = GHOSTTY_PASTE_SOURCE_TEXT,
+        .location = BOO_CLIPBOARD_LOCATION_STANDARD,
+        .source = BOO_PASTE_SOURCE_TEXT,
         .mimes = &mime,
         .mimes_len = 1,
         .reader = {.read = read_clipboard, .userdata = &clipboard},
         .allow_unsafe = true,
     };
     bool written = false;
-    if (ghostty_terminal_paste(terminal, &paste, &written) == GHOSTTY_SUCCESS &&
+    if (boo_terminal_paste(terminal, &paste, &written) == BOO_SUCCESS &&
         written) {
       printf("  written\n");
     }
   }
 
-  ghostty_terminal_free(terminal);
+  boo_terminal_free(terminal);
 
   printf("\nTerminal-free building blocks:\n");
   safety_example();

@@ -11,7 +11,7 @@ const i18n = @import("../../../os/main.zig").i18n;
 const Application = @import("application.zig").Application;
 const Common = @import("../class.zig").Common;
 
-const log = std.log.scoped(.gtk_ghostty_clipboard_confirmation);
+const log = std.log.scoped(.gtk_boo_clipboard_confirmation);
 
 /// The height of the preview area, matching the `height-request` the
 /// template gives the stack. An image preview is clamped to it so that
@@ -23,7 +23,7 @@ pub const ClipboardConfirmationDialog = extern struct {
     parent_instance: Parent,
     pub const Parent = adw.AlertDialog;
     pub const getGObjectType = gobject.ext.defineClass(Self, .{
-        .name = "GhosttyClipboardConfirmationDialog",
+        .name = "BooClipboardConfirmationDialog",
         .instanceInit = &init,
         .classInit = &Class.init,
         .parent_class = &Class.parent,

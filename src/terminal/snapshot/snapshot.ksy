@@ -1,11 +1,11 @@
 meta:
-  id: ghostty_snapshot
-  title: Ghostty terminal snapshot
-  application: Ghostty
+  id: boo_snapshot
+  title: Boo terminal snapshot
+  application: Boo
   license: MIT
   endian: le
 doc: |
-  Ghostty terminal snapshot format version 1.
+  Boo terminal snapshot format version 1.
 
   A complete snapshot contains an envelope, terminal-wide state, one or two
   renderable screen sequences, one raw standard-Stream CONTINUATION, a READY

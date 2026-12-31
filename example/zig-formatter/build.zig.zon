@@ -4,7 +4,7 @@
     .fingerprint = 0x578de530797eafe6,
     .minimum_zig_version = "0.16.0",
     .dependencies = .{
-        .ghostty = .{ .path = "../../" },
+        .boo = .{ .path = "../../" },
     },
     .paths = .{
         "build.zig",

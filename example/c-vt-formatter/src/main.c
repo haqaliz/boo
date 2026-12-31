@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ghostty/vt.h>
+#include <boo/vt.h>
 
 typedef struct {
   FILE *file;
@@ -24,9 +24,9 @@ static bool write_output(void *userdata, const uint8_t *data, size_t len) {
 
 int main() {
   // Create a terminal with a small grid
-  GhosttyTerminal terminal;
-  GhosttyResult result = ghostty_terminal_new(NULL, &terminal, 80, 24);
-  assert(result == GHOSTTY_SUCCESS);
+  BooTerminal terminal;
+  BooResult result = boo_terminal_new(NULL, &terminal, 80, 24);
+  assert(result == BOO_SUCCESS);
 
   // Write VT-encoded content into the terminal to exercise various
   // cursor movement and styling sequences.
@@ -44,30 +44,30 @@ int main() {
     "RIGHT->",                            // Near the right edge of row 1
   };
   for (size_t i = 0; i < sizeof(commands) / sizeof(commands[0]); i++) {
-    ghostty_terminal_vt_write(terminal, (const uint8_t *)commands[i],
+    boo_terminal_vt_write(terminal, (const uint8_t *)commands[i],
                               strlen(commands[i]));
   }
 
   // Create a plain-text formatter for the terminal
-  GhosttyFormatterTerminalOptions fmt_opts = GHOSTTY_INIT_SIZED(GhosttyFormatterTerminalOptions);
-  fmt_opts.emit = GHOSTTY_FORMATTER_FORMAT_PLAIN;
+  BooFormatterTerminalOptions fmt_opts = BOO_INIT_SIZED(BooFormatterTerminalOptions);
+  fmt_opts.emit = BOO_FORMATTER_FORMAT_PLAIN;
   fmt_opts.trim = true;
 
-  GhosttyFormatter formatter;
-  result = ghostty_formatter_terminal_new(NULL, &formatter, terminal, fmt_opts);
-  assert(result == GHOSTTY_SUCCESS);
+  BooFormatter formatter;
+  result = boo_formatter_terminal_new(NULL, &formatter, terminal, fmt_opts);
+  assert(result == BOO_SUCCESS);
 
   // Stream the formatted output directly to stdout. The writer retains the
   // exact byte count and reports destination errors through its return value.
   OutputWriter output = {.file = stdout};
-  GhosttyWriter writer = {.write = write_output, .userdata = &output};
+  BooWriter writer = {.write = write_output, .userdata = &output};
   printf("Formatted output:\n");
-  result = ghostty_formatter_format(formatter, writer);
-  assert(result == GHOSTTY_SUCCESS);
+  result = boo_formatter_format(formatter, writer);
+  assert(result == BOO_SUCCESS);
   printf("\n(%zu bytes)\n", output.written);
 
   // Clean up
-  ghostty_formatter_free(formatter);
-  ghostty_terminal_free(terminal);
+  boo_formatter_free(formatter);
+  boo_terminal_free(terminal);
   return 0;
 }

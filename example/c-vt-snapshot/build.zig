@@ -14,10 +14,10 @@ pub fn build(b: *std.Build) void {
         .root = b.path("src"),
         .files = &.{"main.c"},
     });
-    exe_mod.addCMacro("GHOSTTY_STATIC", "");
+    exe_mod.addCMacro("BOO_STATIC", "");
 
-    if (b.lazyDependency("ghostty", .{})) |dep| {
-        exe_mod.linkLibrary(dep.artifact("ghostty-vt-static"));
+    if (b.lazyDependency("boo", .{})) |dep| {
+        exe_mod.linkLibrary(dep.artifact("boo-vt-static"));
     }
 
     const exe = b.addExecutable(.{

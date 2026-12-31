@@ -30,7 +30,7 @@
   strip = optimize != "debug" && optimize != "safe";
 in
   stdenv.mkDerivation (finalAttrs: {
-    pname = "ghostty";
+    pname = "boo";
     version = "1.4.0";
 
     # We limit source like this to try and reduce the amount of rebuilds as possible
@@ -56,7 +56,7 @@ in
       );
     };
 
-    deps = callPackage ../build.zig.zon.nix {name = "ghostty-cache-${finalAttrs.version}";};
+    deps = callPackage ../build.zig.zon.nix {name = "boo-cache-${finalAttrs.version}";};
 
     nativeBuildInputs =
       [
@@ -93,7 +93,7 @@ in
       "-Dcpu=baseline"
       "-Doptimize=${optimize}"
       "-Dstrip=${lib.boolToString strip}"
-      "-Dinstalled-exe-path=${placeholder "out"}/bin/ghostty"
+      "-Dinstalled-exe-path=${placeholder "out"}/bin/boo"
     ];
 
     outputs = [
@@ -106,7 +106,7 @@ in
     postInstall = ''
       terminfo_src=${
         if stdenv.hostPlatform.isDarwin
-        then ''"$out/Applications/Ghostty.app/Contents/Resources/terminfo"''
+        then ''"$out/Applications/Boo.app/Contents/Resources/terminfo"''
         else "$out/share/terminfo"
       }
 
@@ -118,8 +118,8 @@ in
       echo "$terminfo" >> "$out/nix-support/propagated-user-env-packages"
 
       mkdir -p "$shell_integration"
-      mv "$out/share/ghostty/shell-integration" "$shell_integration/shell-integration"
-      ln -sf "$shell_integration/shell-integration" "$out/share/ghostty/shell-integration"
+      mv "$out/share/boo/shell-integration" "$shell_integration/shell-integration"
+      ln -sf "$shell_integration/shell-integration" "$out/share/boo/shell-integration"
       echo "$shell_integration" >> "$out/nix-support/propagated-user-env-packages"
 
       mv $out/share/vim/vimfiles "$vim"
@@ -131,7 +131,7 @@ in
       echo "gst_all_1.gst-plugins-good" >> "$out/nix-support/propagated-user-env-packages"
     '';
 
-    # The systemd, D-Bus and desktop files launch Ghostty by the path given
+    # The systemd, D-Bus and desktop files launch Boo by the path given
     # in -Dinstalled-exe-path. systemd only searches its own directory for a
     # bare name on NixOS, so check that every one of them names an
     # executable that exists.
@@ -159,7 +159,7 @@ in
         fi
       done
 
-      for file in "$out"/share/dbus-1/services/*.service "$out"/share/applications/com.mitchellh.ghostty*.desktop; do
+      for file in "$out"/share/dbus-1/services/*.service "$out"/share/applications/ca.aliz.boo*.desktop; do
         while IFS='=' read -r key value; do
           exe=''${value%% *}
           if [[ "$exe" != /* || ! -x "$exe" ]]; then
@@ -179,6 +179,6 @@ in
         "x86_64-linux"
         "aarch64-linux"
       ];
-      mainProgram = "ghostty";
+      mainProgram = "boo";
     };
   })

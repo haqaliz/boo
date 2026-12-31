@@ -1,9 +1,9 @@
-//! This is the public API of the ghostty-vt Zig module.
+//! This is the public API of the boo-vt Zig module.
 //!
 //! WARNING: The API is not guaranteed to be stable.
 //!
 //! The functionality is extremely stable, since it is extracted
-//! directly from Ghostty which has been used in real world scenarios
+//! directly from Boo which has been used in real world scenarios
 //! by thousands of users for years. However, the API itself (functions,
 //! types, etc.) may change without warning. We're working on stabilizing
 //! this in the future.
@@ -17,7 +17,7 @@ const stderr = @import("os/stderr.zig");
 // is separate because (1) we need our root file to be in `src/`
 // so we can access other directories and (2) we may want to withhold
 // parts of `terminal` that are not ready for public consumption
-// or are too Ghostty-internal.
+// or are too Boo-internal.
 const terminal = @import("terminal/main.zig");
 
 /// System interface for the terminal package.
@@ -27,7 +27,7 @@ const terminal = @import("terminal/main.zig");
 /// provide or override default behaviors. These must be set at startup
 /// before any terminal functionality is used.
 ///
-/// This lets libghostty-vt have no runtime dependencies on external
+/// This lets libboo-vt have no runtime dependencies on external
 /// libraries, while still allowing rich functionality that may require
 /// external libraries (e.g. image decoding or regular expresssions).
 ///
@@ -119,7 +119,7 @@ pub const EraseLine = terminal.EraseLine;
 pub const TabClear = terminal.TabClear;
 pub const Attribute = terminal.Attribute;
 
-/// Terminal-specific input encoding is also part of libghostty-vt.
+/// Terminal-specific input encoding is also part of libboo-vt.
 pub const input = struct {
     // We have to be careful to only import targeted files within
     // the input package because the full package brings in too many
@@ -196,249 +196,249 @@ comptime {
         const c = terminal.c_api;
         const features = terminal.options;
         if (features.input_encode) {
-            @export(&c.key_event_new, .{ .name = "ghostty_key_event_new" });
-            @export(&c.key_event_free, .{ .name = "ghostty_key_event_free" });
-            @export(&c.key_event_set_action, .{ .name = "ghostty_key_event_set_action" });
-            @export(&c.key_event_get_action, .{ .name = "ghostty_key_event_get_action" });
-            @export(&c.key_event_set_key, .{ .name = "ghostty_key_event_set_key" });
-            @export(&c.key_event_get_key, .{ .name = "ghostty_key_event_get_key" });
-            @export(&c.key_event_set_mods, .{ .name = "ghostty_key_event_set_mods" });
-            @export(&c.key_event_get_mods, .{ .name = "ghostty_key_event_get_mods" });
-            @export(&c.key_event_set_consumed_mods, .{ .name = "ghostty_key_event_set_consumed_mods" });
-            @export(&c.key_event_get_consumed_mods, .{ .name = "ghostty_key_event_get_consumed_mods" });
-            @export(&c.key_event_set_composing, .{ .name = "ghostty_key_event_set_composing" });
-            @export(&c.key_event_get_composing, .{ .name = "ghostty_key_event_get_composing" });
-            @export(&c.key_event_set_utf8, .{ .name = "ghostty_key_event_set_utf8" });
-            @export(&c.key_event_get_utf8, .{ .name = "ghostty_key_event_get_utf8" });
-            @export(&c.key_event_set_unshifted_codepoint, .{ .name = "ghostty_key_event_set_unshifted_codepoint" });
-            @export(&c.key_event_get_unshifted_codepoint, .{ .name = "ghostty_key_event_get_unshifted_codepoint" });
-            @export(&c.key_encoder_new, .{ .name = "ghostty_key_encoder_new" });
-            @export(&c.key_encoder_free, .{ .name = "ghostty_key_encoder_free" });
-            @export(&c.key_encoder_setopt, .{ .name = "ghostty_key_encoder_setopt" });
-            @export(&c.key_encoder_setopt_from_terminal, .{ .name = "ghostty_key_encoder_setopt_from_terminal" });
-            @export(&c.key_encoder_encode, .{ .name = "ghostty_key_encoder_encode" });
-            @export(&c.focus_encode, .{ .name = "ghostty_focus_encode" });
-            @export(&c.paste_is_safe, .{ .name = "ghostty_paste_is_safe" });
-            @export(&c.paste_encode, .{ .name = "ghostty_paste_encode" });
-            @export(&c.terminal_paste, .{ .name = "ghostty_terminal_paste" });
-            @export(&c.mouse_event_new, .{ .name = "ghostty_mouse_event_new" });
-            @export(&c.mouse_event_free, .{ .name = "ghostty_mouse_event_free" });
-            @export(&c.mouse_event_set_action, .{ .name = "ghostty_mouse_event_set_action" });
-            @export(&c.mouse_event_get_action, .{ .name = "ghostty_mouse_event_get_action" });
-            @export(&c.mouse_event_set_button, .{ .name = "ghostty_mouse_event_set_button" });
-            @export(&c.mouse_event_clear_button, .{ .name = "ghostty_mouse_event_clear_button" });
-            @export(&c.mouse_event_get_button, .{ .name = "ghostty_mouse_event_get_button" });
-            @export(&c.mouse_event_set_mods, .{ .name = "ghostty_mouse_event_set_mods" });
-            @export(&c.mouse_event_get_mods, .{ .name = "ghostty_mouse_event_get_mods" });
-            @export(&c.mouse_event_set_position, .{ .name = "ghostty_mouse_event_set_position" });
-            @export(&c.mouse_event_get_position, .{ .name = "ghostty_mouse_event_get_position" });
-            @export(&c.mouse_encoder_new, .{ .name = "ghostty_mouse_encoder_new" });
-            @export(&c.mouse_encoder_free, .{ .name = "ghostty_mouse_encoder_free" });
-            @export(&c.mouse_encoder_setopt, .{ .name = "ghostty_mouse_encoder_setopt" });
-            @export(&c.mouse_encoder_setopt_from_terminal, .{ .name = "ghostty_mouse_encoder_setopt_from_terminal" });
-            @export(&c.mouse_encoder_reset, .{ .name = "ghostty_mouse_encoder_reset" });
-            @export(&c.mouse_encoder_encode, .{ .name = "ghostty_mouse_encoder_encode" });
+            @export(&c.key_event_new, .{ .name = "boo_key_event_new" });
+            @export(&c.key_event_free, .{ .name = "boo_key_event_free" });
+            @export(&c.key_event_set_action, .{ .name = "boo_key_event_set_action" });
+            @export(&c.key_event_get_action, .{ .name = "boo_key_event_get_action" });
+            @export(&c.key_event_set_key, .{ .name = "boo_key_event_set_key" });
+            @export(&c.key_event_get_key, .{ .name = "boo_key_event_get_key" });
+            @export(&c.key_event_set_mods, .{ .name = "boo_key_event_set_mods" });
+            @export(&c.key_event_get_mods, .{ .name = "boo_key_event_get_mods" });
+            @export(&c.key_event_set_consumed_mods, .{ .name = "boo_key_event_set_consumed_mods" });
+            @export(&c.key_event_get_consumed_mods, .{ .name = "boo_key_event_get_consumed_mods" });
+            @export(&c.key_event_set_composing, .{ .name = "boo_key_event_set_composing" });
+            @export(&c.key_event_get_composing, .{ .name = "boo_key_event_get_composing" });
+            @export(&c.key_event_set_utf8, .{ .name = "boo_key_event_set_utf8" });
+            @export(&c.key_event_get_utf8, .{ .name = "boo_key_event_get_utf8" });
+            @export(&c.key_event_set_unshifted_codepoint, .{ .name = "boo_key_event_set_unshifted_codepoint" });
+            @export(&c.key_event_get_unshifted_codepoint, .{ .name = "boo_key_event_get_unshifted_codepoint" });
+            @export(&c.key_encoder_new, .{ .name = "boo_key_encoder_new" });
+            @export(&c.key_encoder_free, .{ .name = "boo_key_encoder_free" });
+            @export(&c.key_encoder_setopt, .{ .name = "boo_key_encoder_setopt" });
+            @export(&c.key_encoder_setopt_from_terminal, .{ .name = "boo_key_encoder_setopt_from_terminal" });
+            @export(&c.key_encoder_encode, .{ .name = "boo_key_encoder_encode" });
+            @export(&c.focus_encode, .{ .name = "boo_focus_encode" });
+            @export(&c.paste_is_safe, .{ .name = "boo_paste_is_safe" });
+            @export(&c.paste_encode, .{ .name = "boo_paste_encode" });
+            @export(&c.terminal_paste, .{ .name = "boo_terminal_paste" });
+            @export(&c.mouse_event_new, .{ .name = "boo_mouse_event_new" });
+            @export(&c.mouse_event_free, .{ .name = "boo_mouse_event_free" });
+            @export(&c.mouse_event_set_action, .{ .name = "boo_mouse_event_set_action" });
+            @export(&c.mouse_event_get_action, .{ .name = "boo_mouse_event_get_action" });
+            @export(&c.mouse_event_set_button, .{ .name = "boo_mouse_event_set_button" });
+            @export(&c.mouse_event_clear_button, .{ .name = "boo_mouse_event_clear_button" });
+            @export(&c.mouse_event_get_button, .{ .name = "boo_mouse_event_get_button" });
+            @export(&c.mouse_event_set_mods, .{ .name = "boo_mouse_event_set_mods" });
+            @export(&c.mouse_event_get_mods, .{ .name = "boo_mouse_event_get_mods" });
+            @export(&c.mouse_event_set_position, .{ .name = "boo_mouse_event_set_position" });
+            @export(&c.mouse_event_get_position, .{ .name = "boo_mouse_event_get_position" });
+            @export(&c.mouse_encoder_new, .{ .name = "boo_mouse_encoder_new" });
+            @export(&c.mouse_encoder_free, .{ .name = "boo_mouse_encoder_free" });
+            @export(&c.mouse_encoder_setopt, .{ .name = "boo_mouse_encoder_setopt" });
+            @export(&c.mouse_encoder_setopt_from_terminal, .{ .name = "boo_mouse_encoder_setopt_from_terminal" });
+            @export(&c.mouse_encoder_reset, .{ .name = "boo_mouse_encoder_reset" });
+            @export(&c.mouse_encoder_encode, .{ .name = "boo_mouse_encoder_encode" });
         }
-        @export(&c.osc_new, .{ .name = "ghostty_osc_new" });
-        @export(&c.osc_free, .{ .name = "ghostty_osc_free" });
-        @export(&c.osc_next, .{ .name = "ghostty_osc_next" });
-        @export(&c.osc_reset, .{ .name = "ghostty_osc_reset" });
-        @export(&c.osc_end, .{ .name = "ghostty_osc_end" });
-        @export(&c.osc_set, .{ .name = "ghostty_osc_set" });
-        @export(&c.osc_command_type, .{ .name = "ghostty_osc_command_type" });
-        @export(&c.osc_command_data, .{ .name = "ghostty_osc_command_data" });
-        @export(&c.color_scheme_report_encode, .{ .name = "ghostty_color_scheme_report_encode" });
-        @export(&c.mode_report_encode, .{ .name = "ghostty_mode_report_encode" });
-        @export(&c.unicode_codepoint_width, .{ .name = "ghostty_unicode_codepoint_width" });
-        @export(&c.unicode_grapheme_width, .{ .name = "ghostty_unicode_grapheme_width" });
-        @export(&c.size_report_encode, .{ .name = "ghostty_size_report_encode" });
-        @export(&c.style_default, .{ .name = "ghostty_style_default" });
-        @export(&c.style_is_default, .{ .name = "ghostty_style_is_default" });
-        @export(&c.sys_log_stderr, .{ .name = "ghostty_sys_log_stderr" });
-        @export(&c.sys_set, .{ .name = "ghostty_sys_set" });
+        @export(&c.osc_new, .{ .name = "boo_osc_new" });
+        @export(&c.osc_free, .{ .name = "boo_osc_free" });
+        @export(&c.osc_next, .{ .name = "boo_osc_next" });
+        @export(&c.osc_reset, .{ .name = "boo_osc_reset" });
+        @export(&c.osc_end, .{ .name = "boo_osc_end" });
+        @export(&c.osc_set, .{ .name = "boo_osc_set" });
+        @export(&c.osc_command_type, .{ .name = "boo_osc_command_type" });
+        @export(&c.osc_command_data, .{ .name = "boo_osc_command_data" });
+        @export(&c.color_scheme_report_encode, .{ .name = "boo_color_scheme_report_encode" });
+        @export(&c.mode_report_encode, .{ .name = "boo_mode_report_encode" });
+        @export(&c.unicode_codepoint_width, .{ .name = "boo_unicode_codepoint_width" });
+        @export(&c.unicode_grapheme_width, .{ .name = "boo_unicode_grapheme_width" });
+        @export(&c.size_report_encode, .{ .name = "boo_size_report_encode" });
+        @export(&c.style_default, .{ .name = "boo_style_default" });
+        @export(&c.style_is_default, .{ .name = "boo_style_is_default" });
+        @export(&c.sys_log_stderr, .{ .name = "boo_sys_log_stderr" });
+        @export(&c.sys_set, .{ .name = "boo_sys_set" });
         if (features.grid_introspection) {
-            @export(&c.cell_get, .{ .name = "ghostty_cell_get" });
-            @export(&c.cell_get_multi, .{ .name = "ghostty_cell_get_multi" });
-            @export(&c.row_get, .{ .name = "ghostty_row_get" });
-            @export(&c.row_get_multi, .{ .name = "ghostty_row_get_multi" });
+            @export(&c.cell_get, .{ .name = "boo_cell_get" });
+            @export(&c.cell_get_multi, .{ .name = "boo_cell_get_multi" });
+            @export(&c.row_get, .{ .name = "boo_row_get" });
+            @export(&c.row_get_multi, .{ .name = "boo_row_get_multi" });
         }
         if (features.color) {
-            @export(&c.color_rgb_get, .{ .name = "ghostty_color_rgb_get" });
-            @export(&c.color_contrast, .{ .name = "ghostty_color_contrast" });
-            @export(&c.color_luminance, .{ .name = "ghostty_color_luminance" });
-            @export(&c.color_parse, .{ .name = "ghostty_color_parse" });
-            @export(&c.color_parse_palette_entry, .{ .name = "ghostty_color_parse_palette_entry" });
-            @export(&c.color_parse_x11, .{ .name = "ghostty_color_parse_x11" });
-            @export(&c.color_palette_default, .{ .name = "ghostty_color_palette_default" });
-            @export(&c.color_palette_generate, .{ .name = "ghostty_color_palette_generate" });
-            @export(&c.color_perceived_luminance, .{ .name = "ghostty_color_perceived_luminance" });
-            @export(&c.color_x11_name_count, .{ .name = "ghostty_color_x11_name_count" });
-            @export(&c.color_x11_names, .{ .name = "ghostty_color_x11_names" });
+            @export(&c.color_rgb_get, .{ .name = "boo_color_rgb_get" });
+            @export(&c.color_contrast, .{ .name = "boo_color_contrast" });
+            @export(&c.color_luminance, .{ .name = "boo_color_luminance" });
+            @export(&c.color_parse, .{ .name = "boo_color_parse" });
+            @export(&c.color_parse_palette_entry, .{ .name = "boo_color_parse_palette_entry" });
+            @export(&c.color_parse_x11, .{ .name = "boo_color_parse_x11" });
+            @export(&c.color_palette_default, .{ .name = "boo_color_palette_default" });
+            @export(&c.color_palette_generate, .{ .name = "boo_color_palette_generate" });
+            @export(&c.color_perceived_luminance, .{ .name = "boo_color_perceived_luminance" });
+            @export(&c.color_x11_name_count, .{ .name = "boo_color_x11_name_count" });
+            @export(&c.color_x11_names, .{ .name = "boo_color_x11_names" });
         }
-        @export(&c.sgr_new, .{ .name = "ghostty_sgr_new" });
-        @export(&c.sgr_free, .{ .name = "ghostty_sgr_free" });
-        @export(&c.sgr_reset, .{ .name = "ghostty_sgr_reset" });
-        @export(&c.sgr_set_params, .{ .name = "ghostty_sgr_set_params" });
-        @export(&c.sgr_next, .{ .name = "ghostty_sgr_next" });
-        @export(&c.sgr_unknown_full, .{ .name = "ghostty_sgr_unknown_full" });
-        @export(&c.sgr_unknown_partial, .{ .name = "ghostty_sgr_unknown_partial" });
-        @export(&c.sgr_attribute_tag, .{ .name = "ghostty_sgr_attribute_tag" });
-        @export(&c.sgr_attribute_value, .{ .name = "ghostty_sgr_attribute_value" });
+        @export(&c.sgr_new, .{ .name = "boo_sgr_new" });
+        @export(&c.sgr_free, .{ .name = "boo_sgr_free" });
+        @export(&c.sgr_reset, .{ .name = "boo_sgr_reset" });
+        @export(&c.sgr_set_params, .{ .name = "boo_sgr_set_params" });
+        @export(&c.sgr_next, .{ .name = "boo_sgr_next" });
+        @export(&c.sgr_unknown_full, .{ .name = "boo_sgr_unknown_full" });
+        @export(&c.sgr_unknown_partial, .{ .name = "boo_sgr_unknown_partial" });
+        @export(&c.sgr_attribute_tag, .{ .name = "boo_sgr_attribute_tag" });
+        @export(&c.sgr_attribute_value, .{ .name = "boo_sgr_attribute_value" });
         if (features.formatter) {
-            @export(&c.formatter_terminal_new, .{ .name = "ghostty_formatter_terminal_new" });
-            @export(&c.formatter_format, .{ .name = "ghostty_formatter_format" });
-            @export(&c.formatter_format_buf, .{ .name = "ghostty_formatter_format_buf" });
-            @export(&c.formatter_format_alloc, .{ .name = "ghostty_formatter_format_alloc" });
-            @export(&c.formatter_free, .{ .name = "ghostty_formatter_free" });
+            @export(&c.formatter_terminal_new, .{ .name = "boo_formatter_terminal_new" });
+            @export(&c.formatter_format, .{ .name = "boo_formatter_format" });
+            @export(&c.formatter_format_buf, .{ .name = "boo_formatter_format_buf" });
+            @export(&c.formatter_format_alloc, .{ .name = "boo_formatter_format_alloc" });
+            @export(&c.formatter_free, .{ .name = "boo_formatter_free" });
         }
         if (features.formatter and features.selection) {
-            @export(&c.terminal_selection_format_buf, .{ .name = "ghostty_terminal_selection_format_buf" });
-            @export(&c.terminal_selection_format_alloc, .{ .name = "ghostty_terminal_selection_format_alloc" });
+            @export(&c.terminal_selection_format_buf, .{ .name = "boo_terminal_selection_format_buf" });
+            @export(&c.terminal_selection_format_alloc, .{ .name = "boo_terminal_selection_format_alloc" });
         }
         if (features.render_state) {
-            @export(&c.render_state_new, .{ .name = "ghostty_render_state_new" });
-            @export(&c.render_state_update, .{ .name = "ghostty_render_state_update" });
-            @export(&c.render_state_begin_update, .{ .name = "ghostty_render_state_begin_update" });
-            @export(&c.render_state_end_update, .{ .name = "ghostty_render_state_end_update" });
-            @export(&c.render_state_clean, .{ .name = "ghostty_render_state_clean" });
-            @export(&c.render_state_get, .{ .name = "ghostty_render_state_get" });
-            @export(&c.render_state_get_multi, .{ .name = "ghostty_render_state_get_multi" });
-            @export(&c.render_state_set, .{ .name = "ghostty_render_state_set" });
-            @export(&c.render_state_row_iterator_new, .{ .name = "ghostty_render_state_row_iterator_new" });
-            @export(&c.render_state_row_iterator_next, .{ .name = "ghostty_render_state_row_iterator_next" });
-            @export(&c.render_state_row_iterator_next_dirty, .{ .name = "ghostty_render_state_row_iterator_next_dirty" });
-            @export(&c.render_state_row_get, .{ .name = "ghostty_render_state_row_get" });
-            @export(&c.render_state_row_get_multi, .{ .name = "ghostty_render_state_row_get_multi" });
-            @export(&c.render_state_row_set, .{ .name = "ghostty_render_state_row_set" });
-            @export(&c.render_state_row_iterator_free, .{ .name = "ghostty_render_state_row_iterator_free" });
-            @export(&c.render_state_row_cells_new, .{ .name = "ghostty_render_state_row_cells_new" });
-            @export(&c.render_state_row_cells_next, .{ .name = "ghostty_render_state_row_cells_next" });
-            @export(&c.render_state_row_cells_select, .{ .name = "ghostty_render_state_row_cells_select" });
-            @export(&c.render_state_row_cells_get, .{ .name = "ghostty_render_state_row_cells_get" });
-            @export(&c.render_state_row_cells_get_multi, .{ .name = "ghostty_render_state_row_cells_get_multi" });
-            @export(&c.render_state_row_cells_free, .{ .name = "ghostty_render_state_row_cells_free" });
-            @export(&c.render_state_image_iterator_new, .{ .name = "ghostty_render_state_image_iterator_new" });
-            @export(&c.render_state_image_iterator_next, .{ .name = "ghostty_render_state_image_iterator_next" });
-            @export(&c.render_state_image_iterator_free, .{ .name = "ghostty_render_state_image_iterator_free" });
-            @export(&c.render_state_image_get, .{ .name = "ghostty_render_state_image_get" });
-            @export(&c.render_state_image_get_multi, .{ .name = "ghostty_render_state_image_get_multi" });
-            @export(&c.render_state_free, .{ .name = "ghostty_render_state_free" });
+            @export(&c.render_state_new, .{ .name = "boo_render_state_new" });
+            @export(&c.render_state_update, .{ .name = "boo_render_state_update" });
+            @export(&c.render_state_begin_update, .{ .name = "boo_render_state_begin_update" });
+            @export(&c.render_state_end_update, .{ .name = "boo_render_state_end_update" });
+            @export(&c.render_state_clean, .{ .name = "boo_render_state_clean" });
+            @export(&c.render_state_get, .{ .name = "boo_render_state_get" });
+            @export(&c.render_state_get_multi, .{ .name = "boo_render_state_get_multi" });
+            @export(&c.render_state_set, .{ .name = "boo_render_state_set" });
+            @export(&c.render_state_row_iterator_new, .{ .name = "boo_render_state_row_iterator_new" });
+            @export(&c.render_state_row_iterator_next, .{ .name = "boo_render_state_row_iterator_next" });
+            @export(&c.render_state_row_iterator_next_dirty, .{ .name = "boo_render_state_row_iterator_next_dirty" });
+            @export(&c.render_state_row_get, .{ .name = "boo_render_state_row_get" });
+            @export(&c.render_state_row_get_multi, .{ .name = "boo_render_state_row_get_multi" });
+            @export(&c.render_state_row_set, .{ .name = "boo_render_state_row_set" });
+            @export(&c.render_state_row_iterator_free, .{ .name = "boo_render_state_row_iterator_free" });
+            @export(&c.render_state_row_cells_new, .{ .name = "boo_render_state_row_cells_new" });
+            @export(&c.render_state_row_cells_next, .{ .name = "boo_render_state_row_cells_next" });
+            @export(&c.render_state_row_cells_select, .{ .name = "boo_render_state_row_cells_select" });
+            @export(&c.render_state_row_cells_get, .{ .name = "boo_render_state_row_cells_get" });
+            @export(&c.render_state_row_cells_get_multi, .{ .name = "boo_render_state_row_cells_get_multi" });
+            @export(&c.render_state_row_cells_free, .{ .name = "boo_render_state_row_cells_free" });
+            @export(&c.render_state_image_iterator_new, .{ .name = "boo_render_state_image_iterator_new" });
+            @export(&c.render_state_image_iterator_next, .{ .name = "boo_render_state_image_iterator_next" });
+            @export(&c.render_state_image_iterator_free, .{ .name = "boo_render_state_image_iterator_free" });
+            @export(&c.render_state_image_get, .{ .name = "boo_render_state_image_get" });
+            @export(&c.render_state_image_get_multi, .{ .name = "boo_render_state_image_get_multi" });
+            @export(&c.render_state_free, .{ .name = "boo_render_state_free" });
         }
-        @export(&c.terminal_new, .{ .name = "ghostty_terminal_new" });
-        @export(&c.terminal_free, .{ .name = "ghostty_terminal_free" });
-        @export(&c.terminal_reset, .{ .name = "ghostty_terminal_reset" });
-        @export(&c.terminal_resize, .{ .name = "ghostty_terminal_resize" });
-        @export(&c.terminal_set, .{ .name = "ghostty_terminal_set" });
-        @export(&c.terminal_vt_write, .{ .name = "ghostty_terminal_vt_write" });
-        @export(&c.terminal_vt_write_until, .{ .name = "ghostty_terminal_vt_write_until" });
-        @export(&c.terminal_scroll_viewport, .{ .name = "ghostty_terminal_scroll_viewport" });
-        @export(&c.terminal_compression_activity, .{ .name = "ghostty_terminal_compression_activity" });
-        @export(&c.terminal_compress, .{ .name = "ghostty_terminal_compress" });
-        @export(&c.terminal_get, .{ .name = "ghostty_terminal_get" });
-        @export(&c.terminal_get_multi, .{ .name = "ghostty_terminal_get_multi" });
-        @export(&c.terminal_continuation_write, .{ .name = "ghostty_terminal_continuation_write" });
-        @export(&c.terminal_continuation_buf, .{ .name = "ghostty_terminal_continuation_buf" });
-        @export(&c.terminal_continuation_alloc, .{ .name = "ghostty_terminal_continuation_alloc" });
+        @export(&c.terminal_new, .{ .name = "boo_terminal_new" });
+        @export(&c.terminal_free, .{ .name = "boo_terminal_free" });
+        @export(&c.terminal_reset, .{ .name = "boo_terminal_reset" });
+        @export(&c.terminal_resize, .{ .name = "boo_terminal_resize" });
+        @export(&c.terminal_set, .{ .name = "boo_terminal_set" });
+        @export(&c.terminal_vt_write, .{ .name = "boo_terminal_vt_write" });
+        @export(&c.terminal_vt_write_until, .{ .name = "boo_terminal_vt_write_until" });
+        @export(&c.terminal_scroll_viewport, .{ .name = "boo_terminal_scroll_viewport" });
+        @export(&c.terminal_compression_activity, .{ .name = "boo_terminal_compression_activity" });
+        @export(&c.terminal_compress, .{ .name = "boo_terminal_compress" });
+        @export(&c.terminal_get, .{ .name = "boo_terminal_get" });
+        @export(&c.terminal_get_multi, .{ .name = "boo_terminal_get_multi" });
+        @export(&c.terminal_continuation_write, .{ .name = "boo_terminal_continuation_write" });
+        @export(&c.terminal_continuation_buf, .{ .name = "boo_terminal_continuation_buf" });
+        @export(&c.terminal_continuation_alloc, .{ .name = "boo_terminal_continuation_alloc" });
         if (features.selection) {
-            @export(&c.terminal_select_word, .{ .name = "ghostty_terminal_select_word" });
-            @export(&c.terminal_select_word_between, .{ .name = "ghostty_terminal_select_word_between" });
-            @export(&c.terminal_select_line, .{ .name = "ghostty_terminal_select_line" });
-            @export(&c.terminal_select_all, .{ .name = "ghostty_terminal_select_all" });
-            @export(&c.terminal_select_output, .{ .name = "ghostty_terminal_select_output" });
-            @export(&c.terminal_selection_adjust, .{ .name = "ghostty_terminal_selection_adjust" });
-            @export(&c.terminal_selection_order, .{ .name = "ghostty_terminal_selection_order" });
-            @export(&c.terminal_selection_ordered, .{ .name = "ghostty_terminal_selection_ordered" });
-            @export(&c.terminal_selection_contains, .{ .name = "ghostty_terminal_selection_contains" });
-            @export(&c.terminal_selection_equal, .{ .name = "ghostty_terminal_selection_equal" });
-            @export(&c.selection_gesture_new, .{ .name = "ghostty_selection_gesture_new" });
-            @export(&c.selection_gesture_free, .{ .name = "ghostty_selection_gesture_free" });
-            @export(&c.selection_gesture_reset, .{ .name = "ghostty_selection_gesture_reset" });
-            @export(&c.selection_gesture_event, .{ .name = "ghostty_selection_gesture_event" });
-            @export(&c.selection_gesture_get, .{ .name = "ghostty_selection_gesture_get" });
-            @export(&c.selection_gesture_get_multi, .{ .name = "ghostty_selection_gesture_get_multi" });
-            @export(&c.selection_gesture_event_new, .{ .name = "ghostty_selection_gesture_event_new" });
-            @export(&c.selection_gesture_event_free, .{ .name = "ghostty_selection_gesture_event_free" });
-            @export(&c.selection_gesture_event_set, .{ .name = "ghostty_selection_gesture_event_set" });
+            @export(&c.terminal_select_word, .{ .name = "boo_terminal_select_word" });
+            @export(&c.terminal_select_word_between, .{ .name = "boo_terminal_select_word_between" });
+            @export(&c.terminal_select_line, .{ .name = "boo_terminal_select_line" });
+            @export(&c.terminal_select_all, .{ .name = "boo_terminal_select_all" });
+            @export(&c.terminal_select_output, .{ .name = "boo_terminal_select_output" });
+            @export(&c.terminal_selection_adjust, .{ .name = "boo_terminal_selection_adjust" });
+            @export(&c.terminal_selection_order, .{ .name = "boo_terminal_selection_order" });
+            @export(&c.terminal_selection_ordered, .{ .name = "boo_terminal_selection_ordered" });
+            @export(&c.terminal_selection_contains, .{ .name = "boo_terminal_selection_contains" });
+            @export(&c.terminal_selection_equal, .{ .name = "boo_terminal_selection_equal" });
+            @export(&c.selection_gesture_new, .{ .name = "boo_selection_gesture_new" });
+            @export(&c.selection_gesture_free, .{ .name = "boo_selection_gesture_free" });
+            @export(&c.selection_gesture_reset, .{ .name = "boo_selection_gesture_reset" });
+            @export(&c.selection_gesture_event, .{ .name = "boo_selection_gesture_event" });
+            @export(&c.selection_gesture_get, .{ .name = "boo_selection_gesture_get" });
+            @export(&c.selection_gesture_get_multi, .{ .name = "boo_selection_gesture_get_multi" });
+            @export(&c.selection_gesture_event_new, .{ .name = "boo_selection_gesture_event_new" });
+            @export(&c.selection_gesture_event_free, .{ .name = "boo_selection_gesture_event_free" });
+            @export(&c.selection_gesture_event_set, .{ .name = "boo_selection_gesture_event_set" });
         }
         if (features.search) {
-            @export(&c.search_new, .{ .name = "ghostty_search_new" });
-            @export(&c.search_free, .{ .name = "ghostty_search_free" });
-            @export(&c.search_tick, .{ .name = "ghostty_search_tick" });
-            @export(&c.search_feed, .{ .name = "ghostty_search_feed" });
-            @export(&c.search_run, .{ .name = "ghostty_search_run" });
-            @export(&c.search_set, .{ .name = "ghostty_search_set" });
-            @export(&c.search_get, .{ .name = "ghostty_search_get" });
-            @export(&c.search_get_multi, .{ .name = "ghostty_search_get_multi" });
+            @export(&c.search_new, .{ .name = "boo_search_new" });
+            @export(&c.search_free, .{ .name = "boo_search_free" });
+            @export(&c.search_tick, .{ .name = "boo_search_tick" });
+            @export(&c.search_feed, .{ .name = "boo_search_feed" });
+            @export(&c.search_run, .{ .name = "boo_search_run" });
+            @export(&c.search_set, .{ .name = "boo_search_set" });
+            @export(&c.search_get, .{ .name = "boo_search_get" });
+            @export(&c.search_get_multi, .{ .name = "boo_search_get_multi" });
         }
         // Selections are expressed in grid references, so the untracked
         // reference constructors are required by both features.
         if (features.grid_introspection or features.selection) {
-            @export(&c.terminal_grid_ref, .{ .name = "ghostty_terminal_grid_ref" });
-            @export(&c.terminal_point_from_grid_ref, .{ .name = "ghostty_terminal_point_from_grid_ref" });
+            @export(&c.terminal_grid_ref, .{ .name = "boo_terminal_grid_ref" });
+            @export(&c.terminal_point_from_grid_ref, .{ .name = "boo_terminal_point_from_grid_ref" });
         }
         if (features.grid_introspection) {
-            @export(&c.terminal_grid_ref_track, .{ .name = "ghostty_terminal_grid_ref_track" });
+            @export(&c.terminal_grid_ref_track, .{ .name = "boo_terminal_grid_ref_track" });
         }
         if (features.snapshot) {
-            @export(&c.snapshot_encode, .{ .name = "ghostty_snapshot_encode" });
-            @export(&c.snapshot_encode_buf, .{ .name = "ghostty_snapshot_encode_buf" });
-            @export(&c.snapshot_encode_alloc, .{ .name = "ghostty_snapshot_encode_alloc" });
-            @export(&c.snapshot_decoder_new, .{ .name = "ghostty_snapshot_decoder_new" });
-            @export(&c.snapshot_decoder_new_buf, .{ .name = "ghostty_snapshot_decoder_new_buf" });
-            @export(&c.snapshot_decoder_free, .{ .name = "ghostty_snapshot_decoder_free" });
-            @export(&c.snapshot_decoder_set, .{ .name = "ghostty_snapshot_decoder_set" });
-            @export(&c.snapshot_decoder_get, .{ .name = "ghostty_snapshot_decoder_get" });
-            @export(&c.snapshot_decoder_get_multi, .{ .name = "ghostty_snapshot_decoder_get_multi" });
-            @export(&c.snapshot_decoder_ready, .{ .name = "ghostty_snapshot_decoder_ready" });
-            @export(&c.snapshot_decoder_next, .{ .name = "ghostty_snapshot_decoder_next" });
-            @export(&c.snapshot_decoder_decode, .{ .name = "ghostty_snapshot_decoder_decode" });
+            @export(&c.snapshot_encode, .{ .name = "boo_snapshot_encode" });
+            @export(&c.snapshot_encode_buf, .{ .name = "boo_snapshot_encode_buf" });
+            @export(&c.snapshot_encode_alloc, .{ .name = "boo_snapshot_encode_alloc" });
+            @export(&c.snapshot_decoder_new, .{ .name = "boo_snapshot_decoder_new" });
+            @export(&c.snapshot_decoder_new_buf, .{ .name = "boo_snapshot_decoder_new_buf" });
+            @export(&c.snapshot_decoder_free, .{ .name = "boo_snapshot_decoder_free" });
+            @export(&c.snapshot_decoder_set, .{ .name = "boo_snapshot_decoder_set" });
+            @export(&c.snapshot_decoder_get, .{ .name = "boo_snapshot_decoder_get" });
+            @export(&c.snapshot_decoder_get_multi, .{ .name = "boo_snapshot_decoder_get_multi" });
+            @export(&c.snapshot_decoder_ready, .{ .name = "boo_snapshot_decoder_ready" });
+            @export(&c.snapshot_decoder_next, .{ .name = "boo_snapshot_decoder_next" });
+            @export(&c.snapshot_decoder_decode, .{ .name = "boo_snapshot_decoder_decode" });
         }
         if (features.kitty_graphics) {
-            @export(&c.kitty_graphics_get, .{ .name = "ghostty_kitty_graphics_get" });
-            @export(&c.kitty_graphics_animation_tick, .{ .name = "ghostty_kitty_graphics_animation_tick" });
-            @export(&c.kitty_graphics_image, .{ .name = "ghostty_kitty_graphics_image" });
-            @export(&c.kitty_graphics_image_get, .{ .name = "ghostty_kitty_graphics_image_get" });
-            @export(&c.kitty_graphics_image_get_multi, .{ .name = "ghostty_kitty_graphics_image_get_multi" });
-            @export(&c.kitty_graphics_placement_iterator_new, .{ .name = "ghostty_kitty_graphics_placement_iterator_new" });
-            @export(&c.kitty_graphics_placement_iterator_free, .{ .name = "ghostty_kitty_graphics_placement_iterator_free" });
-            @export(&c.kitty_graphics_placement_iterator_set, .{ .name = "ghostty_kitty_graphics_placement_iterator_set" });
-            @export(&c.kitty_graphics_placement_next, .{ .name = "ghostty_kitty_graphics_placement_next" });
-            @export(&c.kitty_graphics_placement_get, .{ .name = "ghostty_kitty_graphics_placement_get" });
-            @export(&c.kitty_graphics_placement_get_multi, .{ .name = "ghostty_kitty_graphics_placement_get_multi" });
-            @export(&c.kitty_graphics_placement_rect, .{ .name = "ghostty_kitty_graphics_placement_rect" });
-            @export(&c.kitty_graphics_placement_pixel_size, .{ .name = "ghostty_kitty_graphics_placement_pixel_size" });
-            @export(&c.kitty_graphics_placement_grid_size, .{ .name = "ghostty_kitty_graphics_placement_grid_size" });
-            @export(&c.kitty_graphics_placement_viewport_pos, .{ .name = "ghostty_kitty_graphics_placement_viewport_pos" });
-            @export(&c.kitty_graphics_placement_source_rect, .{ .name = "ghostty_kitty_graphics_placement_source_rect" });
-            @export(&c.kitty_graphics_placement_render_info, .{ .name = "ghostty_kitty_graphics_placement_render_info" });
+            @export(&c.kitty_graphics_get, .{ .name = "boo_kitty_graphics_get" });
+            @export(&c.kitty_graphics_animation_tick, .{ .name = "boo_kitty_graphics_animation_tick" });
+            @export(&c.kitty_graphics_image, .{ .name = "boo_kitty_graphics_image" });
+            @export(&c.kitty_graphics_image_get, .{ .name = "boo_kitty_graphics_image_get" });
+            @export(&c.kitty_graphics_image_get_multi, .{ .name = "boo_kitty_graphics_image_get_multi" });
+            @export(&c.kitty_graphics_placement_iterator_new, .{ .name = "boo_kitty_graphics_placement_iterator_new" });
+            @export(&c.kitty_graphics_placement_iterator_free, .{ .name = "boo_kitty_graphics_placement_iterator_free" });
+            @export(&c.kitty_graphics_placement_iterator_set, .{ .name = "boo_kitty_graphics_placement_iterator_set" });
+            @export(&c.kitty_graphics_placement_next, .{ .name = "boo_kitty_graphics_placement_next" });
+            @export(&c.kitty_graphics_placement_get, .{ .name = "boo_kitty_graphics_placement_get" });
+            @export(&c.kitty_graphics_placement_get_multi, .{ .name = "boo_kitty_graphics_placement_get_multi" });
+            @export(&c.kitty_graphics_placement_rect, .{ .name = "boo_kitty_graphics_placement_rect" });
+            @export(&c.kitty_graphics_placement_pixel_size, .{ .name = "boo_kitty_graphics_placement_pixel_size" });
+            @export(&c.kitty_graphics_placement_grid_size, .{ .name = "boo_kitty_graphics_placement_grid_size" });
+            @export(&c.kitty_graphics_placement_viewport_pos, .{ .name = "boo_kitty_graphics_placement_viewport_pos" });
+            @export(&c.kitty_graphics_placement_source_rect, .{ .name = "boo_kitty_graphics_placement_source_rect" });
+            @export(&c.kitty_graphics_placement_render_info, .{ .name = "boo_kitty_graphics_placement_render_info" });
         }
         if (features.grid_introspection) {
-            @export(&c.grid_ref_cell, .{ .name = "ghostty_grid_ref_cell" });
-            @export(&c.grid_ref_row, .{ .name = "ghostty_grid_ref_row" });
-            @export(&c.grid_ref_graphemes, .{ .name = "ghostty_grid_ref_graphemes" });
-            @export(&c.grid_ref_hyperlink_uri, .{ .name = "ghostty_grid_ref_hyperlink_uri" });
-            @export(&c.grid_ref_style, .{ .name = "ghostty_grid_ref_style" });
-            @export(&c.tracked_grid_ref_free, .{ .name = "ghostty_tracked_grid_ref_free" });
-            @export(&c.tracked_grid_ref_has_value, .{ .name = "ghostty_tracked_grid_ref_has_value" });
-            @export(&c.tracked_grid_ref_point, .{ .name = "ghostty_tracked_grid_ref_point" });
-            @export(&c.tracked_grid_ref_set, .{ .name = "ghostty_tracked_grid_ref_set" });
+            @export(&c.grid_ref_cell, .{ .name = "boo_grid_ref_cell" });
+            @export(&c.grid_ref_row, .{ .name = "boo_grid_ref_row" });
+            @export(&c.grid_ref_graphemes, .{ .name = "boo_grid_ref_graphemes" });
+            @export(&c.grid_ref_hyperlink_uri, .{ .name = "boo_grid_ref_hyperlink_uri" });
+            @export(&c.grid_ref_style, .{ .name = "boo_grid_ref_style" });
+            @export(&c.tracked_grid_ref_free, .{ .name = "boo_tracked_grid_ref_free" });
+            @export(&c.tracked_grid_ref_has_value, .{ .name = "boo_tracked_grid_ref_has_value" });
+            @export(&c.tracked_grid_ref_point, .{ .name = "boo_tracked_grid_ref_point" });
+            @export(&c.tracked_grid_ref_set, .{ .name = "boo_tracked_grid_ref_set" });
         }
         if (features.grid_introspection and features.snapshot) {
-            @export(&c.tracked_grid_ref_snapshot, .{ .name = "ghostty_tracked_grid_ref_snapshot" });
+            @export(&c.tracked_grid_ref_snapshot, .{ .name = "boo_tracked_grid_ref_snapshot" });
         }
-        @export(&c.build_info, .{ .name = "ghostty_build_info" });
-        @export(&c.type_json, .{ .name = "ghostty_type_json" });
-        @export(&c.alloc_alloc, .{ .name = "ghostty_alloc" });
-        @export(&c.alloc_free, .{ .name = "ghostty_free" });
+        @export(&c.build_info, .{ .name = "boo_build_info" });
+        @export(&c.type_json, .{ .name = "boo_type_json" });
+        @export(&c.alloc_alloc, .{ .name = "boo_alloc" });
+        @export(&c.alloc_free, .{ .name = "boo_free" });
 
         // On Wasm we need to export our allocator convenience functions.
         if (builtin.target.cpu.arch.isWasm()) {
             const alloc = @import("lib/allocator/wasm.zig");
-            @export(&alloc.allocBytes, .{ .name = "ghostty_wasm_alloc" });
-            @export(&alloc.freeBytes, .{ .name = "ghostty_wasm_free" });
-            @export(&alloc.allocOpaque, .{ .name = "ghostty_wasm_alloc_opaque" });
-            @export(&alloc.freeOpaque, .{ .name = "ghostty_wasm_free_opaque" });
-            @export(&alloc.takeOpaque, .{ .name = "ghostty_wasm_take_opaque" });
+            @export(&alloc.allocBytes, .{ .name = "boo_wasm_alloc" });
+            @export(&alloc.freeBytes, .{ .name = "boo_wasm_free" });
+            @export(&alloc.allocOpaque, .{ .name = "boo_wasm_alloc_opaque" });
+            @export(&alloc.freeOpaque, .{ .name = "boo_wasm_free_opaque" });
+            @export(&alloc.takeOpaque, .{ .name = "boo_wasm_take_opaque" });
         }
     }
 }
@@ -514,7 +514,7 @@ pub const panic: type = if (debug_machinery)
 else
     std.debug.FullPanic(tinyPanicImpl);
 
-/// Runs global constructors when libghostty-vt is built as a Windows
+/// Runs global constructors when libboo-vt is built as a Windows
 /// DLL. See `lib/windows_dll.zig`; without it simdutf dispatches through
 /// a null kernel pointer on the first multi-byte UTF-8 sequence.
 pub const DllMain = if (builtin.target.os.tag == .windows and
@@ -537,7 +537,7 @@ pub const std_options_debug_io: std.Io = if (debug_machinery)
 else
     @compileError(
         \\The std debug Io machinery (std.debug.print, std.debug.lockStderr,
-        \\std.log's default handler, ...) is disabled in libghostty-vt release
+        \\std.log's default handler, ...) is disabled in libboo-vt release
         \\builds because it costs ~110KB of binary size. Use std.log (routed
         \\through our logFn), os/stderr.zig for raw diagnostic writes, or
         \\gate the code on debug builds.

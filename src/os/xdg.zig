@@ -154,10 +154,10 @@ test "cache directory paths" {
         {
             const cache_path = try cache(io, alloc, &environ_map, .{
                 .home = mock_home,
-                .subdir = "ghostty",
+                .subdir = "boo",
             });
             defer alloc.free(cache_path);
-            const expected = try std.fs.path.join(alloc, &.{ mock_home, ".cache", "ghostty" });
+            const expected = try std.fs.path.join(alloc, &.{ mock_home, ".cache", "boo" });
             defer alloc.free(expected);
             try testing.expectEqualStrings(expected, cache_path);
         }
@@ -185,7 +185,7 @@ test "fallback when xdg env empty" {
     inline for (cases) |case| {
         var environ_map = try std.testing.environ.createMap(alloc);
         defer environ_map.deinit();
-        const temp_home = "/tmp/ghostty-test-home";
+        const temp_home = "/tmp/boo-test-home";
         try environ_map.put("HOME", temp_home);
 
         const expected = try std.fs.path.join(alloc, &[_][]const u8{
@@ -224,19 +224,19 @@ test "fallback when xdg env empty and subdir" {
     inline for (cases) |case| {
         var environ_map = try std.testing.environ.createMap(alloc);
         defer environ_map.deinit();
-        const temp_home = "/tmp/ghostty-test-home";
+        const temp_home = "/tmp/boo-test-home";
         try environ_map.put("HOME", temp_home);
 
         const expected = try std.fs.path.join(alloc, &[_][]const u8{
             temp_home,
             case.default_subdir,
-            "ghostty",
+            "boo",
         });
         defer alloc.free(expected);
 
         // Test with empty string - should fallback to home
         try environ_map.put(case.name, "");
-        const actual = try case.func(io, alloc, &environ_map, .{ .subdir = "ghostty" });
+        const actual = try case.func(io, alloc, &environ_map, .{ .subdir = "boo" });
         defer alloc.free(actual);
 
         try std.testing.expectEqualStrings(expected, actual);

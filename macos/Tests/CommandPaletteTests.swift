@@ -1,13 +1,13 @@
 //
 //  CommandPaletteTests.swift
-//  GhosttyTests
+//  BooTests
 //
 //  Tests for command palette query filtering and match ranking.
 //
 
 import Testing
 import SwiftUI
-@testable import Ghostty
+@testable import Boo
 
 struct CommandPaletteFilterTests {
     private func option(

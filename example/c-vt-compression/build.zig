@@ -15,8 +15,8 @@ pub fn build(b: *std.Build) void {
         .files = &.{"main.c"},
     });
 
-    if (b.lazyDependency("ghostty", .{})) |dep| {
-        exe_mod.linkLibrary(dep.artifact("ghostty-vt"));
+    if (b.lazyDependency("boo", .{})) |dep| {
+        exe_mod.linkLibrary(dep.artifact("boo-vt"));
     }
 
     const exe = b.addExecutable(.{

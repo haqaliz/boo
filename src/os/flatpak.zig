@@ -377,7 +377,7 @@ pub const FlatpakHostCommand = struct {
         const g_cwd = gio_c.g_get_current_dir();
         defer gio_c.g_free(g_cwd);
 
-        // Terminate session if Ghostty drops off the bus (e.g. due to crashes)
+        // Terminate session if Boo drops off the bus (e.g. due to crashes)
         const flags: Flags = .{ .watch_bus = true };
 
         // The params for our RPC call

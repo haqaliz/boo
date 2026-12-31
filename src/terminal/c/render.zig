@@ -96,16 +96,16 @@ const RowCellsWrapper = struct {
     palette: *const colorpkg.Palette,
 };
 
-/// C: GhosttyRenderState
+/// C: BooRenderState
 pub const RenderState = ?*RenderStateWrapper;
 
-/// C: GhosttyRenderStateRowIterator
+/// C: BooRenderStateRowIterator
 pub const RowIterator = ?*RowIteratorWrapper;
 
-/// C: GhosttyRenderStateRowCells
+/// C: BooRenderStateRowCells
 pub const RowCells = ?*RowCellsWrapper;
 
-/// C: GhosttyRenderStateImageIterator
+/// C: BooRenderStateImageIterator
 pub const ImageIterator = ?*ImageIteratorWrapper;
 
 const ImageIteratorWrapper = struct {
@@ -120,17 +120,17 @@ const ImageIteratorWrapper = struct {
     current: ?renderpkg.RenderState.ImagePlacement,
 };
 
-/// C: GhosttyRenderStateDirty
+/// C: BooRenderStateDirty
 pub const Dirty = renderpkg.RenderState.Dirty;
 
-/// C: GhosttyRenderStateRowSelection
+/// C: BooRenderStateRowSelection
 pub const RowSelection = extern struct {
     size: usize = @sizeOf(RowSelection),
     start_x: u16 = 0,
     end_x: u16 = 0,
 };
 
-/// C: GhosttyRenderStateOverscan
+/// C: BooRenderStateOverscan
 ///
 /// This uses `u16` rather than `size.CellCountInt` so that the C layout
 /// stays fixed even if the Zig type changes.
@@ -146,7 +146,7 @@ pub const Overscan = extern struct {
     }
 };
 
-/// C: GhosttyRenderStateRowId
+/// C: BooRenderStateRowId
 ///
 /// Opaque to C, where only equality is documented. The encoding is
 /// internal and may change: `bits[0]` is the page serial and `bits[1]`
@@ -161,7 +161,7 @@ pub const RowId = extern struct {
     }
 };
 
-/// C: GhosttyRenderStateCursorVisualStyle
+/// C: BooRenderStateCursorVisualStyle
 pub const CursorVisualStyle = enum(c_int) {
     bar = 0,
     block = 1,
@@ -178,7 +178,7 @@ pub const CursorVisualStyle = enum(c_int) {
     }
 };
 
-/// C: GhosttyRenderStateCursor
+/// C: BooRenderStateCursor
 pub const Cursor = extern struct {
     size: usize = @sizeOf(Cursor),
     viewport_has_value: bool,
@@ -191,7 +191,7 @@ pub const Cursor = extern struct {
     visual_style: CursorVisualStyle,
 };
 
-/// C: GhosttyRenderStateData
+/// C: BooRenderStateData
 pub const Data = enum(c_int) {
     invalid = 0,
     cols = 1,
@@ -241,7 +241,7 @@ pub const Data = enum(c_int) {
     }
 };
 
-/// C: GhosttyRenderStateOption
+/// C: BooRenderStateOption
 pub const SetOption = enum(c_int) {
     dirty = 0,
     overscan = 1,
@@ -255,7 +255,7 @@ pub const SetOption = enum(c_int) {
     }
 };
 
-/// C: GhosttyRenderStateColors
+/// C: BooRenderStateColors
 pub const Colors = extern struct {
     size: usize = @sizeOf(Colors),
     background: colorpkg.RGB.C,
@@ -758,7 +758,7 @@ pub fn row_cells_free(cells_: RowCells) callconv(lib.calling_conv) void {
     alloc.destroy(cells);
 }
 
-/// C: GhosttyRenderStateRowCellsData
+/// C: BooRenderStateRowCellsData
 pub const RowCellsData = enum(c_int) {
     invalid = 0,
     raw = 1,
@@ -985,7 +985,7 @@ fn rowCellsGetGraphemesUtf8(
     return .success;
 }
 
-/// C: GhosttyRenderStateRowData
+/// C: BooRenderStateRowData
 pub const RowData = enum(c_int) {
     invalid = 0,
     dirty = 1,
@@ -1011,7 +1011,7 @@ pub const RowData = enum(c_int) {
     }
 };
 
-/// C: GhosttyRenderStateRowOption
+/// C: BooRenderStateRowOption
 pub const RowOption = enum(c_int) {
     dirty = 0,
 
@@ -1173,16 +1173,16 @@ fn rowSetTyped(
     return .success;
 }
 
-/// C: GhosttyImageProtocol
+/// C: BooImageProtocol
 pub const ImageProtocol = renderpkg.RenderState.ImageProtocol;
 
-/// C: GhosttyRenderStateImageLayer
+/// C: BooRenderStateImageLayer
 pub const ImageLayer = renderpkg.RenderState.ImageLayer;
 
-/// C: GhosttyRenderStateKittyPlacementKind
+/// C: BooRenderStateKittyPlacementKind
 pub const KittyPlacementKind = renderpkg.RenderState.KittyPlacement.Kind;
 
-/// C: GhosttyRenderStateImageData
+/// C: BooRenderStateImageData
 pub const ImageData = enum(c_int) {
     invalid = 0,
     protocol = 1,

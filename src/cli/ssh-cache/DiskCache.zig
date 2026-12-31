@@ -20,7 +20,7 @@ path: []const u8,
 
 /// Returns the default path for the cache for a given program.
 ///
-/// On all platforms, this is `${XDG_STATE_HOME}/ghostty/ssh_cache`.
+/// On all platforms, this is `${XDG_STATE_HOME}/boo/ssh_cache`.
 ///
 /// The returned value is allocated and must be freed by the caller.
 pub fn defaultPath(
@@ -507,7 +507,7 @@ test "disk cache default path" {
     const testing = std.testing;
     const alloc = std.testing.allocator;
 
-    const path = try DiskCache.defaultPath(alloc, "ghostty");
+    const path = try DiskCache.defaultPath(alloc, "boo");
     defer alloc.free(path);
     try testing.expect(path.len > 0);
 }
@@ -677,7 +677,7 @@ test "disk cache reads duplicate keys" {
         var buf: [256]u8 = undefined;
         var file_writer = file.writer(io, &buf);
         try file_writer.interface.writeAll(
-            "example.com|100|xterm-ghostty\nexample.com|200|xterm-newer\n",
+            "example.com|100|xterm-boo\nexample.com|200|xterm-newer\n",
         );
         try file_writer.interface.flush();
     }
@@ -708,9 +708,9 @@ test "disk cache reads survive allocation failure" {
         var buf: [256]u8 = undefined;
         var file_writer = file.writer(testing.io, &buf);
         try file_writer.interface.writeAll(
-            "a.com|100|xterm-ghostty\n" ++
-                "b.com|100|xterm-ghostty\n" ++
-                "c.com|100|xterm-ghostty\n" ++
+            "a.com|100|xterm-boo\n" ++
+                "b.com|100|xterm-boo\n" ++
+                "c.com|100|xterm-boo\n" ++
                 "a.com|200|xterm-newer\n",
         );
         try file_writer.interface.flush();

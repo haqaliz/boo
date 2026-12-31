@@ -71,7 +71,7 @@
           ];
       });
 
-    # It's not always possible to build Ghostty with Nix for each system,
+    # It's not always possible to build Boo with Nix for each system,
     # one such example being macOS due to missing Swift 6 and xcodebuild
     # support in the Nix ecosystem. Therefore for things like package outputs
     # we need to limit the attributes we expose.
@@ -118,24 +118,24 @@
             # Deps are needed for environmental setup on macOS
             deps = pkgs.callPackage ./build.zig.zon.nix {};
 
-            libghostty-vt-debug = pkgs.callPackage ./nix/libghostty-vt.nix (mkPkgArgs "debug");
-            libghostty-vt-releasesafe = pkgs.callPackage ./nix/libghostty-vt.nix (mkPkgArgs "safe");
-            libghostty-vt-releasefast = pkgs.callPackage ./nix/libghostty-vt.nix (mkPkgArgs "fast");
-            libghostty-vt-debug-no-simd = pkgs.callPackage ./nix/libghostty-vt.nix ((mkPkgArgs "debug") // {simd = false;});
-            libghostty-vt-releasesafe-no-simd = pkgs.callPackage ./nix/libghostty-vt.nix ((mkPkgArgs "safe") // {simd = false;});
-            libghostty-vt-releasefast-no-simd = pkgs.callPackage ./nix/libghostty-vt.nix ((mkPkgArgs "fast") // {simd = false;});
+            libboo-vt-debug = pkgs.callPackage ./nix/libboo-vt.nix (mkPkgArgs "debug");
+            libboo-vt-releasesafe = pkgs.callPackage ./nix/libboo-vt.nix (mkPkgArgs "safe");
+            libboo-vt-releasefast = pkgs.callPackage ./nix/libboo-vt.nix (mkPkgArgs "fast");
+            libboo-vt-debug-no-simd = pkgs.callPackage ./nix/libboo-vt.nix ((mkPkgArgs "debug") // {simd = false;});
+            libboo-vt-releasesafe-no-simd = pkgs.callPackage ./nix/libboo-vt.nix ((mkPkgArgs "safe") // {simd = false;});
+            libboo-vt-releasefast-no-simd = pkgs.callPackage ./nix/libboo-vt.nix ((mkPkgArgs "fast") // {simd = false;});
 
-            libghostty-vt = libghostty-vt-releasefast;
+            libboo-vt = libboo-vt-releasefast;
           })
         )
         (
           forBuildablePlatforms (pkgs: rec {
-            ghostty-debug = pkgs.callPackage ./nix/package.nix (mkPkgArgs "debug");
-            ghostty-releasesafe = pkgs.callPackage ./nix/package.nix (mkPkgArgs "safe");
-            ghostty-releasefast = pkgs.callPackage ./nix/package.nix (mkPkgArgs "fast");
+            boo-debug = pkgs.callPackage ./nix/package.nix (mkPkgArgs "debug");
+            boo-releasesafe = pkgs.callPackage ./nix/package.nix (mkPkgArgs "safe");
+            boo-releasefast = pkgs.callPackage ./nix/package.nix (mkPkgArgs "fast");
 
-            ghostty = ghostty-releasefast;
-            default = ghostty;
+            boo = boo-releasefast;
+            default = boo;
           })
         )
       ];
@@ -149,7 +149,7 @@
           inherit module nixpkgs;
           overlay = self.overlays.debug;
         };
-        program = pkgs.writeShellScript "run-ghostty-vm" ''
+        program = pkgs.writeShellScript "run-boo-vm" ''
           SHARED_DIR=$(pwd)
           export SHARED_DIR
 
@@ -178,16 +178,16 @@
     overlays = {
       default = self.overlays.releasefast;
       releasefast = final: prev: {
-        ghostty = final.callPackage ./nix/package.nix (mkPkgArgs "fast");
+        boo = final.callPackage ./nix/package.nix (mkPkgArgs "fast");
       };
       debug = final: prev: {
-        ghostty = final.callPackage ./nix/package.nix (mkPkgArgs "debug");
+        boo = final.callPackage ./nix/package.nix (mkPkgArgs "debug");
       };
     };
   };
 
   nixConfig = {
     extra-substituters = ["https://ghostty.cachix.org"];
-    extra-trusted-public-keys = ["ghostty.cachix.org-1:QB389yTa6gTyneehvqG58y0WnHjQOqgnA+wBnpWWxns="];
+    extra-trusted-public-keys = ["boo.cachix.org-1:QB389yTa6gTyneehvqG58y0WnHjQOqgnA+wBnpWWxns="];
   };
 }

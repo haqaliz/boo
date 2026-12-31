@@ -1,12 +1,12 @@
-# Danish translations for com.mitchellh.ghostty package.
-# Copyright (C) 2026 "Mitchell Hashimoto, Ghostty contributors"
-# This file is distributed under the same license as the com.mitchellh.ghostty package.
+# Danish translations for ca.aliz.boo package.
+# Copyright (C) 2026 "Mitchell Hashimoto, Boo contributors"
+# This file is distributed under the same license as the ca.aliz.boo package.
 # Carl Villads Priisholm <carl.priisholm@gmail.com>, 2026.
 # Karl G. Nielsen <karl@bacano.dk>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: com.mitchellh.ghostty\n"
+"Project-Id-Version: ca.aliz.boo\n"
 "Report-Msgid-Bugs-To: m@mitchellh.com\n"
 "POT-Creation-Date: 2026-10-14 14:34-0500\n"
 "PO-Revision-Date: 2026-10-08 13:20+0200\n"
@@ -18,9 +18,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: dist/linux/ghostty_nautilus.py:53
-msgid "Open in Ghostty"
-msgstr "Åbn i Ghostty"
+#: dist/linux/boo_nautilus.py:53
+msgid "Open in Boo"
+msgstr "Åbn i Boo"
 
 #: src/apprt/gtk/ui/1.0/search-overlay.blp:29
 msgid "Find…"
@@ -172,12 +172,12 @@ msgstr "Genindlæs konfiguration"
 
 #: src/apprt/gtk/ui/1.3/debug-warning.blp:6
 msgid ""
-"⚠️ You're running a debug build of Ghostty! Performance will be degraded."
-msgstr "⚠️ Du kører et debug build af Ghostty! Ydeevnen vil være nedsat."
+"⚠️ You're running a debug build of Boo! Performance will be degraded."
+msgstr "⚠️ Du kører et debug build af Boo! Ydeevnen vil være nedsat."
 
 #: src/apprt/gtk/ui/1.4/inspector-window.blp:5
-msgid "Ghostty: Terminal Inspector"
-msgstr "Ghostty: Terminal-inspektør"
+msgid "Boo: Terminal Inspector"
+msgstr "Boo: Terminal-inspektør"
 
 # Her bruges 'opdeling' igen, da jeg tror at 'deling' vil være for tvetydigt
 #: src/apprt/gtk/ui/1.4/window.blp:62 src/apprt/gtk/ui/1.4/window.blp:113
@@ -201,8 +201,8 @@ msgid "Terminal Inspector"
 msgstr "Terminalinspektør"
 
 #: src/apprt/gtk/ui/1.4/window.blp:328
-msgid "About Ghostty"
-msgstr "Om Ghostty"
+msgid "About Boo"
+msgstr "Om Boo"
 
 #: src/apprt/gtk/ui/1.4/window.blp:333 src/input/command.zig:702
 msgid "Quit"
@@ -317,8 +317,8 @@ msgstr ""
 "en eller flere kommandoer vil blive kørt."
 
 #: src/apprt/gtk/class/close_confirmation_dialog.zig:183
-msgid "Quit Ghostty?"
-msgstr "Afslut Ghostty?"
+msgid "Quit Boo?"
+msgstr "Afslut Boo?"
 
 #: src/apprt/gtk/class/close_confirmation_dialog.zig:184
 msgid "Close Tab?"
@@ -388,8 +388,8 @@ msgid "Cleared clipboard"
 msgstr "Udklipsholderen blev ryddet"
 
 #: src/apprt/gtk/class/window.zig:2027
-msgid "Ghostty Developers"
-msgstr "Ghostty udviklerne"
+msgid "Boo Developers"
+msgstr "Boo udviklerne"
 
 #: src/input/command.zig:149
 msgid "Reset Terminal"
@@ -1134,9 +1134,9 @@ msgid "Quit the application."
 msgstr "Afslut programmet."
 
 #: src/input/command.zig:708
-msgid "Ghostty"
-msgstr "Ghostty"
+msgid "Boo"
+msgstr "Boo"
 
 #: src/input/command.zig:709
-msgid "Put a little Ghostty in your terminal."
-msgstr "Sæt en lille Ghostty i din terminal."
+msgid "Put a little Boo in your terminal."
+msgstr "Sæt en lille Boo i din terminal."

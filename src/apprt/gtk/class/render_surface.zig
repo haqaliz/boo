@@ -17,9 +17,9 @@ const Planes = Dmabuf.Planes;
 
 const log = std.log.scoped(.gtk_render_surface);
 
-/// A widget that displays the rendered output of the Ghostty renderer.
+/// A widget that displays the rendered output of the Boo renderer.
 ///
-/// In the past, Ghostty relied on GTK's builtin `GLArea` to display the
+/// In the past, Boo relied on GTK's builtin `GLArea` to display the
 /// rendered output within the GTK-based UI, but this had numerous
 /// debilitating limitations.
 ///
@@ -47,7 +47,7 @@ pub const RenderSurface = extern struct {
     parent_instance: Parent,
     pub const Parent = gtk.Widget;
     pub const getGObjectType = gobject.ext.defineClass(Self, .{
-        .name = "GhosttyRenderSurface",
+        .name = "BooRenderSurface",
         .classInit = &Class.init,
         .parent_class = &Class.parent,
         .private = .{ .Type = Private, .offset = &Private.offset },

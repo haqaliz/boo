@@ -2273,7 +2273,7 @@ pub const Cell = packed struct(u64) {
     /// Metadata for the C representation. All physical bit offsets and
     /// widths are reflected from Cell.
     pub const CLayout = lib.Packed(Cell, .{ .fields = .{
-        .content_tag = .{ .type_name = "GhosttyCellContentTag" },
+        .content_tag = .{ .type_name = "BooCellContentTag" },
         .content = .{ .encoding = .{ .tagged_union = lib.PackedTaggedUnion(
             Cell,
             .content,
@@ -2298,7 +2298,7 @@ pub const Cell = packed struct(u64) {
                     .{ .fields = .{
                         .data = .{
                             .name = "index",
-                            .type_name = "GhosttyColorPaletteIndex",
+                            .type_name = "BooColorPaletteIndex",
                         },
                         ._pad = .{ .omit = true },
                     } },
@@ -2309,9 +2309,9 @@ pub const Cell = packed struct(u64) {
                 ) },
             } },
         ) } },
-        .style_id = .{ .type_name = "GhosttyStyleId" },
-        .wide = .{ .type_name = "GhosttyCellWide" },
-        .semantic_content = .{ .type_name = "GhosttyCellSemanticContent" },
+        .style_id = .{ .type_name = "BooStyleId" },
+        .wide = .{ .type_name = "BooCellWide" },
+        .semantic_content = .{ .type_name = "BooCellSemanticContent" },
         ._padding = .{ .omit = true },
     } });
 

@@ -23,8 +23,8 @@ const Allocator = std.mem.Allocator;
 /// reserved bytes, ever.
 ///
 /// The "shared by every pool of the same Item type" is really important:
-/// the normal Ghostty memory pool is per-terminal. This one is per-module.
-/// The Ghostty wasm modules are not multi-threaded so this doesn't require
+/// the normal Boo memory pool is per-terminal. This one is per-module.
+/// The Boo wasm modules are not multi-threaded so this doesn't require
 /// any synchronization. But this means that all terminals share one pool
 /// so memory doesn't balloon like crazy that way either.
 ///

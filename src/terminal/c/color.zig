@@ -4,7 +4,7 @@ const color = @import("../color.zig");
 const x11_color = @import("../x11_color.zig");
 const Result = @import("result.zig").Result;
 
-/// C: GhosttyColorPaletteMask
+/// C: BooColorPaletteMask
 pub const PaletteMask = extern struct {
     bits: [4]u64,
 
@@ -20,7 +20,7 @@ pub const PaletteMask = extern struct {
     }
 };
 
-/// C: GhosttyColorX11Entry
+/// C: BooColorX11Entry
 pub const X11Entry = extern struct {
     /// Null-terminated color name; null marks the end of the table.
     name: ?[*:0]const u8,

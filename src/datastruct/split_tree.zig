@@ -6,7 +6,7 @@ const Allocator = std.mem.Allocator;
 
 /// SplitTree represents a tree of view types that can be divided.
 ///
-/// Concretely for Ghostty, it represents a tree of terminal views. In
+/// Concretely for Boo, it represents a tree of terminal views. In
 /// its basic state, there are no splits and it is a single full-sized
 /// terminal. However, it can be split arbitrarily many times among two
 /// axes (horizontal and vertical) to create a tree of terminal views.
@@ -828,7 +828,7 @@ pub fn SplitTree(comptime V: type) type {
         /// The ratio is a signed delta representing the percentage to move
         /// the divider. The percentage is of the entire grid size, not just
         /// the specific split size.
-        /// We use the entire grid size because that's what Ghostty's
+        /// We use the entire grid size because that's what Boo's
         /// `resize_split` keybind does, because it maps to a general human
         /// understanding of moving a split relative to the entire window
         /// (generally).
@@ -1329,7 +1329,7 @@ pub fn SplitTree(comptime V: type) type {
                 Self,
                 .{
                     // To get the type name we get the non-qualified type name
-                    // of the view and append that to `GhosttySplitTree`.
+                    // of the view and append that to `BooSplitTree`.
                     .name = name: {
                         const type_name = @typeName(View);
                         const last = if (std.mem.lastIndexOfScalar(
@@ -1341,7 +1341,7 @@ pub fn SplitTree(comptime V: type) type {
                         else
                             type_name;
                         assert(last.len > 0);
-                        break :name "GhosttySplitTree" ++ last;
+                        break :name "BooSplitTree" ++ last;
                     },
 
                     .funcs = .{

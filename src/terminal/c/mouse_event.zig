@@ -16,19 +16,19 @@ const MouseEventWrapper = struct {
     alloc: Allocator,
 };
 
-/// C: GhosttyMouseEvent
+/// C: BooMouseEvent
 pub const Event = ?*MouseEventWrapper;
 
-/// C: GhosttyMouseAction
+/// C: BooMouseAction
 pub const Action = mouse.Action;
 
-/// C: GhosttyMouseButton
+/// C: BooMouseButton
 pub const Button = mouse.Button;
 
-/// C: GhosttyMousePosition
+/// C: BooMousePosition
 pub const Position = mouse_encode.Event.Pos;
 
-/// C: GhosttyMods
+/// C: BooMods
 pub const Mods = key.Mods;
 
 pub fn new(

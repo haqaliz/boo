@@ -14,20 +14,20 @@ pub fn build(b: *std.Build) void {
         .root = b.path("src"),
         .files = &.{"main.c"},
     });
-    exe_mod.addCMacro("GHOSTTY_STATIC", "");
+    exe_mod.addCMacro("BOO_STATIC", "");
 
-    // You'll want to use a lazy dependency here so that ghostty is only
+    // You'll want to use a lazy dependency here so that boo is only
     // downloaded if you actually need it.
-    if (b.lazyDependency("ghostty", .{
+    if (b.lazyDependency("boo", .{
         // Setting simd to false will force a pure static build that
         // doesn't even require libc, but it has a significant performance
         // penalty. If your embedding app requires libc anyway, you should
         // always keep simd enabled.
         // .simd = false,
     })) |dep| {
-        // Use "ghostty-vt-static" for static linking instead of
-        // "ghostty-vt" which provides a shared library.
-        exe_mod.linkLibrary(dep.artifact("ghostty-vt-static"));
+        // Use "boo-vt-static" for static linking instead of
+        // "boo-vt" which provides a shared library.
+        exe_mod.linkLibrary(dep.artifact("boo-vt-static"));
     }
 
     // Exe

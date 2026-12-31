@@ -76,7 +76,7 @@ pub fn init(alloc: Allocator, options: Options) !*Device {
 /// EGL_BAD_PARAMETER from eglGetPlatformDisplay means that no loaded
 /// EGL driver supports the surfaceless platform. Most often that is
 /// because no driver could be loaded at all, for example because the
-/// system's driver needs a newer libc than Ghostty was built against,
+/// system's driver needs a newer libc than Boo was built against,
 /// so say which it is rather than leaving a bare error name.
 fn logUnsupportedPlatform() void {
     // With no driver loaded, libglvnd reports no client extensions

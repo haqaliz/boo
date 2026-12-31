@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "libghostty-vt ABI type manifest",
-  "description": "Schema for the JSON returned by ghostty_type_json.",
+  "title": "libboo-vt ABI type manifest",
+  "description": "Schema for the JSON returned by boo_type_json.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "abi", "library_version", "commit", "dirty", "types"],
@@ -27,7 +27,7 @@
       "type": "object",
       "minProperties": 1,
       "propertyNames": {
-        "pattern": "^Ghostty[A-Za-z0-9_]+$"
+        "pattern": "^Boo[A-Za-z0-9_]+$"
       },
       "additionalProperties": {
         "$ref": "#/$defs/typeDescriptor"
@@ -45,7 +45,7 @@
     },
     "typeReference": {
       "type": "string",
-      "pattern": "^(Ghostty[A-Za-z0-9_]+|bool|f32|f64|function|[iu][1-9][0-9]*|opaque|void)$"
+      "pattern": "^(Boo[A-Za-z0-9_]+|bool|f32|f64|function|[iu][1-9][0-9]*|opaque|void)$"
     },
     "integerTypeReference": {
       "type": "string",

@@ -13,19 +13,19 @@ const Terminal = @import("../Terminal.zig");
 const PageList = @import("../PageList.zig");
 const Result = @import("result.zig").Result;
 
-/// C: GhosttyKittyGraphics
+/// C: BooKittyGraphics
 pub const KittyGraphics = if (build_options.kitty_graphics)
     *kitty_storage.ImageStorage
 else
     *anyopaque;
 
-/// C: GhosttyKittyGraphicsImage
+/// C: BooKittyGraphicsImage
 pub const ImageHandle = if (build_options.kitty_graphics)
     ?*const Image
 else
     ?*const anyopaque;
 
-/// C: GhosttyKittyGraphicsPlacementIterator
+/// C: BooKittyGraphicsPlacementIterator
 pub const PlacementIterator = if (build_options.kitty_graphics)
     ?*PlacementIteratorWrapper
 else
@@ -49,7 +49,7 @@ const PlacementIteratorWrapper = if (build_options.kitty_graphics)
 else
     void;
 
-/// C: GhosttyKittyGraphicsData
+/// C: BooKittyGraphicsData
 pub const Data = enum(c_int) {
     invalid = 0,
     placement_iterator = 1,
@@ -64,7 +64,7 @@ pub const Data = enum(c_int) {
     }
 };
 
-/// C: GhosttyKittyGraphicsPlacementData
+/// C: BooKittyGraphicsPlacementData
 pub const PlacementData = enum(c_int) {
     invalid = 0,
     image_id = 1,
@@ -137,7 +137,7 @@ fn getTyped(
     return .success;
 }
 
-/// C: GhosttyKittyPlacementLayer
+/// C: BooKittyPlacementLayer
 pub const PlacementLayer = enum(c_int) {
     all = 0,
     below_bg = 1,
@@ -154,7 +154,7 @@ pub const PlacementLayer = enum(c_int) {
     }
 };
 
-/// C: GhosttyKittyGraphicsPlacementIteratorOption
+/// C: BooKittyGraphicsPlacementIteratorOption
 pub const PlacementIteratorOption = enum(c_int) {
     layer = 0,
 
@@ -165,13 +165,13 @@ pub const PlacementIteratorOption = enum(c_int) {
     }
 };
 
-/// C: GhosttyKittyImageFormat
+/// C: BooKittyImageFormat
 pub const ImageFormat = kitty_cmd.Transmission.Format;
 
-/// C: GhosttyKittyImageCompression
+/// C: BooKittyImageCompression
 pub const ImageCompression = kitty_cmd.Transmission.Compression;
 
-/// C: GhosttyKittyGraphicsImageData
+/// C: BooKittyGraphicsImageData
 pub const ImageData = enum(c_int) {
     invalid = 0,
     id = 1,
@@ -554,7 +554,7 @@ pub fn placement_source_rect(
     return .success;
 }
 
-/// C: GhosttyKittyGraphicsPlacementRenderInfo
+/// C: BooKittyGraphicsPlacementRenderInfo
 pub const PlacementRenderInfo = extern struct {
     size: usize = @sizeOf(PlacementRenderInfo),
     pixel_width: u32 = 0,

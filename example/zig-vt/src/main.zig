@@ -1,9 +1,9 @@
 const std = @import("std");
-const ghostty_vt = @import("ghostty-vt");
+const boo_vt = @import("boo-vt");
 
 pub fn main(init: std.process.Init) !void {
     // Initialize a terminal.
-    var t: ghostty_vt.Terminal = try .init(init.io, init.gpa, .{
+    var t: boo_vt.Terminal = try .init(init.io, init.gpa, .{
         .cols = 6,
         .rows = 40,
     });

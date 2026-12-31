@@ -15,7 +15,7 @@ const KeyEventWrapper = struct {
     alloc: Allocator,
 };
 
-/// C: GhosttyKeyEvent
+/// C: BooKeyEvent
 pub const Event = ?*KeyEventWrapper;
 
 pub fn new(

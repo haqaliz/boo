@@ -6,7 +6,7 @@ const glib = @import("glib");
 const cli = @import("../../../cli.zig");
 const configpkg = @import("../../../config.zig");
 
-const log = std.log.scoped(.gtk_ghostty_overrides);
+const log = std.log.scoped(.gtk_boo_overrides);
 
 const Overrides = @This();
 const ParseError = Allocator.Error || error{ValueRequired};

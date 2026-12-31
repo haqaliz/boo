@@ -23,16 +23,16 @@ const MouseEncoderWrapper = struct {
     alloc: Allocator,
 };
 
-/// C: GhosttyMouseEncoder
+/// C: BooMouseEncoder
 pub const Encoder = ?*MouseEncoderWrapper;
 
-/// C: GhosttyMouseTrackingMode
+/// C: BooMouseTrackingMode
 pub const TrackingMode = terminal_mouse.Event;
 
-/// C: GhosttyMouseFormat
+/// C: BooMouseFormat
 pub const Format = terminal_mouse.Format;
 
-/// C: GhosttyMouseEncoderSize
+/// C: BooMouseEncoderSize
 pub const Size = extern struct {
     size: usize = @sizeOf(Size),
     screen_width: u32,
@@ -65,7 +65,7 @@ pub const Size = extern struct {
     }
 };
 
-/// C: GhosttyMouseEncoderOption
+/// C: BooMouseEncoderOption
 pub const Option = enum(c_int) {
     event = 0,
     format = 1,

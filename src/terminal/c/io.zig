@@ -9,7 +9,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const lib = @import("../lib.zig");
 
-/// C: GhosttyReaderFn
+/// C: BooReaderFn
 pub const ReaderFn = *const fn (
     userdata: ?*anyopaque,
     buffer: [*]u8,
@@ -17,14 +17,14 @@ pub const ReaderFn = *const fn (
     out_read: *usize,
 ) callconv(lib.calling_conv) bool;
 
-/// C: GhosttyWriterFn
+/// C: BooWriterFn
 pub const WriterFn = *const fn (
     userdata: ?*anyopaque,
     data: [*]const u8,
     len: usize,
 ) callconv(lib.calling_conv) bool;
 
-/// C: GhosttyReader
+/// C: BooReader
 pub const Reader = extern struct {
     read: ?ReaderFn = null,
     userdata: ?*anyopaque = null,
@@ -34,7 +34,7 @@ pub const Reader = extern struct {
     }
 };
 
-/// C: GhosttyWriter
+/// C: BooWriter
 pub const Writer = extern struct {
     write: ?WriterFn = null,
     userdata: ?*anyopaque = null,
@@ -44,14 +44,14 @@ pub const Writer = extern struct {
     }
 };
 
-/// C: GhosttyMimeReaderFn
+/// C: BooMimeReaderFn
 pub const MimeReaderFn = *const fn (
     userdata: ?*anyopaque,
     mime: lib.String,
     writer: Writer,
 ) callconv(lib.calling_conv) bool;
 
-/// C: GhosttyMimeReader
+/// C: BooMimeReader
 pub const MimeReader = extern struct {
     read: ?MimeReaderFn = null,
     userdata: ?*anyopaque = null,
@@ -61,7 +61,7 @@ pub const MimeReader = extern struct {
     }
 };
 
-/// Adapts a `GhosttyReader` to `std.Io.Reader`.
+/// Adapts a `BooReader` to `std.Io.Reader`.
 ///
 /// The adapter must have a stable address while `interface` is in use. Its
 /// interface starts unbuffered so `init` can safely return it by value. A
@@ -245,7 +245,7 @@ pub const ReaderAdapter = struct {
     }
 };
 
-/// Adapts a `GhosttyWriter` to a `std.Io.Writer`.
+/// Adapts a `BooWriter` to a `std.Io.Writer`.
 ///
 /// The adapter may be given a buffer via `initBuffered` so that the many
 /// small writes typical of streaming producers (e.g. the formatter) are

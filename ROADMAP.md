@@ -1,0 +1,80 @@
+# Boo Roadmap
+
+Boo aims to be the terminal for running many things at once, especially coding agents, with
+Warp's sidebar and Ghostty's speed, and no account or cloud.
+
+Already inherited, so not listed below: splits, command palette, quick terminal, shell
+integration with jump-to-prompt, in-terminal search, undo close, secure input, AppleScript.
+
+## M0: Settle what is built (next)
+
+- [x] Vertical tabs, groups, colors, tab configs, view options, badges
+- [x] Full rename, gradient `+ghost`
+- [ ] Try by hand: hover ⋮/✕, double-click rename, drag and drop, pane rows, tooltips
+- [ ] Prove the PR badge against a real open PR on GitHub and on Azure DevOps
+- [ ] Restart check: groups and names come back
+- [ ] Commit the rename; add a remote of our own and CI for both test suites
+- [ ] Upstream watch: each Ghostty release, review security and crash fixes and port by hand
+
+## M1: Agent awareness
+
+The reason to leave Warp should not be losing this.
+
+- [ ] Tab status from programs: working, waiting, done, failed (OSC 9/777 first, then a small
+      hook for Claude Code and OpenCode). Sidebar icon plus a group roll-up
+- [ ] Unread ring on the pane and row; a shortcut to jump to the latest one
+- [ ] Notification list with All / Unread / Errors
+- [ ] macOS notification when an unfocused tab finishes or waits
+
+## M2: Survive restarts
+
+- [ ] Restore groups, splits, folders and names reliably, independent of the macOS setting
+- [ ] Keep recent scrollback per pane (local only, with an off switch and secret care)
+- [ ] Offer to resume agent conversations in restored tabs
+- [ ] Longer, visible "reopen closed tab" history
+
+## M3: Find and drive
+
+- [ ] Switcher: fuzzy search every tab by title, folder, branch, status
+- [ ] Search output across all tabs
+- [ ] `boo` CLI and `boo://` links to open a tab, config or group
+- [ ] Type into all panes of a tab
+
+## M4: Command blocks, lightly
+
+Built on the shell integration marks, without replacing the shell's editor.
+
+- [ ] Copy last command's output; select a block
+- [ ] Failed-command marker and duration
+- [ ] Sticky header for the command whose output is on screen
+- [ ] Filter the lines of one block
+
+## M5: Workspaces
+
+- [ ] Tab configs with split layouts and a command per pane
+- [ ] Worktree config: branch name in, worktree and tab out
+- [ ] Parameterized command snippets in the command palette, per repo or personal
+- [ ] Profiles that switch by folder or SSH host
+- [ ] Drag to reorder groups
+
+## M6: Ship it
+
+- [ ] Pick a public name ("Boo" is taken by coder/boo, a terminal multiplexer)
+- [ ] Settings window for the sidebar and view options
+- [ ] Developer ID signing, notarization, our own update feed
+- [ ] Replace inherited artwork, site and docs that still read as Ghostty's
+
+## Ideas to revisit
+
+Scriptable browser pane, SFTP drag and drop, durable SSH sessions, phone companion.
+
+## Not doing
+
+Accounts, cloud sync, block sharing links, a built-in AI agent.
+
+## Sources
+
+Surveyed 2026-12-31: [Warp docs](https://docs.warp.dev/), [cmux changelog](https://cmux.com/docs/changelog),
+[Wave release notes](https://docs.waveterm.dev/releasenotes), [kitty](https://sw.kovidgoyal.net/kitty/overview/),
+[iTerm2](https://iterm2.com/features.html), [WezTerm](https://wezterm.org/features.html).
+Re-check a feature there before writing its PRD; parts of some pages were only skimmed.

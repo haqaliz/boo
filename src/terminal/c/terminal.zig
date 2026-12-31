@@ -45,7 +45,7 @@ const max_path_bytes = if (builtin.target.os.tag == .freestanding) 4096 else std
 const log = std.log.scoped(.terminal_c);
 
 /// C terminals do not retain replay bytes unless the embedding application
-/// opts in through `GHOSTTY_TERMINAL_OPT_CONTINUATION_MAX_BYTES`.
+/// opts in through `BOO_TERMINAL_OPT_CONTINUATION_MAX_BYTES`.
 pub const default_continuation_max_bytes: usize = 0;
 
 /// Owns the `std.Io` implementation retained by every C terminal.
@@ -98,7 +98,7 @@ const TerminalWrapper = struct {
 
 /// A single MIME representation in a clipboard write.
 ///
-/// C: GhosttyClipboardContent
+/// C: BooClipboardContent
 pub const ClipboardContent = extern struct {
     mime: lib.String,
     data: lib.String,
@@ -108,7 +108,7 @@ pub const ClipboardContent = extern struct {
 /// The embedder answers by calling `reply` with the request before the
 /// callback returns.
 ///
-/// C: GhosttyClipboardWrite
+/// C: BooClipboardWrite
 pub const ClipboardWrite = extern struct {
     size: usize,
     location: clipboard.Location,
@@ -124,7 +124,7 @@ pub const ClipboardWrite = extern struct {
 
 /// The reply to a clipboard write request.
 ///
-/// C: GhosttyClipboardWriteReply
+/// C: BooClipboardWriteReply
 pub const ClipboardWriteReply = extern struct {
     size: usize,
     result: clipboard.Write.Status,
@@ -133,12 +133,12 @@ pub const ClipboardWriteReply = extern struct {
 
 /// C function pointer type for replying to a clipboard write.
 ///
-/// C: GhosttyClipboardWriteReplyFn
+/// C: BooClipboardWriteReplyFn
 pub const ClipboardWriteReplyFn = *const fn (*const ClipboardWrite, *const ClipboardWriteReply) callconv(lib.calling_conv) void;
 
 /// The reply to a clipboard read request.
 ///
-/// C: GhosttyClipboardReadReply
+/// C: BooClipboardReadReply
 pub const ClipboardReadReply = extern struct {
     size: usize,
     result: clipboard.Read.Status,
@@ -152,7 +152,7 @@ pub const ClipboardReadReply = extern struct {
 /// A synchronous request to read clipboard contents. The embedder answers
 /// by calling `reply` with the request before the callback returns.
 ///
-/// C: GhosttyClipboardRead
+/// C: BooClipboardRead
 pub const ClipboardRead = extern struct {
     size: usize,
     location: clipboard.Location,
@@ -169,38 +169,38 @@ pub const ClipboardRead = extern struct {
 
 /// C function pointer type for replying to a clipboard read.
 ///
-/// C: GhosttyClipboardReadReplyFn
+/// C: BooClipboardReadReplyFn
 pub const ClipboardReadReplyFn = *const fn (*const ClipboardRead, *const ClipboardReadReply) callconv(lib.calling_conv) void;
 
 /// A request to show a desktop notification.
 ///
-/// C: GhosttyTerminalDesktopNotification
+/// C: BooTerminalDesktopNotification
 pub const DesktopNotification = extern struct {
     size: usize,
     title: lib.String,
     body: lib.String,
 };
 
-/// C: GhosttyTerminalProgressState
+/// C: BooTerminalProgressState
 pub const ProgressState = osc.Command.ProgressReport.State;
 
 /// A progress report emitted by the running program.
 ///
-/// C: GhosttyTerminalProgressReport
+/// C: BooTerminalProgressReport
 pub const ProgressReport = extern struct {
     size: usize,
     state: ProgressState,
     progress: i8,
 };
 
-/// C: GhosttyProgramStatusState
+/// C: BooProgramStatusState
 pub const ProgramStatusState = osc.Command.ProgramStatus.State;
 
 /// What a blocked program needs from the user. This matches
 /// `osc.Command.ProgramStatus.Kind` but adds `none` first, because C has
 /// no optional enums and a zeroed value must mean "no kind".
 ///
-/// C: GhosttyProgramStatusKind
+/// C: BooProgramStatusKind
 pub const ProgramStatusKind = lib.Enum(lib.target, &.{
     "none",
     "permission",
@@ -212,7 +212,7 @@ pub const ProgramStatusKind = lib.Enum(lib.target, &.{
 /// an absent kind is `none`, and absent progress is -1. See the header
 /// for the meaning of each field.
 ///
-/// C: GhosttyTerminalProgramStatus
+/// C: BooTerminalProgramStatus
 pub const ProgramStatus = extern struct {
     size: usize,
     state: ProgramStatusState,
@@ -224,15 +224,15 @@ pub const ProgramStatus = extern struct {
     message: lib.String,
 };
 
-/// C: GhosttySemanticPromptKind
+/// C: BooSemanticPromptKind
 pub const SemanticPromptKind = Handler.SemanticPrompt.Kind;
 
-/// C: GhosttySemanticPromptPromptKind
+/// C: BooSemanticPromptPromptKind
 pub const SemanticPromptPromptKind = Handler.SemanticPrompt.PromptKind;
 
 /// A shell integration event. See `Handler.SemanticPrompt`.
 ///
-/// C: GhosttyTerminalSemanticPrompt
+/// C: BooTerminalSemanticPrompt
 pub const SemanticPrompt = extern struct {
     size: usize,
     kind: SemanticPromptKind,
@@ -245,7 +245,7 @@ pub const SemanticPrompt = extern struct {
 
 /// A request to resize the window's text area to a size in rows and columns.
 ///
-/// C: GhosttyTerminalResizeWindowGrid
+/// C: BooTerminalResizeWindowGrid
 pub const ResizeWindowGrid = extern struct {
     rows: u16,
     columns: u16,
@@ -253,11 +253,11 @@ pub const ResizeWindowGrid = extern struct {
 
 /// A request from the running program to resize the window.
 ///
-/// C: GhosttyTerminalResizeWindow
+/// C: BooTerminalResizeWindow
 pub const ResizeWindow = union(Tag) {
     grid: ResizeWindowGrid,
 
-    /// C: GhosttyTerminalResizeWindowTag
+    /// C: BooTerminalResizeWindowTag
     pub const Tag = lib.Enum(lib.target, &.{"grid"});
 
     const c_union = lib.TaggedUnion(
@@ -275,7 +275,7 @@ pub const ResizeWindow = union(Tag) {
 
 /// A borrowed unsupported string sequence.
 ///
-/// C: GhosttyTerminalUnknownStringSequence
+/// C: BooTerminalUnknownStringSequence
 pub const UnknownStringSequence = extern struct {
     truncated: bool,
     content: lib.String,
@@ -283,17 +283,17 @@ pub const UnknownStringSequence = extern struct {
 
 /// An OSC sequence whose number is not implemented.
 ///
-/// C: GhosttyTerminalUnknownOscSequence
+/// C: BooTerminalUnknownOscSequence
 pub const UnknownOscSequence = osc.Command.Unknown.C;
 
 /// An unsupported terminal sequence reported to the C callback.
 ///
-/// C: GhosttyTerminalUnknownSequence
+/// C: BooTerminalUnknownSequence
 pub const UnknownSequence = union(Tag) {
     apc: UnknownStringSequence,
     osc: UnknownOscSequence,
 
-    /// C: GhosttyTerminalUnknownSequenceTag
+    /// C: BooTerminalUnknownSequenceTag
     pub const Tag = lib.Enum(lib.target, &.{ "apc", "osc" });
 
     const c_union = lib.TaggedUnion(
@@ -311,7 +311,7 @@ pub const UnknownSequence = union(Tag) {
 
 /// A terminal mode and boolean value used for mode configuration.
 ///
-/// C: GhosttyTerminalModeConfig
+/// C: BooTerminalModeConfig
 pub const ModeConfig = extern struct {
     mode: modes.ModeTag.Backing,
     value: bool,
@@ -384,9 +384,9 @@ const Effects = struct {
     pub const EnquiryFn = *const fn (Terminal, ?*anyopaque) callconv(lib.calling_conv) lib.String;
 
     /// C function pointer type for the xtversion callback.
-    /// Returns the version string (e.g. "ghostty 1.2.3"). The memory
+    /// Returns the version string (e.g. "boo 1.2.3"). The memory
     /// must remain valid until the callback returns. An empty string
-    /// (len=0) causes the default "libghostty" to be reported.
+    /// (len=0) causes the default "libboo" to be reported.
     pub const XtversionFn = *const fn (Terminal, ?*anyopaque) callconv(lib.calling_conv) lib.String;
 
     /// C function pointer type for the clipboard_write callback. The request
@@ -445,7 +445,7 @@ const Effects = struct {
     pub const DeviceAttributesFn = *const fn (Terminal, ?*anyopaque, *CDeviceAttributes) callconv(lib.calling_conv) bool;
 
     /// C-compatible device attributes struct.
-    /// C: GhosttyDeviceAttributes
+    /// C: BooDeviceAttributes
     pub const CDeviceAttributes = extern struct {
         primary: Primary,
         secondary: Secondary,
@@ -832,13 +832,13 @@ const Effects = struct {
     }
 };
 
-/// C: GhosttyTerminal
+/// C: BooTerminal
 pub const Terminal = ?*TerminalWrapper;
 
-/// C: GhosttyTerminalCompressionMode
+/// C: BooTerminalCompressionMode
 pub const CompressionMode = ZigTerminal.CompressionMode;
 
-/// C: GhosttyTerminalCompressionResult
+/// C: BooTerminalCompressionResult
 pub const CompressionResult = ZigTerminal.CompressionResult;
 
 pub fn zigTerminal(terminal_: Terminal) ?*ZigTerminal {
@@ -1041,7 +1041,7 @@ fn new_(
     );
     errdefer t.deinit(alloc);
 
-    // libghostty-vt embedders don't necessarily install Ghostty's shell
+    // libboo-vt embedders don't necessarily install Boo's shell
     // integration, so don't assume OSC 133 prompts can be redrawn on resize.
     // Shells can still opt in with OSC 133;A;redraw=1.
     t.flags.shell_redraws_prompt = .false;
@@ -1067,7 +1067,7 @@ pub fn vt_write(
 /// bitmask, so each value is the bit for the stream boundary of the same
 /// name.
 ///
-/// C: GhosttyTerminalBoundary
+/// C: BooTerminalBoundary
 pub const Boundary = enum(c_int) {
     ground = 1 << 0,
     apc_start = 1 << 1,
@@ -1113,13 +1113,13 @@ pub const Boundary = enum(c_int) {
     }
 };
 
-/// C: GhosttyTerminalStringKind
+/// C: BooTerminalStringKind
 pub const StringKind = StreamBoundary.StringKind;
 
-/// C: GhosttyTerminalStringIntroducer
+/// C: BooTerminalStringIntroducer
 pub const StringIntroducer = StreamBoundary.Introducer;
 
-/// C: GhosttyTerminalStringEnd
+/// C: BooTerminalStringEnd
 pub const StringEnd = StreamBoundary.EndReason;
 
 /// Where `vt_write_until` stopped. This flattens `StreamBoundary.Stop`
@@ -1132,7 +1132,7 @@ pub const StringEnd = StreamBoundary.EndReason;
 /// it holds the kind of the string that ended, and the start flag in
 /// `reached` names the kind that started.
 ///
-/// C: GhosttyTerminalWriteStop
+/// C: BooTerminalWriteStop
 pub const WriteStop = extern struct {
     size: usize = @sizeOf(WriteStop),
     consumed: usize = 0,
@@ -1347,7 +1347,7 @@ pub fn continuation_alloc(
     out_ptr.* = null;
     out_len.* = 0;
 
-    // Resolve NULL to libghostty-vt's default allocator before entering the
+    // Resolve NULL to libboo-vt's default allocator before entering the
     // shared Zig allocation path.
     const bytes = continuationAllocIo(
         terminal_,
@@ -1361,7 +1361,7 @@ pub fn continuation_alloc(
     };
 
     // Ownership crosses the ABI here; callers release this exact pointer and
-    // length with ghostty_free and the same allocator selection.
+    // length with boo_free and the same allocator selection.
     // An idle parser has no continuation. Never export the empty Zig slice's
     // sentinel pointer to a foreign runtime.
     out_ptr.* = if (bytes.len == 0) null else bytes.ptr;
@@ -1435,7 +1435,7 @@ pub fn compress(
     return .success;
 }
 
-/// C: GhosttyTerminalOption
+/// C: BooTerminalOption
 pub const Option = enum(c_int) {
     userdata = 0,
     write_pty = 1,
@@ -1785,7 +1785,7 @@ fn setTyped(
     return .success;
 }
 
-/// C: GhosttyTerminalCursorStyle
+/// C: BooTerminalCursorStyle
 pub const TerminalCursorStyle = enum(c_int) {
     bar = 0,
     block = 1,
@@ -1804,10 +1804,10 @@ pub const TerminalCursorStyle = enum(c_int) {
     }
 };
 
-/// C: GhosttyDeviceAttributes
+/// C: BooDeviceAttributes
 pub const DeviceAttributes = Effects.CDeviceAttributes;
 
-/// C: GhosttyTerminalScrollViewport
+/// C: BooTerminalScrollViewport
 pub const ScrollViewport = ZigTerminal.ScrollViewport.C;
 
 pub fn scroll_viewport(
@@ -1857,16 +1857,16 @@ pub fn reset(terminal_: Terminal) callconv(lib.calling_conv) void {
     if (sync) Effects.renderHoldTrampoline(&wrapper.stream.handler, false);
 }
 
-/// C: GhosttyKittyGraphics
+/// C: BooKittyGraphics
 pub const KittyGraphics = kitty_gfx_c.KittyGraphics;
 
-/// C: GhosttyTerminalScreen
+/// C: BooTerminalScreen
 pub const TerminalScreen = ScreenSet.Key;
 
-/// C: GhosttyTerminalScrollbar
+/// C: BooTerminalScrollbar
 pub const TerminalScrollbar = PageList.Scrollbar.C;
 
-/// C: GhosttyTerminalMemoryUsage
+/// C: BooTerminalMemoryUsage
 ///
 /// This is a sized struct, so new fields may only be added to the end.
 /// The figures for each screen are separate fields rather than a nested
@@ -1921,7 +1921,7 @@ pub const TerminalMemoryUsage = extern struct {
     }
 };
 
-/// C: GhosttyTerminalData
+/// C: BooTerminalData
 pub const TerminalData = enum(c_int) {
     invalid = 0,
     cols = 1,
@@ -5311,12 +5311,12 @@ test "xtversion without callback reports default" {
     };
     defer S.deinit();
 
-    // Set write_pty but not xtversion — should get default "libghostty"
+    // Set write_pty but not xtversion — should get default "libboo"
     try testing.expectEqual(Result.success, set(t, .write_pty, @ptrCast(&S.writePty)));
 
     vt_write(t, "\x1B[>q", 4);
     try testing.expect(S.last_data != null);
-    try testing.expectEqualStrings("\x1BP>|libghostty\x1B\\", S.last_data.?);
+    try testing.expectEqualStrings("\x1BP>|libboo\x1B\\", S.last_data.?);
 }
 
 test "set terminfo_name option" {
@@ -6448,7 +6448,7 @@ test "kitty clipboard write via C effects" {
     try testing.expectEqual(clipboard.Location.standard, S.last_location);
     try testing.expectEqual(@as(usize, 2), S.last_contents_len);
     try testing.expectEqualStrings("text/plain", S.last_mimes[0][0..S.last_mime_lens[0]]);
-    try testing.expectEqualStrings("Ghostty", S.last_data[0][0..S.last_data_lens[0]]);
+    try testing.expectEqualStrings("Boo", S.last_data[0][0..S.last_data_lens[0]]);
     try testing.expectEqualStrings("text/html", S.last_mimes[1][0..S.last_mime_lens[1]]);
     try testing.expectEqualStrings("<b>hi</b>", S.last_data[1][0..S.last_data_lens[1]]);
     try testing.expectEqualStrings(

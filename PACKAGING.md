@@ -1,14 +1,14 @@
-# Packaging Ghostty for Distribution
+# Packaging Boo for Distribution
 
-Ghostty relies on downstream package maintainers to distribute Ghostty to
+Boo relies on downstream package maintainers to distribute Boo to
 end-users. This document provides guidance to package maintainers on how to
-package Ghostty for distribution.
+package Boo for distribution.
 
 > [!IMPORTANT]
 >
-> This document is only accurate for the Ghostty source alongside it.
-> **Do not use this document for older or newer versions of Ghostty!** If
-> you are reading this document in a different version of Ghostty, please
+> This document is only accurate for the Boo source alongside it.
+> **Do not use this document for older or newer versions of Boo!** If
+> you are reading this document in a different version of Boo, please
 > find the `PACKAGING.md` file alongside that version.
 
 ## Source Tarballs
@@ -32,40 +32,40 @@ RWQlAjJC23149WL2sEpT/l0QKy7hMIFhYdQOFy0Z7z7PbneUgvlsnYcV
 
 **Tip source tarballs** are available on the
 [GitHub releases page](https://github.com/ghostty-org/ghostty/releases/tag/tip).
-Use the `ghostty-source.tar.gz` asset and _not the GitHub auto-generated
+Use the `boo-source.tar.gz` asset and _not the GitHub auto-generated
 source tarball_. These tarballs are generated for every commit to
 the `main` branch and are not associated with a specific version.
 
 > [!WARNING]
 >
 > Source tarballs are _not the same_ as a Git checkout. Source tarballs
-> contain some preprocessed files that allow building Ghostty with less
-> dependencies. If you are building Ghostty from a Git checkout, the
+> contain some preprocessed files that allow building Boo with less
+> dependencies. If you are building Boo from a Git checkout, the
 > steps below are the same but they may require additional dependencies
 > not listed here. See the `README.md` for more information on building
 > from a Git checkout.
 >
-> For everyone except Ghostty developers, please use the source tarballs.
+> For everyone except Boo developers, please use the source tarballs.
 > We generate tip source tarballs for users following the development
 > branch.
 
 ## Zig Version
 
-[Zig](https://ziglang.org) is required to build Ghostty. Prior to Zig 1.0,
-Zig releases often have breaking changes. Ghostty requires specific Zig versions
-depending on the Ghostty version in order to build. To make things easier for
-package maintainers, Ghostty always uses some _released_ version of Zig.
+[Zig](https://ziglang.org) is required to build Boo. Prior to Zig 1.0,
+Zig releases often have breaking changes. Boo requires specific Zig versions
+depending on the Boo version in order to build. To make things easier for
+package maintainers, Boo always uses some _released_ version of Zig.
 
-To find the version of Zig required to build Ghostty, check the `required_zig`
+To find the version of Zig required to build Boo, check the `required_zig`
 constant in `build.zig`. You don't need to know Zig to extract this information.
 This version will always be an official released version of Zig.
 
-For example, at the time of writing this document, Ghostty requires Zig 0.14.0.
+For example, at the time of writing this document, Boo requires Zig 0.14.0.
 
-## Building Ghostty
+## Building Boo
 
-The following is a standard example of how to build Ghostty _for system
-packages_. This is not the recommended way to build Ghostty for your
+The following is a standard example of how to build Boo _for system
+packages_. This is not the recommended way to build Boo for your
 own system. For that, see the primary README.
 
 1. First, we fetch our dependencies from the internet into a cached directory.
@@ -75,10 +75,10 @@ own system. For that, see the primary README.
 ZIG_GLOBAL_CACHE_DIR=/tmp/offline-cache ./nix/build-support/fetch-zig-cache.sh
 ```
 
-2. Next, we build Ghostty. This step requires no internet access:
+2. Next, we build Boo. This step requires no internet access:
 
 ```sh
-DESTDIR=/tmp/ghostty \
+DESTDIR=/tmp/boo \
 zig build \
   --prefix /usr \
   --system /tmp/offline-cache/p \
@@ -87,15 +87,15 @@ zig build \
 ```
 
 The build options are covered in the next section, but this will build
-and install Ghostty to `/tmp/ghostty` with the prefix `/usr` (i.e. the
-binary will be at `/tmp/ghostty/usr/bin/ghostty`). This style is common
+and install Boo to `/tmp/boo` with the prefix `/usr` (i.e. the
+binary will be at `/tmp/boo/usr/bin/boo`). This style is common
 for system packages which separate a build and install step, since the
-install step can then be done with a `mv` or `cp` command (from `/tmp/ghostty`
+install step can then be done with a `mv` or `cp` command (from `/tmp/boo`
 to wherever the package manager expects it).
 
 ### Build Options
 
-Ghostty uses the Zig build system. You can see all available build options by
+Boo uses the Zig build system. You can see all available build options by
 running `zig build --help`. The following are options that are particularly
 relevant to package maintainers:
 
@@ -123,24 +123,24 @@ relevant to package maintainers:
   version, glibc, etc. Run `zig targets` to a get a full list of available
   targets.
 
-- `-Dinstalled-exe-path=$prefix/bin/ghostty`: The absolute path the
-  `ghostty` executable will be installed at, written into the desktop file,
+- `-Dinstalled-exe-path=$prefix/bin/boo`: The absolute path the
+  `boo` executable will be installed at, written into the desktop file,
   D-Bus service and systemd user service on Linux. The build can't work this
   out from `--prefix` itself. Without it, those files name the executable
-  alone (`ghostty`), and systemd only looks for that in standard directories
+  alone (`boo`), and systemd only looks for that in standard directories
   such as `/usr/bin` and `/usr/local/bin`. Set it for any other prefix, and
   leave `DESTDIR` out of it.
 
-## WebAssembly (libghostty-vt)
+## WebAssembly (libboo-vt)
 
-libghostty-vt can be built for WebAssembly for use in browsers and other
+libboo-vt can be built for WebAssembly for use in browsers and other
 wasm runtimes:
 
 ```sh
 zig build -Demit-lib-vt -Dtarget=wasm32-freestanding -Doptimize=ReleaseSmall
 ```
 
-This produces `zig-out/bin/ghostty-vt.wasm`.
+This produces `zig-out/bin/boo-vt.wasm`.
 
 Some notes for packaging the wasm module:
 

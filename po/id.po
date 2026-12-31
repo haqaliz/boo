@@ -1,12 +1,12 @@
-# Indonesian translations for com.mitchellh.ghostty package.
-# Copyright (C) 2025 Mitchell Hashimoto, Ghostty contributors
-# This file is distributed under the same license as the com.mitchellh.ghostty package.
+# Indonesian translations for ca.aliz.boo package.
+# Copyright (C) 2025 Mitchell Hashimoto, Boo contributors
+# This file is distributed under the same license as the ca.aliz.boo package.
 # Satrio Bayu Aji <halosatrio@gmail.com>, 2026.
 # Mikail Muzakki <mikailmmuzakki@gmail.com>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: com.mitchellh.ghostty\n"
+"Project-Id-Version: ca.aliz.boo\n"
 "Report-Msgid-Bugs-To: m@mitchellh.com\n"
 "POT-Creation-Date: 2026-10-14 14:34-0500\n"
 "PO-Revision-Date: 2026-08-19 14:23+0700\n"
@@ -18,9 +18,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: dist/linux/ghostty_nautilus.py:53
-msgid "Open in Ghostty"
-msgstr "Buka di Ghostty"
+#: dist/linux/boo_nautilus.py:53
+msgid "Open in Boo"
+msgstr "Buka di Boo"
 
 #: src/apprt/gtk/ui/1.0/search-overlay.blp:29
 msgid "Find…"
@@ -171,13 +171,13 @@ msgstr "Muat Ulang Konfigurasi"
 
 #: src/apprt/gtk/ui/1.3/debug-warning.blp:6
 msgid ""
-"⚠️ You're running a debug build of Ghostty! Performance will be degraded."
+"⚠️ You're running a debug build of Boo! Performance will be degraded."
 msgstr ""
-"⚠️ Anda sedang menjalankan versi debug dari Ghostty! Performa akan menurun."
+"⚠️ Anda sedang menjalankan versi debug dari Boo! Performa akan menurun."
 
 #: src/apprt/gtk/ui/1.4/inspector-window.blp:5
-msgid "Ghostty: Terminal Inspector"
-msgstr "Ghostty: Inspektur Terminal"
+msgid "Boo: Terminal Inspector"
+msgstr "Boo: Inspektur Terminal"
 
 #: src/apprt/gtk/ui/1.4/window.blp:62 src/apprt/gtk/ui/1.4/window.blp:113
 msgid "New Split"
@@ -200,8 +200,8 @@ msgid "Terminal Inspector"
 msgstr "Inspektur Terminal"
 
 #: src/apprt/gtk/ui/1.4/window.blp:328
-msgid "About Ghostty"
-msgstr "Tentang Ghostty"
+msgid "About Boo"
+msgstr "Tentang Boo"
 
 #: src/apprt/gtk/ui/1.4/window.blp:333 src/input/command.zig:702
 msgid "Quit"
@@ -316,8 +316,8 @@ msgstr ""
 "beberapa perintah mungkin dijalankan."
 
 #: src/apprt/gtk/class/close_confirmation_dialog.zig:183
-msgid "Quit Ghostty?"
-msgstr "Keluar dari Ghostty?"
+msgid "Quit Boo?"
+msgstr "Keluar dari Boo?"
 
 #: src/apprt/gtk/class/close_confirmation_dialog.zig:184
 msgid "Close Tab?"
@@ -386,8 +386,8 @@ msgid "Cleared clipboard"
 msgstr "Papan klip dibersihkan"
 
 #: src/apprt/gtk/class/window.zig:2027
-msgid "Ghostty Developers"
-msgstr "Pengembang Ghostty"
+msgid "Boo Developers"
+msgstr "Pengembang Boo"
 
 #: src/input/command.zig:149
 msgid "Reset Terminal"
@@ -1122,9 +1122,9 @@ msgid "Quit the application."
 msgstr "Keluar dari aplikasi."
 
 #: src/input/command.zig:708
-msgid "Ghostty"
-msgstr "Ghostty"
+msgid "Boo"
+msgstr "Boo"
 
 #: src/input/command.zig:709
-msgid "Put a little Ghostty in your terminal."
-msgstr "Taruh Ghostty kecil di terminal anda."
+msgid "Put a little Boo in your terminal."
+msgstr "Taruh Boo kecil di terminal anda."

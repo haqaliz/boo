@@ -10,7 +10,7 @@ RUN pacman -Syu --noconfirm && \
     doxygen \
     graphviz && \
     pacman -Scc --noconfirm
-WORKDIR /ghostty
+WORKDIR /boo
 COPY include/ ./include/
 COPY images/ ./images/
 COPY dist/doxygen/ ./dist/doxygen/
@@ -18,7 +18,7 @@ COPY src/terminal/c/types.schema.json ./src/terminal/c/types.schema.json
 COPY example/ ./example/
 COPY Doxyfile ./
 COPY DoxygenLayout.xml ./
-RUN mkdir -p zig-out/share/ghostty/doc/libghostty
+RUN mkdir -p zig-out/share/boo/doc/libboo
 RUN doxygen
 
 #--------------------------------------------------------------------
@@ -31,7 +31,7 @@ ARG ADD_NOINDEX_HEADER=false
 ENV ADD_NOINDEX_HEADER=$ADD_NOINDEX_HEADER
 
 # Copy documentation and entrypoint script
-COPY --from=builder /ghostty/zig-out/share/ghostty/doc/libghostty /usr/share/nginx/html
+COPY --from=builder /boo/zig-out/share/boo/doc/libboo /usr/share/nginx/html
 COPY src/build/docker/lib-c-docs/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 

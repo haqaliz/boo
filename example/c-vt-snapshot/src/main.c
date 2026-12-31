@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <ghostty/vt.h>
+#include <boo/vt.h>
 
 //! [snapshot-buffer-reader]
 typedef struct {
@@ -12,7 +12,7 @@ typedef struct {
   size_t offset;
 } BufferReader;
 
-// GhosttyReader callbacks are synchronous. A successful zero-byte read is
+// BooReader callbacks are synchronous. A successful zero-byte read is
 // permanent EOF; returning false would report an I/O error.
 static bool buffer_read(void *userdata,
                         uint8_t *buffer,
@@ -32,85 +32,85 @@ static bool buffer_read(void *userdata,
 //! [snapshot-buffer-reader]
 
 int main(void) {
-  GhosttyResult result;
+  BooResult result;
 
   //! [snapshot-encode]
-  GhosttyTerminal source = NULL;
+  BooTerminal source = NULL;
   // A wide, shallow screen fills backing pages quickly enough to leave older
   // PAGE records after READY for the incremental decoder to demonstrate.
-  result = ghostty_terminal_new(NULL, &source, 215, 2);
-  assert(result == GHOSTTY_SUCCESS);
+  result = boo_terminal_new(NULL, &source, 215, 2);
+  assert(result == BOO_SUCCESS);
 
   // Snapshot encoding requires continuation tracking to be enabled before
   // feeding input. The limit bounds unfinished VT sequence retention.
   const size_t continuation_limit = 1024;
-  result = ghostty_terminal_set(
+  result = boo_terminal_set(
       source,
-      GHOSTTY_TERMINAL_OPT_CONTINUATION_MAX_BYTES,
+      BOO_TERMINAL_OPT_CONTINUATION_MAX_BYTES,
       &continuation_limit);
-  assert(result == GHOSTTY_SUCCESS);
+  assert(result == BOO_SUCCESS);
 
   // Keep enough scrollback to demonstrate incremental history restoration.
-  result = ghostty_terminal_set(
-      source, GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_BYTES, NULL);
-  assert(result == GHOSTTY_SUCCESS);
+  result = boo_terminal_set(
+      source, BOO_TERMINAL_OPT_SCROLLBACK_MAX_BYTES, NULL);
+  assert(result == BOO_SUCCESS);
 
   const char *line = "snapshot history line\r\n";
   for (size_t i = 0; i < 1000; i++) {
-    ghostty_terminal_vt_write(
+    boo_terminal_vt_write(
         source, (const uint8_t *)line, strlen(line));
   }
 
   // Leave an SGR sequence unfinished so its continuation is snapshotted too.
   const char *unfinished = "\x1b[31";
-  ghostty_terminal_vt_write(
+  boo_terminal_vt_write(
       source, (const uint8_t *)unfinished, strlen(unfinished));
 
   uint8_t *snapshot = NULL;
   size_t snapshot_len = 0;
-  result = ghostty_snapshot_encode_alloc(
+  result = boo_snapshot_encode_alloc(
       source, NULL, &snapshot, &snapshot_len);
-  assert(result == GHOSTTY_SUCCESS);
+  assert(result == BOO_SUCCESS);
   printf("encoded %zu snapshot bytes\n", snapshot_len);
   //! [snapshot-encode]
 
   //! [snapshot-decode]
-  GhosttySnapshotDecoder full_decoder = NULL;
-  result = ghostty_snapshot_decoder_new_buf(
+  BooSnapshotDecoder full_decoder = NULL;
+  result = boo_snapshot_decoder_new_buf(
       NULL, &full_decoder, snapshot, snapshot_len);
-  assert(result == GHOSTTY_SUCCESS);
+  assert(result == BOO_SUCCESS);
 
-  GhosttyTerminal full_terminal = NULL;
-  result = ghostty_snapshot_decoder_decode(full_decoder, &full_terminal);
-  assert(result == GHOSTTY_SUCCESS);
+  BooTerminal full_terminal = NULL;
+  result = boo_snapshot_decoder_decode(full_decoder, &full_terminal);
+  assert(result == BOO_SUCCESS);
 
-  ghostty_snapshot_decoder_free(full_decoder);
-  ghostty_terminal_free(full_terminal);
+  boo_snapshot_decoder_free(full_decoder);
+  boo_terminal_free(full_terminal);
   //! [snapshot-decode]
 
   //! [snapshot-compress-history]
-  GhosttySnapshotDecoder compressed_decoder = NULL;
-  result = ghostty_snapshot_decoder_new_buf(
+  BooSnapshotDecoder compressed_decoder = NULL;
+  result = boo_snapshot_decoder_new_buf(
       NULL, &compressed_decoder, snapshot, snapshot_len);
-  assert(result == GHOSTTY_SUCCESS);
+  assert(result == BOO_SUCCESS);
 
   // Options must be set before decoding starts. With this set, each history
   // page is compressed as soon as it is restored, so the full scrollback is
   // never held uncompressed in memory.
   const bool compress_history = true;
-  result = ghostty_snapshot_decoder_set(
+  result = boo_snapshot_decoder_set(
       compressed_decoder,
-      GHOSTTY_SNAPSHOT_DECODER_OPT_COMPRESS_HISTORY,
+      BOO_SNAPSHOT_DECODER_OPT_COMPRESS_HISTORY,
       &compress_history);
-  assert(result == GHOSTTY_SUCCESS);
+  assert(result == BOO_SUCCESS);
 
-  GhosttyTerminal compressed_terminal = NULL;
-  result = ghostty_snapshot_decoder_decode(
+  BooTerminal compressed_terminal = NULL;
+  result = boo_snapshot_decoder_decode(
       compressed_decoder, &compressed_terminal);
-  assert(result == GHOSTTY_SUCCESS);
+  assert(result == BOO_SUCCESS);
 
-  ghostty_snapshot_decoder_free(compressed_decoder);
-  ghostty_terminal_free(compressed_terminal);
+  boo_snapshot_decoder_free(compressed_decoder);
+  boo_terminal_free(compressed_terminal);
   //! [snapshot-compress-history]
 
   //! [snapshot-incremental]
@@ -119,71 +119,71 @@ int main(void) {
       .len = snapshot_len,
       .offset = 0,
   };
-  GhosttyReader reader = {
+  BooReader reader = {
       .read = buffer_read,
       .userdata = &reader_state,
   };
 
-  GhosttySnapshotDecoder incremental_decoder = NULL;
-  result = ghostty_snapshot_decoder_new(
+  BooSnapshotDecoder incremental_decoder = NULL;
+  result = boo_snapshot_decoder_new(
       NULL, &incremental_decoder, reader);
-  assert(result == GHOSTTY_SUCCESS);
+  assert(result == BOO_SUCCESS);
 
   // READY returns a validated, renderable terminal before old history.
-  GhosttyTerminal incremental_terminal = NULL;
-  result = ghostty_snapshot_decoder_ready(
+  BooTerminal incremental_terminal = NULL;
+  result = boo_snapshot_decoder_ready(
       incremental_decoder, &incremental_terminal);
-  assert(result == GHOSTTY_SUCCESS);
+  assert(result == BOO_SUCCESS);
 
   uint64_t history_rows = 0;
-  result = ghostty_snapshot_decoder_get(
+  result = boo_snapshot_decoder_get(
       incremental_decoder,
-      GHOSTTY_SNAPSHOT_DECODER_DATA_HISTORY_ROWS_PRIMARY,
+      BOO_SNAPSHOT_DECODER_DATA_HISTORY_ROWS_PRIMARY,
       &history_rows);
-  assert(result == GHOSTTY_SUCCESS);
+  assert(result == BOO_SUCCESS);
   printf("snapshot advertises %llu primary history rows\n",
          (unsigned long long)history_rows);
 
   size_t page_count = 0;
-  while ((result = ghostty_snapshot_decoder_next(incremental_decoder)) ==
-         GHOSTTY_SUCCESS) {
+  while ((result = boo_snapshot_decoder_next(incremental_decoder)) ==
+         BOO_SUCCESS) {
     // Each call decodes either a history page or the pixels of one Kitty
     // graphics image. This terminal has no images, but a real client should
     // check the kind before reading the page values.
-    GhosttySnapshotDecoderProgressKind kind;
-    result = ghostty_snapshot_decoder_get(
+    BooSnapshotDecoderProgressKind kind;
+    result = boo_snapshot_decoder_get(
         incremental_decoder,
-        GHOSTTY_SNAPSHOT_DECODER_DATA_PROGRESS_KIND,
+        BOO_SNAPSHOT_DECODER_DATA_PROGRESS_KIND,
         &kind);
-    assert(result == GHOSTTY_SUCCESS);
-    if (kind == GHOSTTY_SNAPSHOT_DECODER_PROGRESS_KIND_IMAGE) {
+    assert(result == BOO_SUCCESS);
+    if (kind == BOO_SNAPSHOT_DECODER_PROGRESS_KIND_IMAGE) {
       uint32_t image_id = 0;
-      result = ghostty_snapshot_decoder_get(
+      result = boo_snapshot_decoder_get(
           incremental_decoder,
-          GHOSTTY_SNAPSHOT_DECODER_DATA_PROGRESS_IMAGE_ID,
+          BOO_SNAPSHOT_DECODER_DATA_PROGRESS_IMAGE_ID,
           &image_id);
-      assert(result == GHOSTTY_SUCCESS);
+      assert(result == BOO_SUCCESS);
       printf("restored the pixels of image %u\n", image_id);
       continue;
     }
 
-    GhosttyTerminalScreen screen;
+    BooTerminalScreen screen;
     size_t rows = 0;
     uint32_t remaining = 0;
-    const GhosttySnapshotDecoderData keys[] = {
-        GHOSTTY_SNAPSHOT_DECODER_DATA_PROGRESS_SCREEN,
-        GHOSTTY_SNAPSHOT_DECODER_DATA_PROGRESS_ROWS,
-        GHOSTTY_SNAPSHOT_DECODER_DATA_PROGRESS_REMAINING,
+    const BooSnapshotDecoderData keys[] = {
+        BOO_SNAPSHOT_DECODER_DATA_PROGRESS_SCREEN,
+        BOO_SNAPSHOT_DECODER_DATA_PROGRESS_ROWS,
+        BOO_SNAPSHOT_DECODER_DATA_PROGRESS_REMAINING,
     };
     void *values[] = {&screen, &rows, &remaining};
     size_t written = 0;
-    result = ghostty_snapshot_decoder_get_multi(
+    result = boo_snapshot_decoder_get_multi(
         incremental_decoder,
         sizeof(keys) / sizeof(keys[0]),
         keys,
         values,
         &written);
-    assert(result == GHOSTTY_SUCCESS);
+    assert(result == BOO_SUCCESS);
     assert(written == sizeof(keys) / sizeof(keys[0]));
 
     printf("restored %zu rows to screen %d (%u pages remain)\n",
@@ -192,16 +192,16 @@ int main(void) {
   }
 
   // NO_VALUE means FINISH validated successfully and is idempotent.
-  assert(result == GHOSTTY_NO_VALUE);
+  assert(result == BOO_NO_VALUE);
   assert(page_count > 0);
-  assert(ghostty_snapshot_decoder_next(incremental_decoder) ==
-         GHOSTTY_NO_VALUE);
+  assert(boo_snapshot_decoder_next(incremental_decoder) ==
+         BOO_NO_VALUE);
 
-  ghostty_snapshot_decoder_free(incremental_decoder);
-  ghostty_terminal_free(incremental_terminal);
+  boo_snapshot_decoder_free(incremental_decoder);
+  boo_terminal_free(incremental_terminal);
   //! [snapshot-incremental]
 
-  ghostty_free(NULL, snapshot, snapshot_len);
-  ghostty_terminal_free(source);
+  boo_free(NULL, snapshot, snapshot_len);
+  boo_terminal_free(source);
   return 0;
 }

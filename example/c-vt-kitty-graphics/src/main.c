@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <ghostty/vt.h>
+#include <boo/vt.h>
 
 //! [kitty-graphics-decode-png]
 /**
@@ -17,17 +17,17 @@
  * actually decode the PNG it is passed. It hardcodes a response.
  */
 bool decode_png(void* userdata,
-                const GhosttyAllocator* allocator,
+                const BooAllocator* allocator,
                 const uint8_t* data,
                 size_t data_len,
-                GhosttySysImage* out) {
+                BooSysImage* out) {
   int* count = (int*)userdata;
   (*count)++;
   printf("  decode_png called (size=%zu, call #%d)\n", data_len, *count);
 
   /* Allocate RGBA pixel data through the provided allocator. */
   const size_t pixel_len = 4;  /* 1x1 RGBA */
-  uint8_t* pixels = ghostty_alloc(allocator, pixel_len);
+  uint8_t* pixels = boo_alloc(allocator, pixel_len);
   if (!pixels) return false;
 
   /* Fill with red (R=255, G=0, B=0, A=255). */
@@ -51,7 +51,7 @@ bool decode_png(void* userdata,
  * The Kitty graphics protocol sends an APC response back to the pty
  * when an image is loaded (unless suppressed with q=2).
  */
-void on_write_pty(GhosttyTerminal terminal,
+void on_write_pty(BooTerminal terminal,
                   void* userdata,
                   const uint8_t* data,
                   size_t len) {
@@ -80,10 +80,10 @@ void on_write_pty(GhosttyTerminal terminal,
  * your app started. Always use the same clock with the same starting
  * point.
  */
-int64_t tick_animations(GhosttyKittyGraphics graphics, uint64_t now_ms) {
+int64_t tick_animations(BooKittyGraphics graphics, uint64_t now_ms) {
   uint64_t next_ms = 0;
-  if (ghostty_kitty_graphics_animation_tick(graphics, now_ms, &next_ms) !=
-      GHOSTTY_SUCCESS) {
+  if (boo_kitty_graphics_animation_tick(graphics, now_ms, &next_ms) !=
+      BOO_SUCCESS) {
     return -1;
   }
 
@@ -96,14 +96,14 @@ int64_t tick_animations(GhosttyKittyGraphics graphics, uint64_t now_ms) {
 
 //! [kitty-graphics-animation-play]
 /** Print the first pixel and the generation of an image. */
-void print_image(GhosttyKittyGraphics graphics, uint32_t image_id) {
-  GhosttyKittyGraphicsImage image =
-      ghostty_kitty_graphics_image(graphics, image_id);
+void print_image(BooKittyGraphics graphics, uint32_t image_id) {
+  BooKittyGraphicsImage image =
+      boo_kitty_graphics_image(graphics, image_id);
   const uint8_t* pixels = NULL;
   uint64_t generation = 0;
-  ghostty_kitty_graphics_image_get(image, GHOSTTY_KITTY_IMAGE_DATA_DATA_PTR,
+  boo_kitty_graphics_image_get(image, BOO_KITTY_IMAGE_DATA_DATA_PTR,
                                    &pixels);
-  ghostty_kitty_graphics_image_get(image, GHOSTTY_KITTY_IMAGE_DATA_GENERATION,
+  boo_kitty_graphics_image_get(image, BOO_KITTY_IMAGE_DATA_GENERATION,
                                    &generation);
   printf("pixel=(%u,%u,%u) generation=%llu", pixels[0], pixels[1], pixels[2],
          (unsigned long long)generation);
@@ -115,7 +115,7 @@ void print_image(GhosttyKittyGraphics graphics, uint32_t image_id) {
  * A real app waits for the delay that tick_animations() returns. To keep
  * this example quick, a pretend clock jumps ahead by that delay instead.
  */
-int run_animation(GhosttyTerminal terminal) {
+int run_animation(BooTerminal terminal) {
   /*
    * These commands set up the animation:
    *
@@ -132,11 +132,11 @@ int run_animation(GhosttyTerminal terminal) {
     "\x1b_Ga=f,f=32,i=2,s=1,v=1,z=40,q=2;AAD//w==\x1b\\"
     "\x1b_Ga=a,i=2,r=1,z=30,q=2\x1b\\"
     "\x1b_Ga=a,i=2,s=3,q=2\x1b\\";
-  ghostty_terminal_vt_write(terminal, (const uint8_t*)cmds, strlen(cmds));
+  boo_terminal_vt_write(terminal, (const uint8_t*)cmds, strlen(cmds));
 
-  GhosttyKittyGraphics graphics = NULL;
-  if (ghostty_terminal_get(terminal, GHOSTTY_TERMINAL_DATA_KITTY_GRAPHICS,
-                           &graphics) != GHOSTTY_SUCCESS || !graphics) {
+  BooKittyGraphics graphics = NULL;
+  if (boo_terminal_get(terminal, BOO_TERMINAL_DATA_KITTY_GRAPHICS,
+                           &graphics) != BOO_SUCCESS || !graphics) {
     fprintf(stderr, "Failed to get kitty graphics storage\n");
     return 1;
   }
@@ -159,10 +159,10 @@ int run_animation(GhosttyTerminal terminal) {
 
   /* Stop playback (s=1). Once stopped, the tick asks for no redraws. */
   const char* stop = "\x1b_Ga=a,i=2,s=1,q=2\x1b\\";
-  ghostty_terminal_vt_write(terminal, (const uint8_t*)stop, strlen(stop));
+  boo_terminal_vt_write(terminal, (const uint8_t*)stop, strlen(stop));
 
   /* Writing to the terminal invalidates the storage handle. Get it again. */
-  ghostty_terminal_get(terminal, GHOSTTY_TERMINAL_DATA_KITTY_GRAPHICS,
+  boo_terminal_get(terminal, BOO_TERMINAL_DATA_KITTY_GRAPHICS,
                        &graphics);
   if (tick_animations(graphics, now_ms) < 0) {
     printf("  t=%llu ms: stopped, no redraw needed\n",
@@ -175,21 +175,21 @@ int run_animation(GhosttyTerminal terminal) {
 
 //! [kitty-graphics-draw]
 /** A short name for each kind of Kitty placement, for printing. */
-const char* kind_name(GhosttyRenderStateKittyPlacementKind kind) {
+const char* kind_name(BooRenderStateKittyPlacementKind kind) {
   switch (kind) {
-  case GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_VIRTUAL: return "virtual";
-  case GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_RELATIVE: return "relative";
-  case GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_FIXED: return "fixed";
+  case BOO_RENDER_STATE_KITTY_PLACEMENT_KIND_VIRTUAL: return "virtual";
+  case BOO_RENDER_STATE_KITTY_PLACEMENT_KIND_RELATIVE: return "relative";
+  case BOO_RENDER_STATE_KITTY_PLACEMENT_KIND_FIXED: return "fixed";
   default: return "unknown";
   }
 }
 
 /** A short name for each image layer, for printing. */
-const char* layer_name(GhosttyRenderStateImageLayer layer) {
+const char* layer_name(BooRenderStateImageLayer layer) {
   switch (layer) {
-  case GHOSTTY_RENDER_STATE_IMAGE_LAYER_BELOW_BACKGROUND: return "below-bg";
-  case GHOSTTY_RENDER_STATE_IMAGE_LAYER_BELOW_TEXT: return "below-text";
-  case GHOSTTY_RENDER_STATE_IMAGE_LAYER_ABOVE_TEXT: return "above-text";
+  case BOO_RENDER_STATE_IMAGE_LAYER_BELOW_BACKGROUND: return "below-bg";
+  case BOO_RENDER_STATE_IMAGE_LAYER_BELOW_TEXT: return "below-text";
+  case BOO_RENDER_STATE_IMAGE_LAYER_ABOVE_TEXT: return "above-text";
   default: return "unknown";
   }
 }
@@ -206,59 +206,59 @@ const char* layer_name(GhosttyRenderStateImageLayer layer) {
  * queue it for drawing, sorted by layer and then z. This example prints
  * what it would draw instead.
  */
-int draw_images(GhosttyRenderState state,
-                GhosttyRenderStateImageIterator images,
-                GhosttyTerminal terminal) {
+int draw_images(BooRenderState state,
+                BooRenderStateImageIterator images,
+                BooTerminal terminal) {
   /* Fill the iterator from the last update. */
-  if (ghostty_render_state_get(state, GHOSTTY_RENDER_STATE_DATA_IMAGE_ITERATOR,
-                               &images) != GHOSTTY_SUCCESS) {
+  if (boo_render_state_get(state, BOO_RENDER_STATE_DATA_IMAGE_ITERATOR,
+                               &images) != BOO_SUCCESS) {
     fprintf(stderr, "Failed to get image iterator\n");
     return -1;
   }
 
   /* The storage is only needed to read pixels. */
-  GhosttyKittyGraphics graphics = NULL;
-  if (ghostty_terminal_get(terminal, GHOSTTY_TERMINAL_DATA_KITTY_GRAPHICS,
-                           &graphics) != GHOSTTY_SUCCESS || !graphics) {
+  BooKittyGraphics graphics = NULL;
+  if (boo_terminal_get(terminal, BOO_TERMINAL_DATA_KITTY_GRAPHICS,
+                           &graphics) != BOO_SUCCESS || !graphics) {
     fprintf(stderr, "Failed to get kitty graphics storage\n");
     return -1;
   }
 
   int count = 0;
-  while (ghostty_render_state_image_iterator_next(images)) {
-    GhosttyImageProtocol protocol;
-    ghostty_render_state_image_get(
-        images, GHOSTTY_RENDER_STATE_IMAGE_DATA_PROTOCOL, &protocol);
+  while (boo_render_state_image_iterator_next(images)) {
+    BooImageProtocol protocol;
+    boo_render_state_image_get(
+        images, BOO_RENDER_STATE_IMAGE_DATA_PROTOCOL, &protocol);
 
     /* Skip protocols this renderer doesn't support. */
-    if (protocol != GHOSTTY_IMAGE_PROTOCOL_KITTY) continue;
+    if (protocol != BOO_IMAGE_PROTOCOL_KITTY) continue;
 
-    GhosttyRenderStateKittyPlacementKind kind;
-    GhosttyRenderStateImageLayer layer;
+    BooRenderStateKittyPlacementKind kind;
+    BooRenderStateImageLayer layer;
     uint32_t image_id, placement_id, cols, rows, offset_x, offset_y;
     uint32_t width, height, src_x, src_y, src_width, src_height;
     uint64_t generation;
     int32_t col, row, z;
 
-    GhosttyRenderStateImageData keys[] = {
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_IMAGE_ID,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_IMAGE_GENERATION,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_KITTY_KIND,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_KITTY_PLACEMENT_ID,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_LAYER,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_Z,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_VIEWPORT_COL,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_VIEWPORT_ROW,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_GRID_COLS,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_GRID_ROWS,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_CELL_OFFSET_X,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_CELL_OFFSET_Y,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_PIXEL_WIDTH,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_PIXEL_HEIGHT,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_X,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_Y,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_WIDTH,
-      GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_HEIGHT,
+    BooRenderStateImageData keys[] = {
+      BOO_RENDER_STATE_IMAGE_DATA_IMAGE_ID,
+      BOO_RENDER_STATE_IMAGE_DATA_IMAGE_GENERATION,
+      BOO_RENDER_STATE_IMAGE_DATA_KITTY_KIND,
+      BOO_RENDER_STATE_IMAGE_DATA_KITTY_PLACEMENT_ID,
+      BOO_RENDER_STATE_IMAGE_DATA_LAYER,
+      BOO_RENDER_STATE_IMAGE_DATA_Z,
+      BOO_RENDER_STATE_IMAGE_DATA_VIEWPORT_COL,
+      BOO_RENDER_STATE_IMAGE_DATA_VIEWPORT_ROW,
+      BOO_RENDER_STATE_IMAGE_DATA_GRID_COLS,
+      BOO_RENDER_STATE_IMAGE_DATA_GRID_ROWS,
+      BOO_RENDER_STATE_IMAGE_DATA_CELL_OFFSET_X,
+      BOO_RENDER_STATE_IMAGE_DATA_CELL_OFFSET_Y,
+      BOO_RENDER_STATE_IMAGE_DATA_PIXEL_WIDTH,
+      BOO_RENDER_STATE_IMAGE_DATA_PIXEL_HEIGHT,
+      BOO_RENDER_STATE_IMAGE_DATA_SOURCE_X,
+      BOO_RENDER_STATE_IMAGE_DATA_SOURCE_Y,
+      BOO_RENDER_STATE_IMAGE_DATA_SOURCE_WIDTH,
+      BOO_RENDER_STATE_IMAGE_DATA_SOURCE_HEIGHT,
     };
     void* values[] = {
       &image_id, &generation, &kind, &placement_id, &layer, &z, &col, &row,
@@ -266,8 +266,8 @@ int draw_images(GhosttyRenderState state,
       &src_x, &src_y, &src_width, &src_height,
     };
     size_t key_count = sizeof(keys) / sizeof(keys[0]);
-    if (ghostty_render_state_image_get_multi(images, key_count, keys, values,
-                                             NULL) != GHOSTTY_SUCCESS) {
+    if (boo_render_state_image_get_multi(images, key_count, keys, values,
+                                             NULL) != BOO_SUCCESS) {
       fprintf(stderr, "Failed to read image placement\n");
       return -1;
     }
@@ -286,21 +286,21 @@ int draw_images(GhosttyRenderState state,
      * gets here when it has no texture for that key yet. The generation
      * changes whenever the pixels do, so most frames skip this.
      */
-    GhosttyKittyGraphicsImage image =
-        ghostty_kitty_graphics_image(graphics, image_id);
+    BooKittyGraphicsImage image =
+        boo_kitty_graphics_image(graphics, image_id);
     if (!image) continue;
 
     uint32_t image_width = 0, image_height = 0;
-    GhosttyKittyImageFormat format = 0;
+    BooKittyImageFormat format = 0;
     const uint8_t* pixels = NULL;
     size_t data_len = 0;
-    ghostty_kitty_graphics_image_get_multi(image, 5,
-        (GhosttyKittyGraphicsImageData[]){
-            GHOSTTY_KITTY_IMAGE_DATA_WIDTH,
-            GHOSTTY_KITTY_IMAGE_DATA_HEIGHT,
-            GHOSTTY_KITTY_IMAGE_DATA_FORMAT,
-            GHOSTTY_KITTY_IMAGE_DATA_DATA_PTR,
-            GHOSTTY_KITTY_IMAGE_DATA_DATA_LEN,
+    boo_kitty_graphics_image_get_multi(image, 5,
+        (BooKittyGraphicsImageData[]){
+            BOO_KITTY_IMAGE_DATA_WIDTH,
+            BOO_KITTY_IMAGE_DATA_HEIGHT,
+            BOO_KITTY_IMAGE_DATA_FORMAT,
+            BOO_KITTY_IMAGE_DATA_DATA_PTR,
+            BOO_KITTY_IMAGE_DATA_DATA_LEN,
         },
         (void*[]){ &image_width, &image_height, &format, &pixels, &data_len },
         NULL);
@@ -324,18 +324,18 @@ int draw_images(GhosttyRenderState state,
  * scrolls the screen by two rows, which moves both images, so the third
  * frame reads the list again.
  */
-int run_frames(GhosttyTerminal terminal) {
+int run_frames(BooTerminal terminal) {
   /* Create the render state and the image iterator once, and reuse them. */
-  GhosttyRenderState state = NULL;
-  if (ghostty_render_state_new(NULL, &state) != GHOSTTY_SUCCESS) {
+  BooRenderState state = NULL;
+  if (boo_render_state_new(NULL, &state) != BOO_SUCCESS) {
     fprintf(stderr, "Failed to create render state\n");
     return 1;
   }
-  GhosttyRenderStateImageIterator images = NULL;
-  if (ghostty_render_state_image_iterator_new(NULL, &images) !=
-      GHOSTTY_SUCCESS) {
+  BooRenderStateImageIterator images = NULL;
+  if (boo_render_state_image_iterator_new(NULL, &images) !=
+      BOO_SUCCESS) {
     fprintf(stderr, "Failed to create image iterator\n");
-    ghostty_render_state_free(state);
+    boo_render_state_free(state);
     return 1;
   }
 
@@ -348,19 +348,19 @@ int run_frames(GhosttyTerminal terminal) {
     if (frame == 3) {
       /* Move to the bottom row and print two newlines to scroll. */
       const char* scroll = "\x1b[24;1H\r\n\r\n";
-      ghostty_terminal_vt_write(terminal, (const uint8_t*)scroll,
+      boo_terminal_vt_write(terminal, (const uint8_t*)scroll,
                                 strlen(scroll));
     }
 
-    if (ghostty_render_state_update(state, terminal) != GHOSTTY_SUCCESS) {
+    if (boo_render_state_update(state, terminal) != BOO_SUCCESS) {
       fprintf(stderr, "Failed to update render state\n");
       result = 1;
       break;
     }
 
     uint64_t generation = 0;
-    ghostty_render_state_get(
-        state, GHOSTTY_RENDER_STATE_DATA_IMAGE_PLACEMENTS_GENERATION,
+    boo_render_state_get(
+        state, BOO_RENDER_STATE_DATA_IMAGE_PLACEMENTS_GENERATION,
         &generation);
     if (have_draw_list && generation == last_generation) {
       printf("\nFrame %d: no image changed, keep drawing the last list\n",
@@ -379,8 +379,8 @@ int run_frames(GhosttyTerminal terminal) {
     printf("Total images: %d\n", count);
   }
 
-  ghostty_render_state_image_iterator_free(images);
-  ghostty_render_state_free(state);
+  boo_render_state_image_iterator_free(images);
+  boo_render_state_free(state);
   return result;
 }
 //! [kitty-graphics-frame]
@@ -389,31 +389,31 @@ int run_frames(GhosttyTerminal terminal) {
 int main() {
   /* Install the PNG decoder via the sys interface. */
   int decode_count = 0;
-  ghostty_sys_set(GHOSTTY_SYS_OPT_USERDATA, &decode_count);
-  ghostty_sys_set(GHOSTTY_SYS_OPT_DECODE_PNG, (const void*)decode_png);
+  boo_sys_set(BOO_SYS_OPT_USERDATA, &decode_count);
+  boo_sys_set(BOO_SYS_OPT_DECODE_PNG, (const void*)decode_png);
 
   /* Create a terminal with Kitty graphics enabled. */
-  GhosttyTerminal terminal = NULL;
-  if (ghostty_terminal_new(NULL, &terminal, 80, 24) != GHOSTTY_SUCCESS) {
+  BooTerminal terminal = NULL;
+  if (boo_terminal_new(NULL, &terminal, 80, 24) != BOO_SUCCESS) {
     fprintf(stderr, "Failed to create terminal\n");
     return 1;
   }
 
   /* Set the cell size in pixels. Image sizes depend on it. */
-  ghostty_terminal_resize(terminal, 80, 24, 8, 16);
+  boo_terminal_resize(terminal, 80, 24, 8, 16);
 
   /* Set a storage limit to enable Kitty graphics. */
   uint64_t storage_limit = 64 * 1024 * 1024;  /* 64 MiB */
-  ghostty_terminal_set(terminal, GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_STORAGE_LIMIT,
+  boo_terminal_set(terminal, BOO_TERMINAL_OPT_KITTY_IMAGE_STORAGE_LIMIT,
                        &storage_limit);
 
   /* Install write_pty to see the protocol response. */
-  ghostty_terminal_set(terminal, GHOSTTY_TERMINAL_OPT_WRITE_PTY,
+  boo_terminal_set(terminal, BOO_TERMINAL_OPT_WRITE_PTY,
                        (const void*)on_write_pty);
 
   /* Move the cursor to row 10 so the images have room to scroll up. */
   const char* move = "\x1b[10;1H";
-  ghostty_terminal_vt_write(terminal, (const uint8_t*)move, strlen(move));
+  boo_terminal_vt_write(terminal, (const uint8_t*)move, strlen(move));
 
   /*
    * Send a 1x1 PNG image and place it at the cursor. The image is
@@ -433,7 +433,7 @@ int main() {
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAA"
     "DUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg=="
     "\x1b\\";
-  ghostty_terminal_vt_write(terminal, (const uint8_t*)kitty_cmd,
+  boo_terminal_vt_write(terminal, (const uint8_t*)kitty_cmd,
                             strlen(kitty_cmd));
 
   printf("PNG decode calls: %d\n", decode_count);
@@ -456,7 +456,7 @@ int main() {
     "\xf4\x8e\xbb\xae\xcc\x85\xcc\x85"
     "\xf4\x8e\xbb\xae\xcc\x85\xcc\x8d"
     "\x1b[39m";
-  ghostty_terminal_vt_write(terminal, (const uint8_t*)placeholder_cmds,
+  boo_terminal_vt_write(terminal, (const uint8_t*)placeholder_cmds,
                             strlen(placeholder_cmds));
 
   /*
@@ -465,14 +465,14 @@ int main() {
    * screen. That is why the frames below use the render state's
    * placements generation to know when to read the list again.
    */
-  GhosttyKittyGraphics graphics = NULL;
-  if (ghostty_terminal_get(terminal, GHOSTTY_TERMINAL_DATA_KITTY_GRAPHICS,
-                           &graphics) != GHOSTTY_SUCCESS || !graphics) {
+  BooKittyGraphics graphics = NULL;
+  if (boo_terminal_get(terminal, BOO_TERMINAL_DATA_KITTY_GRAPHICS,
+                           &graphics) != BOO_SUCCESS || !graphics) {
     fprintf(stderr, "Failed to get kitty graphics storage\n");
     return 1;
   }
   uint64_t storage_generation = 0;
-  ghostty_kitty_graphics_get(graphics, GHOSTTY_KITTY_GRAPHICS_DATA_GENERATION,
+  boo_kitty_graphics_get(graphics, BOO_KITTY_GRAPHICS_DATA_GENERATION,
                              &storage_generation);
   printf("\nStorage generation: %llu\n",
          (unsigned long long)storage_generation);
@@ -485,11 +485,11 @@ int main() {
   if (run_animation(terminal) != 0) return 1;
 
   /* Clean up. */
-  ghostty_terminal_free(terminal);
+  boo_terminal_free(terminal);
 
   /* Clear the sys callbacks. */
-  ghostty_sys_set(GHOSTTY_SYS_OPT_DECODE_PNG, NULL);
-  ghostty_sys_set(GHOSTTY_SYS_OPT_USERDATA, NULL);
+  boo_sys_set(BOO_SYS_OPT_DECODE_PNG, NULL);
+  boo_sys_set(BOO_SYS_OPT_USERDATA, NULL);
 
   return 0;
 }

@@ -21,14 +21,14 @@ width: u32,
 height: u32,
 
 /// DRM fourcc of the pixel format.
-/// Ghostty renders RGBA/BGRA8 premultiplied.
+/// Boo renders RGBA/BGRA8 premultiplied.
 fourcc: u32,
 
 /// DRM modifier of the format.
 modifier: u64,
 
 /// Whether the data is premultiplied.
-/// Ghostty's GL renderers output premultiplied alpha.
+/// Boo's GL renderers output premultiplied alpha.
 premultiplied: bool,
 
 /// The DMABUF planes for a presented frame. The DMABUF owns the fds

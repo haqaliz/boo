@@ -51,7 +51,7 @@ pub threadlocal var thread_state: ?ThreadState = null;
 /// This should only be called from one thread, and deinit should be called
 /// from the same thread that calls init to avoid data races.
 ///
-/// PRIVACY NOTE: I want to make it very clear that Ghostty by default does
+/// PRIVACY NOTE: I want to make it very clear that Boo by default does
 /// NOT send any data over the network. We use the Sentry native SDK to collect
 /// crash reports and logs, but we only store them locally (see Transport).
 /// It is up to the user to grab the logs and manually send them to us
@@ -203,7 +203,7 @@ fn cacheDir(io: std.Io, alloc: Allocator, environ_map: *const std.process.Enviro
         io,
         alloc,
         environ_map,
-        .{ .subdir = "ghostty/sentry" },
+        .{ .subdir = "boo/sentry" },
     );
 }
 
@@ -350,7 +350,7 @@ pub const Transport = struct {
         // Build our final path and write to it.
         const path = try std.fs.path.join(alloc, &.{
             state_dir,
-            try alloc.print("{s}.ghosttycrash", .{uuid.string()}),
+            try alloc.print("{s}.boocrash", .{uuid.string()}),
         });
         const file = try std.Io.Dir.cwd().createFile(single_threaded.io(), path, .{});
         defer file.close(single_threaded.io());

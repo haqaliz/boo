@@ -1,240 +1,330 @@
 const std = @import("std");
-const builtin = @import("builtin");
-const args = @import("args.zig");
-const Action = @import("ghostty.zig").Action;
 const Allocator = std.mem.Allocator;
+const help_strings = @import("help_strings");
+const actionpkg = @import("action.zig");
+const SpecialCase = actionpkg.SpecialCase;
+
+const list_fonts = @import("list_fonts.zig");
+const help = @import("help.zig");
+const version = @import("version.zig");
+const list_keybinds = @import("list_keybinds.zig");
+const list_themes = @import("list_themes.zig");
+const list_colors = @import("list_colors.zig");
+const list_actions = @import("list_actions.zig");
+const ssh = @import("ssh.zig");
+const ssh_cache = @import("ssh_cache.zig");
+const edit_config = @import("edit_config.zig");
+const show_config = @import("show_config.zig");
+const explain_config = @import("explain_config.zig");
+const validate_config = @import("validate_config.zig");
+const crash_report = @import("crash_report.zig");
+const show_face = @import("show_face.zig");
+const ghost = @import("ghost.zig");
+const new_window = @import("new_window.zig");
+const new_tab = @import("new_tab.zig");
+const toggle_quick_terminal = @import("toggle_quick_terminal.zig");
 const global = @import("../global.zig");
-const vaxis = @import("vaxis");
 
-const framedata = @import("framedata").compressed;
+/// Special commands that can be invoked via CLI flags. These are all
+/// invoked by using `+<action>` as a CLI flag. The only exception is
+/// "version" which can be invoked additionally with `--version`.
+pub const Action = enum {
+    /// Output the version and exit
+    version,
 
-const vxfw = vaxis.vxfw;
+    /// Output help information for the CLI or configuration
+    help,
 
-pub const Options = struct {
-    pub fn deinit(self: Options) void {
-        _ = self;
+    /// List available fonts
+    @"list-fonts",
+
+    /// List available keybinds
+    @"list-keybinds",
+
+    /// List available themes
+    @"list-themes",
+
+    /// List named RGB colors
+    @"list-colors",
+
+    /// List keybind actions
+    @"list-actions",
+
+    /// Wrap `ssh` to configure Boo terminal integration on remote hosts
+    ssh,
+
+    /// Manage SSH terminfo cache for automatic remote host setup
+    @"ssh-cache",
+
+    /// Edit the config file in the configured terminal editor.
+    @"edit-config",
+
+    /// Dump the config to stdout
+    @"show-config",
+
+    /// Explain a single config option
+    @"explain-config",
+
+    // Validate passed config file
+    @"validate-config",
+
+    // Show which font face Boo loads a codepoint from.
+    @"show-face",
+
+    // List, (eventually) view, and (eventually) send crash reports.
+    @"crash-report",
+
+    // Boo!
+    ghost,
+
+    // Use IPC to tell the running Boo to open a new window.
+    @"new-window",
+
+    // Use IPC to tell the running Boo to open a new tab.
+    @"new-tab",
+
+    // Use IPC to tell the running Boo to toggle the quick terminal.
+    @"toggle-quick-terminal",
+
+    pub fn detectSpecialCase(arg: []const u8) ?SpecialCase(Action) {
+        // If we see a "-e" and we haven't seen a command yet, then
+        // we are done looking for commands. This special case enables
+        // `boo -e boo +command`. If we've seen a command we
+        // still want to keep looking because
+        // `boo +command -e +command` is invalid.
+        if (std.mem.eql(u8, arg, "-e")) return .abort_if_no_action;
+
+        // Special case, --version always outputs the version no
+        // matter what, no matter what other args exist.
+        if (std.mem.eql(u8, arg, "--version")) {
+            return .{ .action = .version };
+        }
+
+        // --help matches "help" but if a subcommand is specified
+        // then we match the subcommand.
+        if (std.mem.eql(u8, arg, "--help") or std.mem.eql(u8, arg, "-h")) {
+            return .{ .fallback = .help };
+        }
+
+        return null;
     }
 
-    /// Enables `-h` and `--help` to work.
-    pub fn help(self: Options) !void {
-        _ = self;
-        return Action.help_error;
+    /// This should be returned by actions that want to print the help text.
+    pub const help_error = error.ActionHelpRequested;
+
+    /// Run the action. This returns the exit code to exit with.
+    pub fn run(self: Action, alloc: Allocator) !u8 {
+        return self.runMain(alloc) catch |err| switch (err) {
+            // If help is requested, then we use some comptime trickery
+            // to find this action in the help strings and output that.
+            help_error => err: {
+                inline for (@typeInfo(Action).@"enum".field_names) |field| {
+                    // Future note: for now we just output the help text directly
+                    // to stdout. In the future we can style this much prettier
+                    // for all commands by just changing this one place.
+
+                    if (std.mem.eql(u8, field, @tagName(self))) {
+                        var buffer: [1024]u8 = undefined;
+                        var stdout_writer = std.Io.File.stdout().writer(
+                            global.io(),
+                            &buffer,
+                        );
+                        const stdout = &stdout_writer.interface;
+                        const text = @field(help_strings.Action, field) ++ "\n";
+                        stdout.writeAll(text) catch |write_err| {
+                            std.log.warn("failed to write help text: {}\n", .{write_err});
+                            break :err 1;
+                        };
+                        stdout.flush() catch |flush_err| {
+                            std.log.warn("failed to flush help text: {}\n", .{flush_err});
+                            break :err 1;
+                        };
+
+                        break :err 0;
+                    }
+                }
+
+                break :err err;
+            },
+            else => err,
+        };
+    }
+
+    fn runMain(self: Action, alloc: Allocator) !u8 {
+        return switch (self) {
+            .version => try version.run(alloc),
+            .help => try help.run(alloc),
+            .@"list-fonts" => try list_fonts.run(alloc),
+            .@"list-keybinds" => try list_keybinds.run(alloc),
+            .@"list-themes" => try list_themes.run(alloc),
+            .@"list-colors" => try list_colors.run(alloc),
+            .@"list-actions" => try list_actions.run(alloc),
+            .@"ssh-cache" => try ssh_cache.run(alloc),
+            .ssh => try ssh.run(alloc),
+            .@"edit-config" => try edit_config.run(alloc),
+            .@"show-config" => try show_config.run(alloc),
+            .@"explain-config" => try explain_config.run(alloc),
+            .@"validate-config" => try validate_config.run(alloc),
+            .@"crash-report" => try crash_report.run(alloc),
+            .@"show-face" => try show_face.run(alloc),
+            .ghost => try ghost.run(alloc),
+            .@"new-window" => try new_window.run(alloc),
+            .@"new-tab" => try new_tab.run(alloc),
+            .@"toggle-quick-terminal" => try toggle_quick_terminal.run(alloc),
+        };
+    }
+
+    /// Returns the filename associated with an action. This is a relative
+    /// path from the root src/ directory.
+    pub fn file(comptime self: Action) []const u8 {
+        comptime {
+            const filename = filename: {
+                const tag = @tagName(self);
+                var filename: [tag.len]u8 = undefined;
+                _ = std.mem.replace(u8, tag, "-", "_", &filename);
+                break :filename &filename;
+            };
+
+            return "cli/" ++ filename ++ ".zig";
+        }
+    }
+
+    /// Returns the options of action. Supports generating shell completions
+    /// without duplicating the mapping from Action to relevant Option
+    /// @import(..) declaration.
+    pub fn options(comptime self: Action) type {
+        comptime {
+            return switch (self) {
+                .version => version.Options,
+                .help => help.Options,
+                .@"list-fonts" => list_fonts.Options,
+                .@"list-keybinds" => list_keybinds.Options,
+                .@"list-themes" => list_themes.Options,
+                .@"list-colors" => list_colors.Options,
+                .@"list-actions" => list_actions.Options,
+                .@"ssh-cache" => ssh_cache.Options,
+                .ssh => ssh.Options,
+                .@"edit-config" => edit_config.Options,
+                .@"show-config" => show_config.Options,
+                .@"explain-config" => explain_config.Options,
+                .@"validate-config" => validate_config.Options,
+                .@"crash-report" => crash_report.Options,
+                .@"show-face" => show_face.Options,
+                .ghost => ghost.Options,
+                .@"new-window" => new_window.Options,
+                .@"new-tab" => new_tab.Options,
+                .@"toggle-quick-terminal" => toggle_quick_terminal.Options,
+            };
+        }
     }
 };
 
-const Boo = struct {
-    frame: u8,
-    framerate: u32, // 30 fps
-    // We know the size of this at compile time, but we heap allocate the slice to prevent the
-    // binary from increasing too much in size
-    buffer: [frame_width * frame_height]vaxis.Cell = undefined,
+test "parse action none" {
+    const testing = std.testing;
+    const alloc = testing.allocator;
 
-    ghostty_style: vaxis.Style,
-    outline_style: vaxis.Style,
-
-    // Width of a single frame
-    const frame_width = 100;
-    // Height of a single frame
-    const frame_height = 41;
-
-    fn widget(self: *Boo) vxfw.Widget {
-        return .{
-            .userdata = self,
-            .eventHandler = Boo.typeErasedEventHandler,
-            .drawFn = Boo.typeErasedDrawFn,
-        };
-    }
-
-    fn typeErasedEventHandler(ptr: *anyopaque, ctx: *vxfw.EventContext, event: vxfw.Event) anyerror!void {
-        const self: *Boo = @ptrCast(@alignCast(ptr));
-        switch (event) {
-            .init,
-            .tick,
-            => {
-                self.updateFrame();
-                ctx.redraw = true;
-                return ctx.tick(self.framerate, self.widget());
-            },
-            .key_press => |key| {
-                if (key.matches('c', .{ .ctrl = true }) or
-                    key.matches(vaxis.Key.escape, .{}))
-                {
-                    ctx.quit = true;
-                    return;
-                }
-            },
-            else => {},
-        }
-    }
-
-    fn typeErasedDrawFn(ptr: *anyopaque, ctx: vxfw.DrawContext) Allocator.Error!vxfw.Surface {
-        const self: *Boo = @ptrCast(@alignCast(ptr));
-        const max = ctx.max.size();
-
-        // Warn for screen size
-        if (max.width < frame_width or max.height < frame_height) {
-            const text: vxfw.Text = .{ .text = "Screen must be at least 100w x 41h" };
-            const center: vxfw.Center = .{ .child = text.widget() };
-            return center.draw(ctx);
-        }
-
-        // Calculate x and y offsets to center the animation frame
-        const offset_y = (max.height - frame_height) / 2;
-        const offset_x = (max.width - frame_width) / 2;
-
-        // Create the animation surface
-        const child: vxfw.Surface = .{
-            .size = .{ .width = @intCast(frame_width), .height = @intCast(frame_height) },
-            .widget = self.widget(),
-            .buffer = &self.buffer,
-            .children = &.{},
-        };
-
-        // Allocate a slice of child surfaces
-        var children = try ctx.arena.alloc(vxfw.SubSurface, 1);
-        children[0] = .{
-            .origin = .{ .row = @intCast(offset_y), .col = @intCast(offset_x) },
-            .surface = child,
-        };
-
-        return .{
-            .size = max,
-            .widget = self.widget(),
-            .buffer = &.{},
-            .children = children,
-        };
-    }
-
-    /// Updates our internal buffer with the current frame, then advances the frame index
-    fn updateFrame(self: *Boo) void {
-        const frame = frames[self.frame];
-        // A frame is characters with html spans. When we encounter a span, we use the outline style
-        // until the span ends. That is, when we find a '<', we parse until '>'. Then we use the
-        // outline styule until the next '<', and skip until the next '>'
-
-        const State = enum {
-            normal,
-            span,
-            in_tag,
-            in_closing_tag,
-        };
-
-        var cell_idx: usize = 0;
-
-        var line_iter = std.mem.splitScalar(u8, frame, '\n');
-        while (line_iter.next()) |line| {
-            var state: State = .normal;
-            var style = self.ghostty_style;
-            var cp_iter: std.unicode.Utf8Iterator = .{ .bytes = line, .i = 0 };
-            while (cp_iter.nextCodepointSlice()) |char| {
-                switch (state) {
-                    .normal => if (std.mem.eql(u8, "<", char)) {
-                        state = .in_tag;
-                        // We will be entering a span
-                        style = self.outline_style;
-                        continue;
-                    },
-                    .span => if (std.mem.eql(u8, "<", char)) {
-                        state = .in_tag;
-                        style = self.ghostty_style;
-                        continue;
-                    },
-                    .in_tag => {
-                        // If we encounter a '/', we are a closing tag
-                        // If we parse all the way to a '>' we are an opening tag: we are now in a span
-                        if (std.mem.eql(u8, "/", char))
-                            state = .in_closing_tag
-                        else if (std.mem.eql(u8, ">", char))
-                            state = .span;
-                        continue;
-                    },
-                    .in_closing_tag => {
-                        // If we are closing a tag, we will enter the normal state
-                        if (std.mem.eql(u8, ">", char)) state = .normal;
-                        continue;
-                    },
-                }
-                self.buffer[cell_idx] = .{
-                    .char = .{
-                        .grapheme = char,
-                        .width = 1,
-                    },
-                    .style = style,
-                };
-                cell_idx += 1;
-            }
-        }
-        std.debug.assert(cell_idx == self.buffer.len);
-
-        // Lastly, update the frame index
-        self.frame += 1;
-        if (self.frame == frames.len) self.frame = 0;
-    }
-};
-
-/// The `boo` command is used to display the animation from the Ghostty website in the terminal
-pub fn run(gpa: Allocator) !u8 {
-    var env_map = try global.environMap();
-    defer env_map.deinit();
-
-    // Disable on non-desktop systems.
-    switch (builtin.target.os.tag) {
-        .windows, .macos, .linux, .freebsd => {},
-        else => return 1,
-    }
-
-    var opts: Options = .{};
-    defer opts.deinit();
-
-    {
-        var iter = try args.argsIterator(gpa, global.args());
-        defer iter.deinit();
-        try args.parse(Options, gpa, &opts, &iter);
-    }
-
-    try decompressFrames(gpa);
-    defer {
-        gpa.free(frames);
-        gpa.free(decompressed_data);
-    }
-
-    var app = try vxfw.App.init(global.io(), gpa, &env_map, &.{});
-    defer app.deinit();
-
-    var boo: Boo = undefined;
-    boo.frame = 0;
-    boo.framerate = 1000 / 30;
-    boo.ghostty_style = .{};
-    boo.outline_style = .{ .fg = .{ .index = 4 } };
-    @memset(&boo.buffer, .{});
-
-    try app.run(boo.widget(), .{});
-
-    return 0;
+    var iter = try std.process.Args.IteratorGeneral(.{}).init(
+        alloc,
+        "--a=42 --b --b-f=false",
+    );
+    defer iter.deinit();
+    const action = try actionpkg.detectIter(Action, &iter);
+    try testing.expect(action == null);
 }
 
-/// We store a global ref to the decompressed data. All of our frames reference into this data
-var decompressed_data: []const u8 = undefined;
+test "parse action version" {
+    const testing = std.testing;
+    const alloc = testing.allocator;
 
-/// Heap allocated list of frames. The underlying frame data references decompressed_data
-var frames: []const []const u8 = undefined;
-
-/// Decompress the frames into a slice of individual frames
-fn decompressFrames(gpa: Allocator) !void {
-    var src: std.Io.Reader = .fixed(framedata);
-
-    // var buf: [std.compress.flate.max_window_len]u8 = undefined;
-    var decompress: std.compress.flate.Decompress = .init(&src, .raw, &.{});
-
-    var out: std.Io.Writer.Allocating = .init(gpa);
-    _ = try decompress.reader.streamRemaining(&out.writer);
-    decompressed_data = try out.toOwnedSlice();
-
-    var frame_list: std.ArrayList([]const u8) = try .initCapacity(gpa, 235);
-
-    var frame_iter = std.mem.splitScalar(u8, decompressed_data, '\x01');
-    while (frame_iter.next()) |frame| {
-        try frame_list.append(gpa, frame);
+    {
+        var iter = try std.process.Args.IteratorGeneral(.{}).init(
+            alloc,
+            "--a=42 --b --b-f=false --version",
+        );
+        defer iter.deinit();
+        const action = try actionpkg.detectIter(Action, &iter);
+        try testing.expect(action.? == .version);
     }
-    frames = try frame_list.toOwnedSlice(gpa);
+
+    {
+        var iter = try std.process.Args.IteratorGeneral(.{}).init(
+            alloc,
+            "--version --a=42 --b --b-f=false",
+        );
+        defer iter.deinit();
+        const action = try actionpkg.detectIter(Action, &iter);
+        try testing.expect(action.? == .version);
+    }
+
+    {
+        var iter = try std.process.Args.IteratorGeneral(.{}).init(
+            alloc,
+            "--c=84 --d --version --a=42 --b --b-f=false",
+        );
+        defer iter.deinit();
+        const action = try actionpkg.detectIter(Action, &iter);
+        try testing.expect(action.? == .version);
+    }
+}
+
+test "parse action plus" {
+    const testing = std.testing;
+    const alloc = testing.allocator;
+
+    {
+        var iter = try std.process.Args.IteratorGeneral(.{}).init(
+            alloc,
+            "--a=42 --b --b-f=false +version",
+        );
+        defer iter.deinit();
+        const action = try actionpkg.detectIter(Action, &iter);
+        try testing.expect(action.? == .version);
+    }
+
+    {
+        var iter = try std.process.Args.IteratorGeneral(.{}).init(
+            alloc,
+            "+version --a=42 --b --b-f=false",
+        );
+        defer iter.deinit();
+        const action = try actionpkg.detectIter(Action, &iter);
+        try testing.expect(action.? == .version);
+    }
+
+    {
+        var iter = try std.process.Args.IteratorGeneral(.{}).init(
+            alloc,
+            "--c=84 --d +version --a=42 --b --b-f=false",
+        );
+        defer iter.deinit();
+        const action = try actionpkg.detectIter(Action, &iter);
+        try testing.expect(action.? == .version);
+    }
+}
+
+test "parse action plus ignores -e" {
+    const testing = std.testing;
+    const alloc = testing.allocator;
+
+    {
+        var iter = try std.process.Args.IteratorGeneral(.{}).init(
+            alloc,
+            "--a=42 -e +version",
+        );
+        defer iter.deinit();
+        const action = try actionpkg.detectIter(Action, &iter);
+        try testing.expect(action == null);
+    }
+
+    {
+        var iter = try std.process.Args.IteratorGeneral(.{}).init(
+            alloc,
+            "+list-fonts --a=42 -e +version",
+        );
+        defer iter.deinit();
+        try testing.expectError(
+            actionpkg.DetectError.MultipleActions,
+            actionpkg.detectIter(Action, &iter),
+        );
+    }
 }
