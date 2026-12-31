@@ -6176,7 +6176,9 @@ pub fn highlightSemanticContent(
                         result.end = p;
                         break;
                     },
-                    .output => return null,
+                    // Empty cells default to .output, such as those after
+                    // the first line of a two-line prompt.
+                    .output => if (p.rowAndCell().cell.hasText()) return null,
                 }
             } else {
                 // No input found

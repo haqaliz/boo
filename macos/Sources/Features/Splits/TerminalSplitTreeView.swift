@@ -99,6 +99,7 @@ private struct TerminalSplitLeaf: View {
             Boo.InspectableSurface(
                 surfaceView: surfaceView,
                 isSplit: isSplit)
+            .overlay { BooStickyHeader(surface: surfaceView) }
             .overlay { BooPaneRing(surface: surfaceView.id, isSplit: isSplit) }
             .background {
                 // If we're dragging ourself, we hide the entire drop zone. This makes

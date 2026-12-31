@@ -3608,6 +3608,33 @@ pub fn selectOutput(self: *Screen, pin: Pin) ?Selection {
     return .init(hl.start, hl.end, false);
 }
 
+/// The output of the most recent command that printed anything. Needs the
+/// prompt marks that shell integration writes.
+pub fn selectLastOutput(self: *Screen) ?Selection {
+    var it = self.pages.getBottomRight(.screen).?.promptIterator(.left_up, null);
+    while (it.next()) |prompt| {
+        var hl = self.pages.highlightSemanticContent(prompt, .output) orelse continue;
+        var cell_it = hl.end.cellIterator(.left_up, hl.start);
+        while (cell_it.next()) |p| {
+            if (!p.rowAndCell().cell.hasText()) continue;
+            hl.end = p;
+            return .init(hl.start, hl.end, false);
+        }
+    }
+    return null;
+}
+
+/// The command typed at the prompt above the viewport, when that prompt has
+/// scrolled out of sight.
+pub fn selectHiddenCommand(self: *Screen) ?Selection {
+    const top = self.pages.getTopLeft(.viewport);
+    var it = top.promptIterator(.left_up, null);
+    const prompt = it.next() orelse return null;
+    if (prompt.node == top.node and prompt.y == top.y) return null;
+    const hl = self.pages.highlightSemanticContent(prompt, .input) orelse return null;
+    return .init(hl.start, hl.end, false);
+}
+
 pub const LineIterator = struct {
     screen: *const Screen,
     current: ?Pin = null,
@@ -10809,6 +10836,45 @@ test "Screen: selectWord with character boundary" {
                 .y = 0,
             } }, s.pages.pointFromPin(.screen, sel.end()).?);
         }
+    }
+}
+
+test "Screen: selectLastOutput and selectHiddenCommand" {
+    const testing = std.testing;
+    const alloc = testing.allocator;
+
+    var s = try init(testing.io, alloc, .{ .cols = 20, .rows = 3, .max_scrollback_bytes = 10_000 });
+    defer s.deinit();
+
+    // Without prompt marks there is nothing to find.
+    try s.testWriteString("plain\n");
+    try testing.expect(s.selectLastOutput() == null);
+    try testing.expect(s.selectHiddenCommand() == null);
+
+    // Two lines of prompt, as many shell themes have.
+    s.cursorSetSemanticContent(.{ .prompt = .initial });
+    try s.testWriteString("~/dir\n");
+    s.cursorSetSemanticContent(.{ .prompt = .continuation });
+    try s.testWriteString("$ ");
+    s.cursorSetSemanticContent(.{ .input = .clear_explicit });
+    try s.testWriteString("make\n");
+    s.cursorSetSemanticContent(.output);
+    try s.testWriteString("one\ntwo\nthree\nfour\n");
+    // A new prompt with nothing run yet: the last output is still make's.
+    s.cursorSetSemanticContent(.{ .prompt = .initial });
+    try s.testWriteString("$ ");
+
+    {
+        const sel = s.selectLastOutput().?;
+        const text = try s.selectionString(alloc, .{ .sel = sel, .trim = false });
+        defer alloc.free(text);
+        try testing.expectEqualStrings("one\ntwo\nthree\nfour", text);
+    }
+    {
+        const sel = s.selectHiddenCommand().?;
+        const text = try s.selectionString(alloc, .{ .sel = sel, .trim = true });
+        defer alloc.free(text);
+        try testing.expectEqualStrings("make", text);
     }
 }
 

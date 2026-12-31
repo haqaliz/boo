@@ -51,6 +51,8 @@ final class BooStore: ObservableObject {
     @Published var editing: Target?
     @Published var query = ""
     @Published var revision = 0
+    /// The last output being filtered, and in which window.
+    @Published var filtering: (window: ObjectIdentifier, lines: [String])?
     /// The window showing the tab switcher.
     @Published var switching: ObjectIdentifier?
     /// Windows where typing goes to every split.

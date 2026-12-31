@@ -71,9 +71,43 @@ final class BooTabsMenu: NSObject, NSMenuItemValidation {
         broadcast.target = self
         view.insertItem(broadcast, at: 3)
         view.insertItem(.separator(), at: 4)
+        let blocks: [(String, Selector, String)] = [
+            ("Copy Last Output", #selector(copyOutput), "c"),
+            ("Select Last Output", #selector(selectOutput), "a"),
+            ("Filter Last Output…", #selector(filterOutput), "l"),
+        ]
+        for (index, block) in blocks.enumerated() {
+            let item = NSMenuItem(title: block.0, action: block.1, keyEquivalent: block.2)
+            item.keyEquivalentModifierMask = [.command, .option]
+            item.target = self
+            view.insertItem(item, at: 5 + index)
+        }
+        view.insertItem(.separator(), at: 8)
     }
 
     @objc private func toggle() { BooTabs.toggle() }
+
+    private var focused: Boo.SurfaceView? {
+        (NSApp.keyWindow?.windowController as? BaseTerminalController)?.focusedSurface
+    }
+
+    /// Beeps when there is no output to act on, such as without shell integration.
+    private func withOutput(select: Bool = false, _ body: (String) -> Void) {
+        guard let view = focused, let text = BooBlocks.lastOutput(of: view, select: select) else {
+            NSSound.beep()
+            return
+        }
+        body(text)
+    }
+
+    @objc private func copyOutput() { withOutput { BooBlocks.copy($0) } }
+
+    @objc private func selectOutput() { withOutput(select: true) { _ in } }
+
+    @objc private func filterOutput() {
+        guard let window = NSApp.keyWindow else { return }
+        withOutput { BooStore.shared.filtering = (ObjectIdentifier(window), BooOutputFilter.lines($0)) }
+    }
 
     @objc private func showSwitcher() {
         BooStore.shared.switching = NSApp.keyWindow.map(ObjectIdentifier.init)
@@ -117,6 +151,14 @@ struct BooLayout<Content: View>: View {
                 BooSwitcher(isPresented: Binding(get: { true }, set: { shown in
                     guard !shown else { return }
                     store.switching = nil
+                    if let view = controller?.focusedSurface { Boo.moveFocus(to: view) }
+                }))
+            }
+            if let window = controller?.window, let filtering = store.filtering,
+               filtering.window == ObjectIdentifier(window) {
+                BooOutputFilter(lines: filtering.lines, isPresented: Binding(get: { true }, set: { shown in
+                    guard !shown else { return }
+                    store.filtering = nil
                     if let view = controller?.focusedSurface { Boo.moveFocus(to: view) }
                 }))
             }

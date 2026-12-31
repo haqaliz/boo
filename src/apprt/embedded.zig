@@ -1941,6 +1941,44 @@ pub const CAPI = struct {
         return readTextLocked(surface, core_sel, result);
     }
 
+    /// The last command's output. With `select`, it also becomes the selection.
+    /// Free the result with boo_surface_free_text.
+    export fn boo_surface_read_last_output(
+        surface: *Surface,
+        select: bool,
+        result: *Text,
+    ) bool {
+        const core_surface = &surface.core_surface;
+        core_surface.renderer_state.mutex.lockUncancelable(global.io());
+        defer core_surface.renderer_state.mutex.unlock(global.io());
+
+        const screen = core_surface.renderer_state.terminal.screens.active;
+        const sel = screen.selectLastOutput() orelse return false;
+        if (select) {
+            screen.select(sel) catch |err| {
+                log.warn("error selecting output err={}", .{err});
+                return false;
+            };
+            core_surface.queueRender() catch {};
+        }
+        return readTextLocked(surface, sel, result);
+    }
+
+    /// The command whose output is at the top of the screen, once its prompt has
+    /// scrolled away. Free the result with boo_surface_free_text.
+    export fn boo_surface_read_hidden_command(
+        surface: *Surface,
+        result: *Text,
+    ) bool {
+        const core_surface = &surface.core_surface;
+        core_surface.renderer_state.mutex.lockUncancelable(global.io());
+        defer core_surface.renderer_state.mutex.unlock(global.io());
+
+        const screen = core_surface.renderer_state.terminal.screens.active;
+        const sel = screen.selectHiddenCommand() orelse return false;
+        return readTextLocked(surface, sel, result);
+    }
+
     fn readTextLocked(
         surface: *Surface,
         core_sel: terminal.Selection,

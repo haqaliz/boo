@@ -50,10 +50,11 @@ The reason to leave Warp should not be losing this.
 
 Built on the shell integration marks, without replacing the shell's editor.
 
-- [ ] Copy last command's output; select a block
-- [ ] Failed-command marker and duration
-- [ ] Sticky header for the command whose output is on screen
-- [ ] Filter the lines of one block
+- [x] Copy (⌥⌘C) or select (⌥⌘A) the last command's output
+- [x] A failed command shows its exit code and duration on its tab
+- [x] Sticky header for the command whose output is on screen
+- [x] Filter the lines of the last output (⌥⌘L)
+- [ ] Pick any earlier block, and mark failed commands beside the output itself
 
 ## M5: Workspaces
 

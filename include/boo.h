@@ -1237,6 +1237,8 @@ BOO_API void boo_surface_deny_clipboard_request(boo_surface_t,
                                                            void*);
 BOO_API bool boo_surface_has_selection(boo_surface_t);
 BOO_API bool boo_surface_read_selection(boo_surface_t, boo_text_s*);
+BOO_API bool boo_surface_read_last_output(boo_surface_t, bool, boo_text_s*);
+BOO_API bool boo_surface_read_hidden_command(boo_surface_t, boo_text_s*);
 BOO_API bool boo_surface_read_text(boo_surface_t,
                                               boo_selection_s,
                                               boo_text_s*);

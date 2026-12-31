@@ -3,6 +3,11 @@ import Testing
 @testable import Boo
 
 struct BooTabsTests {
+    @Test func outputFilterSkipsBlankLinesAndKeepsTheNewest() {
+        #expect(BooOutputFilter.lines("a\r\n\n  \nb") == ["a", "b"])
+        #expect(BooOutputFilter.lines((1...2500).map(String.init).joined(separator: "\n")).first == "501")
+    }
+
     @Test func linksAcceptOnlyKnownShapes() throws {
         func link(_ text: String) -> BooLink? { URL(string: text).flatMap(BooLink.init) }
         #expect(link("boo://tab?dir=/tmp/a%20b") == .tab(directory: "/tmp/a b"))
