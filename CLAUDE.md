@@ -47,4 +47,4 @@ Boo may be in use: before replacing `/Applications/Boo.app`, check it has only i
 ## Workflow
 
 `boo-next` → `boo-begin-fast` (or `boo-begin`) → `boo-prd` → `boo-plan` → TDD → `boo-end-fast`
-(or `boo-end`). Branches are `<type>/<slug>/aliz` off `main-boo`; no remote of ours yet.
+(or `boo-end`). Branches are `<type>/<slug>/aliz` off `main-boo`; `origin` is github.com/haqaliz/boo (public). No releases or signing.

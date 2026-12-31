@@ -1205,6 +1205,7 @@ extension Boo {
             case BOO_TARGET_SURFACE:
                 guard let surface = target.target.surface else { return }
                 guard let surfaceView = self.surfaceView(from: surface) else { return }
+                BooActivity.shared.record(.bell, from: surfaceView)
                 NotificationCenter.default.post(
                     name: .booBellDidRing,
                     object: surfaceView
@@ -1610,6 +1611,8 @@ extension Boo {
                 guard let surfaceView = self.surfaceView(from: surface) else { return }
                 guard let title = String(cString: n.title!, encoding: .utf8) else { return }
                 guard let body = String(cString: n.body!, encoding: .utf8) else { return }
+                BooActivity.shared.record(.notified, from: surfaceView,
+                                          message: [title, body].filter { !$0.isEmpty }.joined(separator: ": "))
                 showDesktopNotification(surfaceView, title: title, body: body)
 
             default:
@@ -1617,7 +1620,7 @@ extension Boo {
             }
         }
 
-        private static func showDesktopNotification(
+        static func showDesktopNotification(
             _ surfaceView: SurfaceView,
             title: String,
             body: String,
@@ -1652,6 +1655,10 @@ extension Boo {
             case BOO_TARGET_SURFACE:
                 guard let surface = target.target.surface else { return }
                 guard let surfaceView = self.surfaceView(from: surface) else { return }
+
+                BooActivity.shared.record(
+                    .commandFinished(exit: Int(v.exit_code), seconds: Double(v.duration) / 1e9),
+                    from: surfaceView)
 
                 // Determine if we even care about command finish notifications
                 guard let config = (NSApplication.shared.delegate as? AppDelegate)?.boo.config else { return }
@@ -2246,6 +2253,13 @@ extension Boo {
             case BOO_TARGET_SURFACE:
                 guard let surface = target.target.surface else { return }
                 guard let surfaceView = self.surfaceView(from: surface) else { return }
+#if os(macOS)
+                switch Boo.Action.ProgressReport(c: v).state {
+                case .set, .indeterminate, .pause: BooActivity.shared.record(.working, from: surfaceView)
+                case .error: BooActivity.shared.record(.progressFailed, from: surfaceView)
+                case .remove: BooActivity.shared.record(.progressEnded, from: surfaceView)
+                }
+#endif
                 guard let config = (NSApplication.shared.delegate as? AppDelegate)?.boo.config else { return }
 
                 guard config.progressStyle else {

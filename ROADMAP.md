@@ -13,18 +13,22 @@ integration with jump-to-prompt, in-terminal search, undo close, secure input, A
 - [ ] Try by hand: hover ⋮/✕, double-click rename, drag and drop, pane rows, tooltips
 - [ ] Prove the PR badge against a real open PR on GitHub and on Azure DevOps
 - [ ] Restart check: groups and names come back
-- [ ] Commit the rename; add a remote of our own and CI for both test suites
+- [x] Commit the rename; public repo at github.com/haqaliz/boo, CI for the core library
+- [ ] CI for the app tests (needs a macOS runner)
 - [ ] Upstream watch: each Ghostty release, review security and crash fixes and port by hand
 
 ## M1: Agent awareness
 
 The reason to leave Warp should not be losing this.
 
-- [ ] Tab status from programs: working, waiting, done, failed (OSC 9/777 first, then a small
-      hook for Claude Code and OpenCode). Sidebar icon plus a group roll-up
-- [ ] Unread ring on the pane and row; a shortcut to jump to the latest one
-- [ ] Notification list with All / Unread / Errors
-- [ ] macOS notification when an unfocused tab finishes or waits
+- [x] Tab status from programs: working, waiting, done, failed (OSC 9/777 first, then a small
+      hook for Claude Code, see `boo/agents/`). Sidebar icon plus a group roll-up
+- [x] Unread ring on the pane and row; a shortcut to jump to the latest one
+- [x] Notification list with All / Unread / Errors
+- [x] macOS notification when an unfocused tab finishes or waits
+
+- [ ] Hand-test with a real agent session
+- [ ] OpenCode hook, and native status reporting (OSC 7501) so Claude Code needs none
 
 ## M2: Survive restarts
 

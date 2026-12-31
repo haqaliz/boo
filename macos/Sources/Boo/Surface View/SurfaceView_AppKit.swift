@@ -468,6 +468,7 @@ extension Boo {
 
                 // We unset our bell state if we gained focus
                 bell = false
+                BooActivity.shared.seen(id)
 
                 // Remove any notifications for this surface once we gain focus.
                 if !notificationIdentifiers.isEmpty {

@@ -60,12 +60,19 @@ final class BooTabsMenu: NSObject, NSMenuItemValidation {
         item.keyEquivalentModifierMask = [.command, .shift]
         item.target = self
         view.insertItem(item, at: 0)
-        view.insertItem(.separator(), at: 1)
+        let unread = NSMenuItem(title: "Jump to Latest Unread", action: #selector(jump), keyEquivalent: "u")
+        unread.keyEquivalentModifierMask = [.command, .shift]
+        unread.target = self
+        view.insertItem(unread, at: 1)
+        view.insertItem(.separator(), at: 2)
     }
 
     @objc private func toggle() { BooTabs.toggle() }
 
+    @objc private func jump() { BooActivity.shared.jumpToLatestUnread() }
+
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        guard item.action == #selector(toggle) else { return true }
         item.state = BooTabs.isVertical ? .on : .off
         return true
     }
@@ -102,6 +109,7 @@ private struct BooTab: Identifiable {
     let directory: String
     let color: TerminalTabColor
     let shortcut: String
+    let surfaces: [UUID]
 
     init(_ window: NSWindow, surface: Boo.SurfaceView? = nil, first: Bool = true, summary: Bool = false) {
         let controller = window.windowController as? BaseTerminalController
@@ -123,6 +131,7 @@ private struct BooTab: Identifiable {
         let terminal = window as? TerminalWindow
         self.color = terminal?.tabColor ?? .none
         self.shortcut = first ? terminal?.keyEquivalent ?? "" : ""
+        self.surfaces = surface.map { [$0.id] } ?? controller?.surfaceTree.map(\.id) ?? []
     }
 
     static func rows(_ window: NSWindow, panes: Bool, summary: Bool) -> [BooTab] {
@@ -320,6 +329,8 @@ private struct BooSidebar: View {
 
     @AppStorage(BooTabs.widthKey, store: .boo) private var width = BooTabs.defaultWidth
     @ObservedObject private var store = BooStore.shared
+    @ObservedObject private var activity = BooActivity.shared
+    @State private var showingNotifications = false
     @State private var dragStartWidth: Double?
     @State private var showingOptions = false
     @AppStorage(BooViewOptions.unitKey, store: .boo) private var unit = BooViewOptions.Unit.tabs
@@ -394,6 +405,10 @@ private struct BooSidebar: View {
                     .accessibilityHidden(true)
                 TextField("Search tabs...", text: $store.query)
                     .textFieldStyle(.plain)
+                button(activity.unreadCount > 0 ? "bell.badge" : "bell", "Notifications (⇧⌘U jumps to unread)") {
+                    showingNotifications.toggle()
+                }
+                .popover(isPresented: $showingNotifications, arrowEdge: .bottom) { BooNotificationList() }
                 button("slider.horizontal.3", "View options") { showingOptions.toggle() }
                     .popover(isPresented: $showingOptions, arrowEdge: .bottom) { BooViewOptionsPanel() }
                 button("plus", "New tab") { controller?.newWindowForTab(nil) }
@@ -470,6 +485,7 @@ private struct BooSidebar: View {
         let expanded = !group.collapsed || !store.query.isEmpty
         return VStack(spacing: 4) {
             BooHeader(group: group, count: Set(tabs.map(\.window)).count, expanded: expanded,
+                      news: activity.summary(of: tabs.flatMap(\.surfaces)),
                       current: !expanded && tabs.contains { $0.window === controller?.window },
                       editing: isEditing(.group(group.id)),
                       toggle: {
@@ -515,8 +531,12 @@ private struct BooSidebar: View {
         // Badges need the expanded layout and a repository.
         let branch = !summary && density == .expanded ? tab.branch : nil
         let status = BooRepoStatus.shared
+        let news = activity.summary(of: tab.surfaces)
         return BooRow(
             tab: tab,
+            state: news.state,
+            unread: news.unread,
+            failure: news.failure,
             title: tab.title(summary ? .command : titleSource),
             metadata: metadata,
             expanded: summary || density == .expanded,
@@ -698,12 +718,24 @@ private struct BooSidebar: View {
 private struct BooIcon: View {
     let symbol: String
     let tint: Color?
+    var state = BooState.idle
 
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: 10, weight: .medium))
             .frame(width: 24, height: 24)
             .background(Circle().fill(tint?.opacity(0.3) ?? Color.primary.opacity(0.1)))
+            .overlay(alignment: .bottomTrailing) {
+                if let badge = state.symbol {
+                    Image(systemName: badge)
+                        .font(.system(size: 7, weight: .black))
+                        .foregroundStyle(.white)
+                        .frame(width: 12, height: 12)
+                        .background(Circle().fill(state.color))
+                        .offset(x: 3, y: 2)
+                        .accessibilityLabel(state.label)
+                }
+            }
     }
 }
 
@@ -722,6 +754,7 @@ private struct BooHeader<Items: View>: View {
     let group: BooGroup
     let count: Int
     let expanded: Bool
+    let news: (state: BooState, unread: Bool, failure: String?)
     let current: Bool
     let editing: Bool
     let toggle: () -> Void
@@ -738,7 +771,7 @@ private struct BooHeader<Items: View>: View {
                     .font(.system(size: 11, weight: .semibold))
                     .frame(width: 24, height: 24)
             } else {
-                BooIcon(symbol: "terminal", tint: nil)
+                BooIcon(symbol: "terminal", tint: nil, state: news.state)
             }
             VStack(alignment: .leading, spacing: 2) {
                 if editing {
@@ -752,6 +785,7 @@ private struct BooHeader<Items: View>: View {
             }
             .font(.system(size: 13))
             Spacer(minLength: 0)
+            if !expanded && news.unread { Circle().fill(Color.accentColor).frame(width: 7, height: 7) }
             if group.pinned { Image(systemName: "pin.fill").font(.system(size: 10)) }
         }
         .padding(8)
@@ -777,6 +811,9 @@ private struct BooHeader<Items: View>: View {
 
 private struct BooRow<Items: View>: View {
     let tab: BooTab
+    let state: BooState
+    let unread: Bool
+    let failure: String?
     let title: String
     let metadata: BooViewOptions.Metadata
     let expanded: Bool
@@ -832,12 +869,21 @@ private struct BooRow<Items: View>: View {
 
     var body: some View {
         HStack(alignment: expanded ? .top : .center, spacing: 10) {
-            BooIcon(symbol: "terminal", tint: tab.color.tint)
+            BooIcon(symbol: "terminal", tint: tab.color.tint, state: state)
             VStack(alignment: .leading, spacing: 3) {
                 if editing {
                     BooNameField(initial: tab.name, commit: rename)
                 } else {
-                    Text(title).lineLimit(1)
+                    HStack(spacing: 5) {
+                        Text(title).lineLimit(1).fontWeight(unread ? .semibold : .regular)
+                        if unread {
+                            Circle().fill(Color.accentColor).frame(width: 7, height: 7)
+                                .accessibilityLabel("Unread")
+                        }
+                    }
+                }
+                if let failure {
+                    Text(failure).font(.system(size: 10.5)).foregroundStyle(.red)
                 }
                 if summary {
                     ForEach(tab.folders, id: \.self) { detail($0, branch: false) }

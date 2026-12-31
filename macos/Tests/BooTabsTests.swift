@@ -3,6 +3,27 @@ import Testing
 @testable import Boo
 
 struct BooTabsTests {
+    @Test func activityFollowsAnAgentThroughItsStates() {
+        func run(_ events: [BooEvent], watched: Bool = false) -> BooPaneActivity {
+            events.reduce(BooPaneActivity()) { $0.applying($1, watched: watched) }
+        }
+        #expect(run([.working]).state == .working)
+        #expect(run([.working, .notified]) == .init(state: .waiting, unread: true))
+        #expect(run([.working, .bell]).state == .waiting)
+        #expect(run([.working, .progressEnded]) == .init(state: .done, unread: true))
+        #expect(run([.working, .progressEnded, .seen]) == .init())
+        #expect(run([.working, .seen]).state == .working)
+        #expect(run([.working, .progressEnded], watched: true) == .init())
+        #expect(run([.progressEnded]) == .init())
+        #expect(run([.commandFinished(exit: 0, seconds: 1)]) == .init())
+        #expect(run([.commandFinished(exit: 0, seconds: 75)]).state == .done)
+        #expect(run([.commandFinished(exit: 2, seconds: 1)]) == .init(state: .failed, unread: true, failure: "exit 2 · 1s"))
+        #expect(run([.commandFinished(exit: 2, seconds: 1), .commandFinished(exit: 0, seconds: 1)], watched: true).failure == nil)
+        #expect(BooPaneActivity.duration(3725) == "1h 2m")
+        #expect([BooState.idle, .waiting, .working, .done].max() == .waiting)
+        #expect(BooState.failed > BooState.working)
+    }
+
     @Test func shortstatAndRemoteParsing() {
         let parse = BooRepoStatus.parseShortstat
         #expect(parse(" 3 files changed, 42 insertions(+), 7 deletions(-)\n") == .init(added: 42, removed: 7))
