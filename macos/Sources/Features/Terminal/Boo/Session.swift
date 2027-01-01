@@ -32,11 +32,34 @@ struct BooPaneSession: Codable, Equatable {
     }
 
     /// The command that continues the agent running as `executable`, if it is one we know.
-    static func resumeCommand(executable: String) -> String? {
+    static func resumeCommand(executable: String, claudeSession: String? = nil) -> String? {
         let parts = executable.lowercased().split(separator: "/")
-        if parts.contains("claude") || parts.last == "claude" { return "claude --continue" }
+        if parts.contains("claude") || parts.last == "claude" {
+            // Only a real UUID goes on the command line.
+            return claudeSession.flatMap(UUID.init(uuidString:)) != nil
+                ? "claude --resume \(claudeSession!)" : "claude --continue"
+        }
         if parts.last == "opencode" { return "opencode --continue" }
         return nil
+    }
+
+    /// The conversation Claude Code says this process is in (`~/.claude/sessions/<pid>.json`).
+    static func claudeSession(pid: Int) -> String? {
+        let file = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".claude/sessions/\(pid).json")
+        guard let data = try? Data(contentsOf: file),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        return json["sessionId"] as? String
+    }
+
+    /// Saves now and then as well as on quit, so a crash loses at most half a minute.
+    static func startAutosave() {
+        Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { _ in
+            Task { @MainActor in
+                guard (NSApp.delegate as? AppDelegate)?.boo.config.windowSaveState != "never" else { return }
+                saveAll()
+            }
+        }
     }
 
     /// What to print in the restored pane, ending on a fresh line.
@@ -79,7 +102,8 @@ struct BooPaneSession: Codable, Equatable {
                     var resume: String?
                     if let pid = view.surfaceModel?.foregroundPID,
                        proc_pidpath(Int32(pid), &path, UInt32(path.count)) > 0 {
-                        resume = resumeCommand(executable: String(cString: path))
+                        resume = resumeCommand(executable: String(cString: path),
+                                               claudeSession: claudeSession(pid: pid))
                     }
                     sessions[view.id] = BooPaneSession(
                         scrollback: clean(view.cachedScreenContents.get()), resume: resume)

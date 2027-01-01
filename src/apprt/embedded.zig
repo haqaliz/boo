@@ -1941,10 +1941,11 @@ pub const CAPI = struct {
         return readTextLocked(surface, core_sel, result);
     }
 
-    /// The last command's output. With `select`, it also becomes the selection.
-    /// Free the result with boo_surface_free_text.
-    export fn boo_surface_read_last_output(
+    /// The output of the nth newest command, 0 being the last. With `select`,
+    /// it also becomes the selection. Free the result with boo_surface_free_text.
+    export fn boo_surface_read_output(
         surface: *Surface,
+        n: usize,
         select: bool,
         result: *Text,
     ) bool {
@@ -1953,15 +1954,47 @@ pub const CAPI = struct {
         defer core_surface.renderer_state.mutex.unlock(global.io());
 
         const screen = core_surface.renderer_state.terminal.screens.active;
-        const sel = screen.selectLastOutput() orelse return false;
+        const block = screen.recentBlock(n) orelse return false;
         if (select) {
-            screen.select(sel) catch |err| {
+            screen.select(block.output) catch |err| {
                 log.warn("error selecting output err={}", .{err});
                 return false;
             };
             core_surface.queueRender() catch {};
         }
+        return readTextLocked(surface, block.output, result);
+    }
+
+    /// The command line of the same block, and whether it failed.
+    export fn boo_surface_read_command(
+        surface: *Surface,
+        n: usize,
+        failed: *bool,
+        result: *Text,
+    ) bool {
+        const core_surface = &surface.core_surface;
+        core_surface.renderer_state.mutex.lockUncancelable(global.io());
+        defer core_surface.renderer_state.mutex.unlock(global.io());
+
+        const screen = core_surface.renderer_state.terminal.screens.active;
+        const block = screen.recentBlock(n) orelse return false;
+        failed.* = block.prompt.rowAndCell().row.command_failed;
+        const sel = screen.selectCommand(block.prompt) orelse return false;
         return readTextLocked(surface, sel, result);
+    }
+
+    /// Screen rows, from the top, of the prompts whose command failed.
+    export fn boo_surface_failed_rows(
+        surface: *Surface,
+        rows: [*]u32,
+        len: usize,
+    ) usize {
+        const core_surface = &surface.core_surface;
+        core_surface.renderer_state.mutex.lockUncancelable(global.io());
+        defer core_surface.renderer_state.mutex.unlock(global.io());
+
+        const terminal_state = core_surface.renderer_state.terminal;
+        return terminal_state.screens.active.failedRows(rows[0..len], terminal_state.rows);
     }
 
     /// The command whose output is at the top of the screen, once its prompt has

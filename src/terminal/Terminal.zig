@@ -2268,6 +2268,9 @@ pub fn semanticPrompt(
             // anything. Other terminals appear to do nothing here. I think
             // its reasonable at this point to reset our semantic content
             // state but the spec doesn't really say what to do.
+            if (cmd.readOption(.exit_code)) |code| {
+                if (code != 0) self.screens.active.markCommandFailed();
+            }
             self.screens.active.cursorSetSemanticContent(.output);
         },
     }

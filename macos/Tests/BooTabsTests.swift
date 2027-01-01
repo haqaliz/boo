@@ -3,6 +3,18 @@ import Testing
 @testable import Boo
 
 struct BooTabsTests {
+    @Test func resumeNamesTheConversationOnlyWhenItIsAUUID() {
+        let id = "3f2b8c1e-1111-4222-8333-944455556666"
+        #expect(BooPaneSession.resumeCommand(executable: "/x/claude", claudeSession: id) == "claude --resume \(id)")
+        #expect(BooPaneSession.resumeCommand(executable: "/x/claude", claudeSession: "a; rm -rf x") == "claude --continue")
+    }
+
+    @Test func profileRulesMayNameAConfigInsteadOfAColor() throws {
+        let rules = try JSONDecoder().decode([BooProfile].self, from: Data(#"[{"folder":"/p","config":"~/p.conf"}]"#.utf8))
+        #expect(rules.first?.config == "~/p.conf")
+        #expect(rules.first?.tabColor == nil)
+    }
+
     @Test func paneLayoutsKeepTheirOrderWhenGivenCommands() {
         let layout = BooPaneLayout.split(
             sideBySide: true,

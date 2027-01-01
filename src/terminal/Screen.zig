@@ -3608,20 +3608,65 @@ pub fn selectOutput(self: *Screen, pin: Pin) ?Selection {
     return .init(hl.start, hl.end, false);
 }
 
-/// The output of the most recent command that printed anything. Needs the
+/// A command and what it printed.
+pub const Block = struct {
+    /// The first row of the command's prompt.
+    prompt: Pin,
+    output: Selection,
+};
+
+/// The nth newest command that printed anything, 0 being the last. Needs the
 /// prompt marks that shell integration writes.
-pub fn selectLastOutput(self: *Screen) ?Selection {
+pub fn recentBlock(self: *Screen, n: usize) ?Block {
+    var skip = n;
     var it = self.pages.getBottomRight(.screen).?.promptIterator(.left_up, null);
     while (it.next()) |prompt| {
         var hl = self.pages.highlightSemanticContent(prompt, .output) orelse continue;
         var cell_it = hl.end.cellIterator(.left_up, hl.start);
         while (cell_it.next()) |p| {
             if (!p.rowAndCell().cell.hasText()) continue;
+            if (skip > 0) {
+                skip -= 1;
+                break;
+            }
             hl.end = p;
-            return .init(hl.start, hl.end, false);
+            return .{ .prompt = prompt, .output = .init(hl.start, hl.end, false) };
         }
     }
     return null;
+}
+
+/// What was typed at a prompt.
+pub fn selectCommand(self: *Screen, prompt: Pin) ?Selection {
+    const hl = self.pages.highlightSemanticContent(prompt, .input) orelse return null;
+    return .init(hl.start, hl.end, false);
+}
+
+/// Remember that the command of the prompt at or above the cursor failed.
+pub fn markCommandFailed(self: *Screen) void {
+    var it = self.cursor.page_pin.promptIterator(.left_up, null);
+    const prompt = it.next() orelse return;
+    prompt.rowAndCell().row.command_failed = true;
+}
+
+/// Viewport row numbers of the prompts whose command failed. Returns how
+/// many were written to `rows`.
+pub fn failedRows(self: *Screen, rows: []u32, height: usize) usize {
+    var pin: ?Pin = self.pages.getTopLeft(.viewport);
+    var y: u32 = 0;
+    var count: usize = 0;
+    while (pin) |p| : ({
+        pin = p.down(1);
+        y += 1;
+    }) {
+        if (y >= height or count >= rows.len) break;
+        const row = p.rowAndCell().row;
+        if (row.command_failed and row.semantic_prompt == .prompt) {
+            rows[count] = y;
+            count += 1;
+        }
+    }
+    return count;
 }
 
 /// The command typed at the prompt above the viewport, when that prompt has
@@ -3631,8 +3676,7 @@ pub fn selectHiddenCommand(self: *Screen) ?Selection {
     var it = top.promptIterator(.left_up, null);
     const prompt = it.next() orelse return null;
     if (prompt.node == top.node and prompt.y == top.y) return null;
-    const hl = self.pages.highlightSemanticContent(prompt, .input) orelse return null;
-    return .init(hl.start, hl.end, false);
+    return self.selectCommand(prompt);
 }
 
 pub const LineIterator = struct {
@@ -10848,7 +10892,7 @@ test "Screen: selectLastOutput and selectHiddenCommand" {
 
     // Without prompt marks there is nothing to find.
     try s.testWriteString("plain\n");
-    try testing.expect(s.selectLastOutput() == null);
+    try testing.expect(s.recentBlock(0) == null);
     try testing.expect(s.selectHiddenCommand() == null);
 
     // Two lines of prompt, as many shell themes have.
@@ -10865,7 +10909,7 @@ test "Screen: selectLastOutput and selectHiddenCommand" {
     try s.testWriteString("$ ");
 
     {
-        const sel = s.selectLastOutput().?;
+        const sel = s.recentBlock(0).?.output;
         const text = try s.selectionString(alloc, .{ .sel = sel, .trim = false });
         defer alloc.free(text);
         try testing.expectEqualStrings("one\ntwo\nthree\nfour", text);
@@ -10876,6 +10920,37 @@ test "Screen: selectLastOutput and selectHiddenCommand" {
         defer alloc.free(text);
         try testing.expectEqualStrings("make", text);
     }
+}
+
+test "Screen: earlier blocks and failed commands" {
+    const testing = std.testing;
+    const alloc = testing.allocator;
+
+    var s = try init(testing.io, alloc, .{ .cols = 20, .rows = 10, .max_scrollback_bytes = 10_000 });
+    defer s.deinit();
+
+    for ([_][]const u8{ "first", "second" }) |name| {
+        s.cursorSetSemanticContent(.{ .prompt = .initial });
+        try s.testWriteString("$ ");
+        s.cursorSetSemanticContent(.{ .input = .clear_explicit });
+        try s.testWriteString(name);
+        try s.testWriteString("\n");
+        s.cursorSetSemanticContent(.output);
+        try s.testWriteString("out\n");
+        if (std.mem.eql(u8, name, "first")) s.markCommandFailed();
+    }
+
+    const older = s.recentBlock(1).?;
+    const command = try s.selectionString(alloc, .{ .sel = s.selectCommand(older.prompt).?, .trim = true });
+    defer alloc.free(command);
+    try testing.expectEqualStrings("first", command);
+    try testing.expect(older.prompt.rowAndCell().row.command_failed);
+    try testing.expect(!s.recentBlock(0).?.prompt.rowAndCell().row.command_failed);
+    try testing.expect(s.recentBlock(2) == null);
+
+    var rows: [4]u32 = undefined;
+    try testing.expectEqual(@as(usize, 1), s.failedRows(&rows, 10));
+    try testing.expectEqual(@as(u32, 0), rows[0]);
 }
 
 test "Screen: selectOutput" {

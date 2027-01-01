@@ -148,6 +148,50 @@ pub const StreamHandler = struct {
         }
     }
 
+    /// OSC 7501, shown through the progress bar and notifications the app has.
+    ///
+    /// shortcut: only the root record is shown; records with an id (a
+    /// program's sub-tasks) are ignored until the app has a place for them.
+    fn programStatus(
+        self: *StreamHandler,
+        cmd: terminal.osc.Command.ProgramStatus,
+    ) !void {
+        const report = switch (cmd) {
+            .report => |report| report,
+            .query => |terminator| {
+                switch (terminator) {
+                    inline else => |t| self.messageWriter(.{
+                        .write_stable = "\x1b]7501;" ++
+                            terminal.osc.program_status.query_reply ++
+                            comptime t.string(),
+                    }),
+                }
+                return;
+            },
+        };
+        if (report.readOption(.id) != null) return;
+
+        self.progressReport(.{
+            .state = switch (report.state) {
+                .working => .indeterminate,
+                .blocked => .pause,
+                .@"error" => .@"error",
+                .idle, .done, .clear => .remove,
+            },
+            .progress = report.readOption(.progress),
+        });
+
+        if (report.state == .blocked) {
+            var buf: [terminal.osc.program_status.max_msg_bytes]u8 = undefined;
+            var writer: std.Io.Writer = .fixed(&buf);
+            try report.writeText(.msg, &writer);
+            try self.showDesktopNotification(
+                report.readOption(.app) orelse "Program",
+                if (writer.end > 0) writer.buffered() else "Waiting for you",
+            );
+        }
+    }
+
     inline fn messageWriter(self: *StreamHandler, msg: termio.Message) void {
         self.termio_mailbox.send(msg, self.renderer_state.mutex);
         self.termio_messaged = true;
@@ -345,6 +389,7 @@ pub const StreamHandler = struct {
             .report_pwd => try self.reportPwd(value.url),
             .show_desktop_notification => try self.showDesktopNotification(value.title, value.body),
             .progress_report => self.progressReport(value),
+            .program_status => try self.programStatus(value),
             .start_hyperlink => try self.startHyperlink(value.uri, value.id),
             .clipboard_contents => try self.clipboardContents(value.kind, value.data),
             .semantic_prompt => try self.semanticPrompt(value),
@@ -385,7 +430,6 @@ pub const StreamHandler = struct {
             .title_pop,
             .kitty_dnd,
             .osc_unknown,
-            .program_status,
             => {},
         }
     }

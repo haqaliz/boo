@@ -149,6 +149,13 @@ class TerminalWindow: NSWindow {
             addTitlebarAccessoryViewController(resetZoomAccessory)
             resetZoomAccessory.view.translatesAutoresizingMaskIntoConstraints = false
 
+            // Boo: the notification inbox, at the top right like Warp's
+            let inbox = NSTitlebarAccessoryViewController()
+            inbox.layoutAttribute = .right
+            inbox.view = NonDraggableHostingView(rootView: BooNotificationButton())
+            addTitlebarAccessoryViewController(inbox)
+            inbox.view.translatesAutoresizingMaskIntoConstraints = false
+
             // Create update notification accessory
             if supportsUpdateAccessory {
                 updateAccessory.layoutAttribute = .right
