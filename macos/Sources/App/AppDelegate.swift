@@ -740,7 +740,8 @@ class AppDelegate: NSObject,
     }
 
     private func requestBadgeAuthorizationAndSet(_ center: UNUserNotificationCenter) {
-        center.requestAuthorization(options: [.badge]) { granted, error in
+        // The first request fixes what macOS allows, so ask for everything Boo sends.
+        center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
             if let error = error {
                 Self.logger.warning("Error requesting badge authorization: \(error, privacy: .public)")
                 return
@@ -1051,7 +1052,7 @@ class AppDelegate: NSObject,
         quickController.toggle()
     }
 
-    /// Toggles visibility of all Ghosty Terminal windows. When hidden, activates Boo as the frontmost application
+    /// Toggles visibility of all Boo windows. When hidden, activates Boo as the frontmost application
     @IBAction func toggleVisibility(_ sender: Any) {
         // If we have focus, then we hide all windows.
         if NSApp.isActive {

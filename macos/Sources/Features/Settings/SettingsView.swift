@@ -6,7 +6,7 @@ struct SettingsView: View {
 
     var body: some View {
         HStack {
-            Image("AppIconImage")
+            booIconImage()
                 .resizable()
                 .scaledToFit()
                 .frame(width: 128, height: 128)

@@ -20,7 +20,7 @@ pub const SurfaceScrolledWindow = extern struct {
     parent_instance: Parent,
     pub const Parent = adw.Bin;
     pub const getGObjectType = gobject.ext.defineClass(Self, .{
-        .name = "GhostttySurfaceScrolledWindow",
+        .name = "BooSurfaceScrolledWindow",
         .instanceInit = &init,
         .classInit = &Class.init,
         .parent_class = &Class.parent,

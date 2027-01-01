@@ -3,14 +3,7 @@ import SwiftUI
 extension View {
     /// Returns the boo icon to use for views.
     func booIconImage() -> Image {
-        // Grab the icon from the running application. This is the best way
-        // I've found so far to get the proper icon for our current icon
-        // tinting and so on with macOS Tahoe
-        if let icon = NSRunningApplication.current.icon {
-            return Image(nsImage: icon)
-        }
-
-        // Get our defined application icon image.
+        // The chosen icon, which the running application's own only reports after a relaunch.
         if let nsImage = NSApp.applicationIconImage {
             return Image(nsImage: nsImage)
         }

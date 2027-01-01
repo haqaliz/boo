@@ -75,7 +75,7 @@ pub const Action = enum {
     @"crash-report",
 
     // Boo!
-    ghost,
+    boo,
 
     // Use IPC to tell the running Boo to open a new window.
     @"new-window",
@@ -167,7 +167,7 @@ pub const Action = enum {
             .@"validate-config" => try validate_config.run(alloc),
             .@"crash-report" => try crash_report.run(alloc),
             .@"show-face" => try show_face.run(alloc),
-            .ghost => try ghost.run(alloc),
+            .boo => try ghost.run(alloc),
             .@"new-window" => try new_window.run(alloc),
             .@"new-tab" => try new_tab.run(alloc),
             .@"toggle-quick-terminal" => try toggle_quick_terminal.run(alloc),
@@ -210,7 +210,7 @@ pub const Action = enum {
                 .@"validate-config" => validate_config.Options,
                 .@"crash-report" => crash_report.Options,
                 .@"show-face" => show_face.Options,
-                .ghost => ghost.Options,
+                .boo => ghost.Options,
                 .@"new-window" => new_window.Options,
                 .@"new-tab" => new_tab.Options,
                 .@"toggle-quick-terminal" => toggle_quick_terminal.Options,

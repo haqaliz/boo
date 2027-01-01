@@ -212,7 +212,7 @@ const Boo = struct {
     }
 };
 
-/// The `ghost` command is used to display an animated ghost in the icon's colors
+/// The `boo` command is used to display an animated ghost in the icon's colors
 pub fn run(gpa: Allocator) !u8 {
     var env_map = try global.environMap();
     defer env_map.deinit();

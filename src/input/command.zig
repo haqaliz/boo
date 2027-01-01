@@ -704,7 +704,7 @@ fn actionCommands(action: Action.Key) []const Command {
         }},
 
         .text => comptime &.{.{
-            .action = .{ .text = "👻" },
+            .action = .{ .text = "Boo" },
             .title = i18n.N_("Boo"),
             .description = i18n.N_("Put a little Boo in your terminal."),
         }},

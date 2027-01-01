@@ -21,7 +21,7 @@ pub const Options = struct {
     /// Did the user specify a `--working-directory` argument on the command line?
     _working_directory_seen: bool = false,
 
-    /// All of the arguments after `+new-window`. They will be sent to Ghosttty
+    /// All of the arguments after `+new-window`. They will be sent to Boo
     /// for processing.
     _arguments: std.ArrayList([:0]const u8) = .empty,
 

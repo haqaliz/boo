@@ -211,7 +211,7 @@ extension Boo {
         // A small delay that is introduced before a title change to avoid flickers
         private var titleChangeTimer: Timer?
 
-        // A timer to fallback to ghost emoji if no title is set within the grace period
+        // A timer to fallback to "Boo" if no title is set within the grace period
         private var titleFallbackTimer: Timer?
 
         // Timer to remove progress report after 15 seconds
@@ -295,10 +295,10 @@ extension Boo {
                 return String(cString: text.text)
             }
 
-            // Set a timer to show the ghost emoji after 500ms if no title is set
+            // Set a timer to show the "Boo" after 500ms if no title is set
             titleFallbackTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { [weak self] _ in
                 if let self = self, self.title.isEmpty {
-                    self.title = "👻"
+                    self.title = "Boo"
                 }
             }
 

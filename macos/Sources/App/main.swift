@@ -27,7 +27,7 @@ if boo_init(UInt(CommandLine.argc), CommandLine.unsafeArgv) != BOO_SUCCESS {
 }
 
 // This will run the CLI action and exit if one was specified. A CLI
-// action is a command starting with a `+`, such as `boo +ghost`.
+// action is a command starting with a `+`, such as `boo +boo`.
 boo_cli_try_action()
 
 _ = NSApplicationMain(CommandLine.argc, CommandLine.unsafeArgv)

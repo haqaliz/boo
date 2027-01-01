@@ -174,7 +174,7 @@ extension Boo {
     struct SurfaceRendererUnhealthyView: View {
         var body: some View {
             HStack {
-                Image("AppIconImage")
+                booIconImage()
                     .resizable()
                     .scaledToFit()
                     .frame(width: 128, height: 128)
@@ -196,7 +196,7 @@ extension Boo {
     struct SurfaceErrorView: View {
         var body: some View {
             HStack {
-                Image("AppIconImage")
+                booIconImage()
                     .resizable()
                     .scaledToFit()
                     .frame(width: 128, height: 128)
