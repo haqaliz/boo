@@ -7,6 +7,6 @@ upstream releases no longer merge: port fixes by hand from the `upstream` remote
 - Config: `~/Library/Application Support/ca.aliz.boo/config` or `~/.config/boo/config`.
 - Added: vertical tabs (View > Vertical Tabs, ⇧⌘L), tab groups, tab configs, view options,
   diff stats and PR badges (need `gh`, or `az` with azure-devops). Code: `macos/Sources/Features/Terminal/Boo/`.
-- `boo +boo` shows the animated ghost in the icon's colors.
+- `boo +woo` shows the animated ghost in the icon's colors.
 - Icon: `swift boo/make-icon.swift` from the repo root.
 - Ghostty's authors keep their copyright in `LICENSE`.

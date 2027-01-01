@@ -1,5 +1,5 @@
 //! BooFrameData generates a compressed file and zig module which contains (and exposes) the
-//! Boo animation frames for use in `boo +boo`
+//! Boo animation frames for use in `boo +woo`
 const BooFrameData = @This();
 
 const std = @import("std");

@@ -19,7 +19,7 @@ const explain_config = @import("explain_config.zig");
 const validate_config = @import("validate_config.zig");
 const crash_report = @import("crash_report.zig");
 const show_face = @import("show_face.zig");
-const ghost = @import("ghost.zig");
+const woo = @import("woo.zig");
 const new_window = @import("new_window.zig");
 const new_tab = @import("new_tab.zig");
 const toggle_quick_terminal = @import("toggle_quick_terminal.zig");
@@ -75,7 +75,7 @@ pub const Action = enum {
     @"crash-report",
 
     // Boo!
-    boo,
+    woo,
 
     // Use IPC to tell the running Boo to open a new window.
     @"new-window",
@@ -167,7 +167,7 @@ pub const Action = enum {
             .@"validate-config" => try validate_config.run(alloc),
             .@"crash-report" => try crash_report.run(alloc),
             .@"show-face" => try show_face.run(alloc),
-            .boo => try ghost.run(alloc),
+            .woo => try woo.run(alloc),
             .@"new-window" => try new_window.run(alloc),
             .@"new-tab" => try new_tab.run(alloc),
             .@"toggle-quick-terminal" => try toggle_quick_terminal.run(alloc),
@@ -210,7 +210,7 @@ pub const Action = enum {
                 .@"validate-config" => validate_config.Options,
                 .@"crash-report" => crash_report.Options,
                 .@"show-face" => show_face.Options,
-                .boo => ghost.Options,
+                .woo => woo.Options,
                 .@"new-window" => new_window.Options,
                 .@"new-tab" => new_tab.Options,
                 .@"toggle-quick-terminal" => toggle_quick_terminal.Options,
