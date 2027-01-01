@@ -18,7 +18,8 @@ integration with jump-to-prompt, in-terminal search, undo close, secure input, A
 - [x] Commit the rename; public repo at github.com/haqaliz/boo, CI for the core library
 - [x] CI for the app tests
 - [ ] Upstream watch (ongoing). Last done 2026-12-31: all published advisories covered and crash
-      fixes ported, except `983d59618` (cloneRow) and `cc975a401` (resize), which need newer page internals
+      fixes ported, except `983d59618` (cloneRow) and `cc975a401` (resize): they sit on about 140
+      unreleased engine commits, so take them with Ghostty's next release
 
 ## M1: Agent awareness
 
