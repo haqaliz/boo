@@ -25,11 +25,11 @@ pub const Options = struct {
 /// The colors of the app icon, cycled around the animation.
 const gradient = [_][3]u8{
     .{ 0x2F, 0xD9, 0xF0 }, // cyan
-    .{ 0x5A, 0x8C, 0xFF }, // blue
-    .{ 0xB0, 0x6C, 0xF0 }, // purple
-    .{ 0xF2, 0x83, 0xC8 }, // pink
-    .{ 0xFF, 0xA4, 0x5C }, // orange
-    .{ 0xFF, 0xD3, 0x6E }, // yellow
+    .{ 0x46, 0xB4, 0xFF }, // sky
+    .{ 0x3D, 0x7B, 0xFF }, // blue
+    .{ 0x5A, 0x62, 0xE8 }, // indigo
+    .{ 0x7E, 0x8F, 0xFF }, // periwinkle
+    .{ 0xB4, 0xD4, 0xFF }, // ice
 };
 
 /// The gradient color at `position`, blending neighbors and wrapping around.
@@ -50,7 +50,7 @@ test gradientColor {
     try std.testing.expectEqual(gradient[0], gradientColor(0));
     try std.testing.expectEqual(gradient[1], gradientColor(16));
     try std.testing.expectEqual(gradient[0], gradientColor(16 * gradient.len));
-    try std.testing.expectEqual([3]u8{ 0x44, 0xB2, 0xF7 }, gradientColor(8));
+    try std.testing.expectEqual([3]u8{ 0x3A, 0xC6, 0xF7 }, gradientColor(8));
 }
 
 const Boo = struct {

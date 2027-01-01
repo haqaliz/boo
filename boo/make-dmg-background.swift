@@ -25,10 +25,10 @@ func glow(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat, _ hex: Int, _ alpha: CG
 // Off-white, with the icon's colors as a soft light from the corners.
 ctx.setFillColor(color(0xF7F7FA))
 ctx.fill(CGRect(origin: .zero, size: size))
-glow(40, 380, 330, 0x6FD3E3, 0.34)
-glow(330, -40, 320, 0xAE98E4, 0.30)
-glow(640, 370, 300, 0x86A8EE, 0.28)
-glow(640, 20, 280, 0xEDB491, 0.34)
+glow(40, 380, 330, 0x6FCBEB, 0.34)
+glow(330, -40, 320, 0x7F93F2, 0.30)
+glow(640, 370, 300, 0x5FA8F0, 0.28)
+glow(640, 20, 280, 0xA9C6FA, 0.40)
 
 // The arrow, in the same colors as the progress bar.
 let arrow = CGMutablePath()
@@ -40,7 +40,7 @@ arrow.addLine(to: CGPoint(x: 366, y: 182))
 ctx.saveGState()
 ctx.addPath(arrow.copy(strokingWithWidth: 7, lineCap: .round, lineJoin: .round, miterLimit: 10))
 ctx.clip()
-let stripes = [0x4FBDD3, 0x6F92E4, 0x9A82D8, 0xCF87BC].map { color($0) }
+let stripes = [0x4FB5DD, 0x4A8FE6, 0x5272DC, 0x7A86E6].map { color($0) }
 ctx.drawLinearGradient(CGGradient(colorsSpace: rgb, colors: stripes as CFArray, locations: nil)!,
                        start: CGPoint(x: 268, y: 200), end: CGPoint(x: 392, y: 200), options: [])
 ctx.restoreGState()

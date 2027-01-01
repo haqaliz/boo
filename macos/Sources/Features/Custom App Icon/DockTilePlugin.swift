@@ -52,8 +52,8 @@ class DockTilePlugin: NSObject, NSDockTilePlugIn {
         let appIcon: NSImage?
         if #available(macOS 26.0, *) {
             #if DEBUG
-            // Use the `Blueprint` icon to distinguish Debug from Release builds.
-            appIcon = pluginBundle.image(forResource: "BlueprintImage")!
+            // Use the iridescent icon to distinguish Debug from Release builds.
+            appIcon = pluginBundle.image(forResource: "HolographicImage")!
             #else
             // Reset to Boo.icon
             appIcon = nil
