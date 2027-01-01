@@ -226,4 +226,39 @@ struct BooTabsTests {
         #expect(try FileManager.default.destinationOfSymbolicLink(atPath: link.path) == real.path)
         #expect(try FileManager.default.attributesOfItem(atPath: real.path)[.posixPermissions] as? Int == 0o600)
     }
+
+    @Test func choosingAThemeShelvesColorsAndNoThemeRestoresThem() {
+        let text = "background = #050505\npalette = 0=#000000\nfont-size = 13\n"
+        let themed = BooConfigFile.theme("Nord", in: text)
+        #expect(themed == "#boo-theme# background = #050505\n#boo-theme# palette = 0=#000000\nfont-size = 13\ntheme = Nord\n")
+        #expect(BooConfigFile.theme(nil, in: themed) == text)
+    }
+
+    /// A row for a name Boo does not have shows nothing, and a menu value it rejects cannot be saved.
+    @MainActor @Test func everySettingsRowAndMenuValueIsKnownToBoo() throws {
+        func boo(_ arguments: [String]) throws -> (Int32, String) {
+            let process = Process(), pipe = Pipe()
+            process.executableURL = Bundle.main.executableURL
+            process.arguments = arguments
+            process.standardOutput = pipe
+            try process.run()
+            let data = pipe.fileHandleForReading.readDataToEndOfFile()
+            process.waitUntilExit()
+            return (process.terminationStatus, String(data: data, encoding: .utf8) ?? "")
+        }
+        let options = BooOption.parse(try boo(["+show-config", "--default", "--docs"]).1)
+        let byKey = Dictionary(uniqueKeysWithValues: options.map { ($0.key, $0) })
+        let keys = BooSettingsSection.allCases.flatMap(\.groups).flatMap(\.keys)
+        #expect(keys.filter { byKey[$0] == nil } == [])
+
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: file) }
+        for key in keys {
+            for value in BooSettingRow.menus[key] ?? byKey[key]?.choices ?? [] {
+                try Data("\(key) = \(value)\n".utf8).write(to: file)
+                let result = try boo(["+validate-config", "--config-file=" + file.path])
+                #expect(result.0 == 0, "\(key) = \(value): \(result.1)")
+            }
+        }
+    }
 }

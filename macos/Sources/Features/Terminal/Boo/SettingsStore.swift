@@ -78,7 +78,10 @@ final class BooSettingsStore: ObservableObject {
 
     /// Sets `key`, or resets it with nil.
     func set(_ key: String, _ value: String?) {
-        save(BooConfigFile.setting(key, to: value, in: text), error: key)
+        let new = key == "theme"
+            ? BooConfigFile.theme(value, in: text)
+            : BooConfigFile.setting(key, to: value, in: text)
+        save(new, error: key)
     }
 
     /// Moves an action to another shortcut.

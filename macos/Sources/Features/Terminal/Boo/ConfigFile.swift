@@ -56,6 +56,25 @@ enum BooConfigFile {
         return lines.joined(separator: "\n")
     }
 
+    private static let colorKeys: Set = [
+        "background", "foreground", "cursor-color", "cursor-text",
+        "selection-foreground", "selection-background", "bold-color", "palette",
+    ]
+    private static let shelved = "#boo-theme# "
+
+    /// Colors written in the file override any theme, so choosing one comments them out,
+    /// and going back to no theme restores them.
+    static func theme(_ name: String?, in text: String) -> String {
+        let lines = text.components(separatedBy: "\n").map { line in
+            if name == nil {
+                return line.hasPrefix(shelved) ? String(line.dropFirst(shelved.count)) : line
+            }
+            guard let key = entry(line)?.key, colorKeys.contains(key) else { return line }
+            return shelved + line
+        }
+        return setting("theme", to: name, in: lines.joined(separator: "\n"))
+    }
+
     /// Replaces the file's contents, writing through a symlink and keeping the permissions.
     static func write(_ text: String, to file: URL) throws {
         let target = file.resolvingSymlinksInPath()

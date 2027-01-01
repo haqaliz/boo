@@ -33,7 +33,7 @@ enum BooSettingsSection: String, CaseIterable, Identifiable {
         ]
         case .tabs: [("Tabs", ["window-new-tab-position"])]
         case .terminal: [
-            ("Shell", ["shell-integration", "scrollback-limit", "confirm-close-surface"]),
+            ("Shell", ["shell-integration", "scrollback-limit-lines", "scrollback-limit-bytes", "confirm-close-surface"]),
             ("Clipboard", ["copy-on-select", "clipboard-read", "clipboard-write", "clipboard-paste-protection"]),
             ("Mouse", ["mouse-hide-while-typing", "focus-follows-mouse", "mouse-scroll-multiplier"]),
         ]
@@ -170,7 +170,7 @@ struct BooSettingsPage: View {
     }
 }
 
-private struct BooSettingRow: View {
+struct BooSettingRow: View {
     let option: BooOption
 
     @ObservedObject private var store = BooSettingsStore.shared
@@ -180,7 +180,12 @@ private struct BooSettingRow: View {
     ]
 
     /// Where the help text does not list the values in a form that can be read.
-    private static let menus = [
+    static let menus = [
+        "macos-icon": ["official", "blueprint", "chalkboard", "microchip", "glass", "holographic", "paper", "retro", "xray"],
+        "macos-titlebar-style": ["native", "transparent", "tabs", "hidden"],
+        "window-save-state": ["default", "never", "always"],
+        "fullscreen": ["false", "true", "non-native", "non-native-visible-menu", "non-native-padded-notch"],
+        "cursor-style-blink": ["", "true", "false"],
         "shell-integration": ["detect", "none", "bash", "elvish", "fish", "nushell", "zsh"],
         "clipboard-write": ["allow", "ask", "deny"],
         "confirm-close-surface": ["true", "false", "always"],
@@ -203,6 +208,9 @@ private struct BooSettingRow: View {
             }
             Text(summary).font(.caption).foregroundStyle(.secondary).lineLimit(2).help(option.help)
             if let note { Text(note).font(.caption).foregroundStyle(.orange) }
+            if key == "theme" && overridden && store.isSet("theme") {
+                Button("Use the theme's colors") { store.set("theme", store.value("theme")) }
+            }
             if let error = store.errors[key] { Text(error).font(.caption).foregroundStyle(.red) }
         }
     }
@@ -213,8 +221,12 @@ private struct BooSettingRow: View {
         return first.components(separatedBy: " Valid values")[0]
     }
 
+    private var overridden: Bool {
+        ["background", "foreground", "cursor-color", "palette"].contains(where: store.isSet)
+    }
+
     private var note: String? {
-        if key == "theme", ["background", "foreground", "palette"].contains(where: store.isSet) {
+        if key == "theme" && overridden {
             return "Colors set in your settings file override the theme."
         }
         return option.help.localizedCaseInsensitiveContains("restart") ? "May need a restart of Boo." : nil
@@ -230,9 +242,9 @@ private struct BooSettingRow: View {
         } else if let choices = Self.menus[key] {
             menu(choices)
         } else if key == "theme" {
-            menu(store.themes)
+            menu([""] + store.themes)
         } else if key == "font-family" {
-            menu(store.fonts)
+            menu([""] + store.fonts)
         } else if ["true", "false"].contains(option.defaultValue) {
             Toggle("", isOn: .init(get: { store.value(key) == "true" }, set: { store.set(key, String($0)) }))
                 .toggleStyle(.switch)

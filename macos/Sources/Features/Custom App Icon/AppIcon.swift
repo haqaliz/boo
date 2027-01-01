@@ -88,8 +88,10 @@ enum AppIcon: Equatable, Codable, Sendable {
 #if !DOCK_TILE_PLUGIN
 /// Making sure that `NSWorkspace.shared.setIcon` executes on only one thread at a time
 actor AppIconUpdater {
-    func update(icon: AppIcon?) {
+    func update(icon: AppIcon?) async {
         UserDefaults.boo.appIcon = icon
+        // The running app's Dock icon, which neither of the below changes until a relaunch.
+        await MainActor.run { NSApp.applicationIconImage = icon?.image(in: .main) }
         // Notify DockTilePlugin to update dock icon
         DistributedNotificationCenter.default()
             .postNotificationName(
