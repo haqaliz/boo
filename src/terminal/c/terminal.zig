@@ -6437,8 +6437,8 @@ test "kitty clipboard write via C effects" {
     // and its result maps to the DONE response.
     const seqs = [_][]const u8{
         "\x1B]5522;type=write:id=c1\x1B\\",
-        "\x1B]5522;type=wdata:mime=dGV4dC9wbGFpbg==;R2hvc3Q=\x1B\\", // "Ghost"
-        "\x1B]5522;type=wdata:mime=dGV4dC9wbGFpbg==;dHk=\x1B\\", // "ty"
+        "\x1B]5522;type=wdata:mime=dGV4dC9wbGFpbg==;Qg==\x1B\\", // "B"
+        "\x1B]5522;type=wdata:mime=dGV4dC9wbGFpbg==;b28=\x1B\\", // "oo"
         "\x1B]5522;type=wdata:mime=dGV4dC9odG1s;PGI+aGk8L2I+\x1B\\", // "<b>hi</b>"
         "\x1B]5522;type=wdata\x1B\\",
     };
