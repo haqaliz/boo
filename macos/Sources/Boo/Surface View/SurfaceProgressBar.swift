@@ -99,7 +99,6 @@ private struct GlowingFill: View {
 /// Bouncing progress bar for indeterminate states
 private struct BouncingProgressBar: View {
     let style: AnyShapeStyle
-    @State private var position: CGFloat = 0
 
     private let barWidthRatio: CGFloat = 0.25
 
@@ -110,24 +109,20 @@ private struct BouncingProgressBar: View {
                     .fill(style)
                     .opacity(0.2)
 
-                GlowingFill(style: style)
-                    .frame(
-                        width: geometry.size.width * barWidthRatio,
-                        height: geometry.size.height
-                    )
-                    .offset(x: position * (geometry.size.width * (1 - barWidthRatio)))
+                // Placed from the clock, not with a repeating animation: that one keeps the
+                // positions of an old layout, and the bar ran under the sidebar.
+                TimelineView(.animation) { timeline in
+                    let seconds = timeline.date.timeIntervalSinceReferenceDate
+                    let position = (1 - cos(seconds * .pi / 1.2)) / 2
+
+                    GlowingFill(style: style)
+                        .frame(
+                            width: geometry.size.width * barWidthRatio,
+                            height: geometry.size.height
+                        )
+                        .offset(x: position * (geometry.size.width * (1 - barWidthRatio)))
+                }
             }
-        }
-        .onAppear {
-            withAnimation(
-                .easeInOut(duration: 1.2)
-                .repeatForever(autoreverses: true)
-            ) {
-                position = 1
-            }
-        }
-        .onDisappear {
-            position = 0
         }
     }
 }
