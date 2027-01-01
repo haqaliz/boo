@@ -13,6 +13,12 @@ fi
 if [ "${1:-}" = dmg ]; then
     stage=$(mktemp -d)
     cp -R macos/build/ReleaseLocal/Boo.app "$stage/"
+    # Local and debug symbols carry the build machine's paths; drop them from what we hand out.
+    plugin="$stage/Boo.app/Contents/PlugIns/DockTilePlugin.plugin"
+    strip -S -x "$stage/Boo.app/Contents/MacOS/boo" "$plugin/Contents/MacOS/DockTilePlugin"
+    codesign --force --sign - --preserve-metadata=entitlements,flags "$plugin"
+    codesign --force --sign - --preserve-metadata=entitlements,flags "$stage/Boo.app"
+    codesign --verify --deep --strict "$stage/Boo.app"
     cp LICENSE "$stage/LICENSE.txt"
     ln -s /Applications "$stage/Applications"
     hdiutil create -quiet -ov -volname Boo -srcfolder "$stage" -format UDZO macos/build/Boo.dmg
