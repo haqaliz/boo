@@ -481,6 +481,10 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
                 tabCreated = parent.addTabbedWindowSafely(window, ordered: .above)
             }
             if tabCreated {
+                // Boo: a tab opened next to a grouped one joins it, or the group would push it to its end.
+                if boo.config.windowNewTabPosition != "end" {
+                    (window as? TerminalWindow)?.booGroup = (parent as? TerminalWindow)?.booGroup
+                }
                 // We set the selectedWindow early here because we want the next window
                 // to become first responder as quickly as possible. Usually this is
                 // set while `-[NSWindowController showWindow:]` is called, but we're
