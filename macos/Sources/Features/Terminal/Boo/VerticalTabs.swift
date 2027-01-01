@@ -163,6 +163,11 @@ struct BooLayout<Content: View>: View {
             if vertical, let controller { BooSidebar(controller: controller) }
             content
         }
+        // Separates the title bar from everything below. Drawn over the content, not beside it:
+        // a strip of its own would have no background and the desktop would show through.
+        .overlay(alignment: .top) {
+            if vertical { Color.primary.opacity(0.1).frame(height: 1).allowsHitTesting(false) }
+        }
         .overlay {
             if let window = controller?.window, store.switching == ObjectIdentifier(window) {
                 BooSwitcher(isPresented: Binding(get: { true }, set: { shown in
