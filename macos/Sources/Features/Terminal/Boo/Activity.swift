@@ -220,7 +220,6 @@ struct BooNotificationButton: View {
         }
         .buttonStyle(.plain)
         .padding(.trailing, 8)
-        .padding(.top, 2)
         .help("Notifications (⇧⌘U jumps to unread)")
         .accessibilityLabel("Notifications, \(activity.unreadCount) unread")
         .popover(isPresented: $open, arrowEdge: .bottom) { BooNotificationList(close: { open = false }) }

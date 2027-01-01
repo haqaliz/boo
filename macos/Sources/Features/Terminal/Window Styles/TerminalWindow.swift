@@ -153,8 +153,9 @@ class TerminalWindow: NSWindow {
             let inbox = NSTitlebarAccessoryViewController()
             inbox.layoutAttribute = .right
             inbox.view = NonDraggableHostingView(rootView: BooNotificationButton())
+            // Keep autoresizing: AppKit then gives it the title bar's height, which centers the icon.
+            inbox.view.frame.size = inbox.view.fittingSize
             addTitlebarAccessoryViewController(inbox)
-            inbox.view.translatesAutoresizingMaskIntoConstraints = false
 
             // Create update notification accessory
             if supportsUpdateAccessory {
