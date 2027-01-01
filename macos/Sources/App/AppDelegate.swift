@@ -1006,7 +1006,7 @@ class AppDelegate: NSObject,
     // MARK: - IB Actions
 
     @IBAction func openConfig(_ sender: Any?) {
-        boo.openConfig()
+        BooSettingsTab.show()
     }
 
     @IBAction func reloadConfig(_ sender: Any?) {

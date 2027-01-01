@@ -124,10 +124,15 @@ extension Boo {
         private static func openConfig(_ app: boo_app_t) {
             guard let app_ud = boo_app_userdata(app) else { return }
             let app = Unmanaged<App>.fromOpaque(app_ud).takeUnretainedValue()
-            app.openConfig()
+            #if os(macOS)
+            DispatchQueue.main.async { BooSettingsTab.show() }
+            #else
+            app.openConfigFile()
+            #endif
         }
 
-        func openConfig() {
+        /// Opens the settings file itself in an editor.
+        func openConfigFile() {
             let str = configPath ?? Boo.AllocatedString(boo_config_open_path()).string
             guard !str.isEmpty else { return }
             let fileURL = URL(fileURLWithPath: str).absoluteString

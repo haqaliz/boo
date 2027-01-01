@@ -145,6 +145,9 @@ extension Boo {
 
         // Returns true if quit confirmation is required for this surface to
         // exit safely.
+        /// Boo: this terminal only idles behind the settings page.
+        var booSettings = false
+
         var needsConfirmQuit: Bool {
             guard let surface = self.surface else { return false }
             return boo_surface_needs_confirm_quit(surface)

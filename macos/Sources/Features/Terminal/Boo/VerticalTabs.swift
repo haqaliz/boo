@@ -124,7 +124,7 @@ final class BooTabsMenu: NSObject, NSMenuItemValidation {
         BooStore.shared.history = ObjectIdentifier(window)
     }
 
-    @objc private func showSettings() { BooSettingsView.show() }
+    @MainActor @objc private func showSettings() { BooSettingsTab.show(.tabs) }
 
     @objc private func showSwitcher() {
         BooStore.shared.switching = NSApp.keyWindow.map(ObjectIdentifier.init)
@@ -157,11 +157,18 @@ struct BooLayout<Content: View>: View {
     @AppStorage(BooTabs.verticalKey, store: .boo) private var vertical = false
 
     @ObservedObject private var store = BooStore.shared
+    /// Redraws when this tab is turned into the settings tab.
+    @ObservedObject private var settingsStore = BooSettingsStore.shared
+
+    private var settings: Bool { controller?.booSettings ?? false }
 
     var body: some View {
         HStack(spacing: 0) {
             if vertical, let controller { BooSidebar(controller: controller) }
+            // The settings tab keeps its terminal, unseen, so that shortcuts still reach it.
             content
+                .opacity(settings ? 0 : 1)
+                .overlay { if settings, let controller { BooSettingsPage(boo: controller.boo) } }
         }
         // Separates the title bar from everything below. Drawn over the content, not beside it:
         // a strip of its own would have no background and the desktop would show through.
@@ -213,6 +220,7 @@ private struct BooTab: Identifiable {
     let color: TerminalTabColor
     let shortcut: String
     let surfaces: [UUID]
+    let symbol: String
 
     init(_ window: NSWindow, surface: Boo.SurfaceView? = nil, first: Bool = true, summary: Bool = false) {
         let controller = window.windowController as? BaseTerminalController
@@ -221,9 +229,11 @@ private struct BooTab: Identifiable {
         self.id = surface?.id.uuidString ?? "tab-\(window.windowNumber)"
         let split = controller?.surfaceTree.isSplit ?? false
         self.name = surface.flatMap { split ? $0.title : nil } ?? window.title
-        let pwd = (surface ?? controller?.focusedSurface)?.pwd ?? ""
+        let settings = controller?.booSettings ?? false
+        self.symbol = settings ? "gearshape" : "terminal"
+        let pwd = settings ? "" : (surface ?? controller?.focusedSurface)?.pwd ?? ""
         // A summary row lists the folders and branches of every split in the tab.
-        let paths = summary ? controller?.surfaceTree.compactMap(\.pwd) ?? [] : [pwd]
+        let paths = summary && !settings ? controller?.surfaceTree.compactMap(\.pwd) ?? [] : [pwd]
         let unique = { (values: [String]) in values.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } } }
         let branches = unique(paths.filter { !$0.isEmpty }.compactMap(BooTabs.gitBranch(at:)))
         self.branch = branches.isEmpty ? nil : branches.joined(separator: ", ")
@@ -1044,7 +1054,7 @@ private struct BooRow<Items: View>: View {
 
     var body: some View {
         HStack(alignment: expanded ? .top : .center, spacing: 10) {
-            BooIcon(symbol: "terminal", tint: tab.color.tint, state: state)
+            BooIcon(symbol: tab.symbol, tint: tab.color.tint, state: state)
             VStack(alignment: .leading, spacing: 3) {
                 if editing {
                     BooNameField(initial: tab.name, commit: rename)

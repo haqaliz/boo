@@ -102,6 +102,9 @@ class BaseTerminalController: NSWindowController,
 
     /// An override title for the tab/window set by the user via prompt_tab_title.
     /// When set, this takes precedence over the computed title from the terminal.
+    /// Boo: this tab is the settings page; its terminal only idles behind it.
+    var booSettings: Bool { surfaceTree.contains(where: \.booSettings) }
+
     var titleOverride: String? {
         didSet { applyTitleToWindow() }
     }
@@ -286,6 +289,7 @@ class BaseTerminalController: NSWindowController,
     ) -> Boo.SurfaceView? {
         // We can only create new splits for surfaces in our tree.
         guard surfaceTree.root?.node(view: oldView) != nil else { return nil }
+        guard !booSettings else { return nil }
 
         // Create a new surface view
         guard let boo_app = boo.app else { return nil }

@@ -96,7 +96,8 @@ struct BooPaneSession: Codable, Equatable {
         var sessions: [UUID: BooPaneSession] = [:]
         if enabled {
             for window in NSApp.windows {
-                guard let controller = window.windowController as? TerminalController else { continue }
+                guard let controller = window.windowController as? TerminalController,
+                      !controller.booSettings else { continue }
                 for view in controller.surfaceTree {
                     var path = [CChar](repeating: 0, count: 4096)
                     var resume: String?

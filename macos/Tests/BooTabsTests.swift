@@ -181,4 +181,49 @@ struct BooTabsTests {
         #expect(branch("tree") == "feature/x")
         #expect(branch("plain") == nil)
     }
+
+    @Test func settingAValueKeepsTheRestOfTheFile() {
+        let text = "# mine\nfont-size = 12\nfont-size = 13\n\npalette = 0=#000000\npalette = 1=#111111\n"
+        #expect(BooConfigFile.setting("font-size", to: "15", in: text)
+            == "# mine\nfont-size = 15\n\npalette = 0=#000000\npalette = 1=#111111\n")
+        #expect(BooConfigFile.setting("palette", to: "1=#222222", in: text, prefix: "1=")
+            == text.replacingOccurrences(of: "1=#111111", with: "1=#222222"))
+        #expect(BooConfigFile.setting("theme", to: "Nord", in: text) == text + "theme = Nord\n")
+        #expect(BooConfigFile.setting("font-size", to: nil, in: text)
+            == "# mine\n\npalette = 0=#000000\npalette = 1=#111111\n")
+        #expect(BooConfigFile.setting("title", to: "a\nkeybind = x=quit", in: "") == "title = akeybind = x=quit\n")
+    }
+
+    @Test func theMainFontChangesAndFallbacksStay() {
+        #expect(BooConfigFile.setting("font-family", to: "C", in: "font-family = A\nfont-family = B\n")
+            == "font-family = C\nfont-family = B\n")
+    }
+
+    @Test func keybindTriggersMayContainEquals() {
+        #expect(BooConfigFile.trigger("super+==increase_font_size:1")?.trigger == "super+=")
+        #expect(BooConfigFile.trigger("super+t=new_tab")?.action == "new_tab")
+        #expect(BooConfigFile.trigger("nothing") == nil)
+    }
+
+    @Test func optionsComeWithTheirHelpAndChoices() {
+        let options = BooOption.parse("# The cursor.\n#\n# Valid values are:\n#\n#   * `block`\n#   * `bar`\ncursor-style = block\n\n# Colors.\npalette = 0=#000000\npalette = 1=#111111\n")
+        #expect(options.map(\.key) == ["cursor-style", "palette"])
+        #expect(options[0].choices == ["block", "bar"])
+        #expect(options[0].defaultValue == "block")
+        #expect(options[1].choices == [])
+    }
+
+    @Test func writingGoesThroughASymlinkAndKeepsPermissions() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let real = folder.appendingPathComponent("real"), link = folder.appendingPathComponent("config")
+        try Data("a = 1\n".utf8).write(to: real)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: real.path)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: real)
+        try BooConfigFile.write("a = 2\n", to: link)
+        #expect(try String(contentsOf: real, encoding: .utf8) == "a = 2\n")
+        #expect(try FileManager.default.destinationOfSymbolicLink(atPath: link.path) == real.path)
+        #expect(try FileManager.default.attributesOfItem(atPath: real.path)[.posixPermissions] as? Int == 0o600)
+    }
 }
