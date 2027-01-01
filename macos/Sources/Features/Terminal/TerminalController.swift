@@ -465,6 +465,8 @@ class TerminalController: BaseTerminalController, TabGroupCloseCoordinator.Contr
         // If we don't allow tabs then we create a new window instead.
         if window.tabbingMode != .disallowed {
             let tabCreated: Bool
+            BooYabai.expectTab(beside: parent)
+
             // Add the window to the tab group and show it.
             switch boo.config.windowNewTabPosition {
             case "end":
