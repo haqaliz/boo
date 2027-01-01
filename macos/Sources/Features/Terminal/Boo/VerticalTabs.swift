@@ -1,6 +1,7 @@
 #if os(macOS)
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Boo: the vertical/horizontal tab layout. Tabs stay native macOS window tabs; vertical
 /// mode hides the native tab bar and draws this sidebar in each tab's window instead.
@@ -520,17 +521,18 @@ private struct BooSidebar: View {
                         }
                     }
                     if !cards { Divider() }
+                    // Dropping below the list takes a tab to the end, outside any group.
+                    Color.clear
+                        .frame(height: 60)
+                        .booDropZone("end", mark: store.dropMark, line: .top) { _ in
+                            guard let last = allTabs.last else { return false }
+                            return store.drop(beside: [last], after: true, joining: nil)
+                        }
                 }
                 .padding(.horizontal, cards ? BooTabs.cardMargin : 0)
             }
             // A permanent scroll bar would take its width out of the right margin only.
             .scrollIndicators(.never)
-            // Dropping below the list takes a tab out of its group.
-            .dropDestination(for: String.self) { items, _ in
-                guard let window = dragged(items) else { return false }
-                store.moveToEnd(window)
-                return true
-            }
         }
         .padding(.vertical, 8)
         // Rows and headers have their own menus; this one covers the rest of the sidebar.
@@ -583,10 +585,6 @@ private struct BooSidebar: View {
         Toggle("Restore Scrollback After Quit", isOn: $restoreScrollback)
     }
 
-    private func dragged(_ items: [String]) -> NSWindow? {
-        allTabs.first { String($0.windowNumber) == items.first }
-    }
-
     private func groupView(_ group: BooGroup, _ tabs: [BooTab]) -> some View {
         let expanded = !group.collapsed || !store.query.isEmpty
         return VStack(spacing: 4) {
@@ -606,16 +604,12 @@ private struct BooSidebar: View {
                       },
                       menu: { groupMenu(group) })
                 .contextMenu { groupMenu(group) }
-                .draggable("group:" + group.id.uuidString)
-                .dropDestination(for: String.self) { items, _ in
-                    if let moving = items.first?.split(separator: ":").last.flatMap({ UUID(uuidString: String($0)) }),
-                       let window = controller?.window {
-                        store.moveGroup(moving, before: group.id, in: window)
-                        return true
-                    }
-                    guard let window = dragged(items) else { return false }
-                    store.setGroup(group.id, of: window)
-                    return true
+                .booDragSource { store.drag = .group(group.id) }
+                // Upper half: before the group. Lower half: into it, or after it for a dragged group.
+                .booDropZone("group:" + group.id.uuidString, mark: store.dropMark) { after in
+                    let members = allTabs.filter { store.groupID(of: $0) == group.id }
+                    if case .group = store.drag { return store.drop(beside: members, after: after, joining: nil) }
+                    return store.drop(beside: Array(members.prefix(1)), after: false, joining: after ? group.id : nil)
                 }
             if expanded {
                 ForEach(tabs) { row($0, in: group) }
@@ -671,11 +665,9 @@ private struct BooSidebar: View {
             },
             menu: { tabMenu(tab, in: group) })
             .contextMenu { tabMenu(tab, in: group) }
-            .draggable(String(tab.window.windowNumber))
-            .dropDestination(for: String.self) { items, _ in
-                guard let window = dragged(items) else { return false }
-                store.move(window, to: tab.window)
-                return true
+            .booDragSource { store.drag = .tab(tab.window) }
+            .booDropZone(tab.id.debugDescription, mark: store.dropMark) { after in
+                store.drop(beside: [tab.window], after: after, joining: store.groupID(of: tab.window))
             }
     }
 
@@ -848,6 +840,72 @@ private struct BooIcon: View {
                         .accessibilityLabel(state.label)
                 }
             }
+    }
+}
+
+private extension UTType {
+    /// Only the sidebar accepts it, so a dragged tab can't type text into a terminal.
+    static let booTab = UTType(exportedAs: "ca.aliz.booTab")
+}
+
+private struct BooDropZone: ViewModifier, DropDelegate {
+    let key: String
+    let mark: BooDropMark?
+    /// Draws the line on this edge whichever half the pointer is in.
+    let line: VerticalAlignment?
+    let perform: (Bool) -> Bool
+
+    @State private var height: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
+            .overlay(alignment: Alignment(horizontal: .center, vertical: edge)) {
+                if mark?.key == key {
+                    Capsule().fill(Color.accentColor).frame(height: 2)
+                        .offset(y: edge == .bottom ? 2 : -2)
+                        .allowsHitTesting(false)
+                }
+            }
+            .onDrop(of: [.booTab], delegate: self)
+    }
+
+    private var edge: VerticalAlignment { line ?? (mark?.after == true ? .bottom : .top) }
+
+    private func after(_ info: DropInfo) -> Bool { info.location.y > height / 2 }
+
+    func validateDrop(info: DropInfo) -> Bool { BooStore.shared.drag != nil }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        let new = BooDropMark(key: key, after: after(info))
+        if BooStore.shared.dropMark != new { BooStore.shared.dropMark = new }
+        return DropProposal(operation: .move)
+    }
+
+    func dropExited(info: DropInfo) {
+        if BooStore.shared.dropMark?.key == key { BooStore.shared.dropMark = nil }
+    }
+
+    func performDrop(info: DropInfo) -> Bool { perform(after(info)) }
+}
+
+private extension View {
+    func booDropZone(_ key: String, mark: BooDropMark?, line: VerticalAlignment? = nil,
+                     perform: @escaping (Bool) -> Bool) -> some View {
+        modifier(BooDropZone(key: key, mark: mark, line: line, perform: perform))
+    }
+
+    func booDragSource(_ start: @escaping () -> Void) -> some View {
+        onDrag {
+            start()
+            let provider = NSItemProvider()
+            provider.registerDataRepresentation(forTypeIdentifier: UTType.booTab.identifier,
+                                                visibility: .ownProcess) { done in
+                done(Data(), nil)
+                return nil
+            }
+            return provider
+        }
     }
 }
 

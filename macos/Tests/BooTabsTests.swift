@@ -143,6 +143,23 @@ struct BooTabsTests {
         #expect(BooStore.blocks([], pinned: []) == [])
     }
 
+    @Test func droppedTabsLandBesideTheTarget() {
+        let order = ["a", "b", "c", "d"]
+        func moved(_ moving: [String], _ target: [String], after: Bool) -> [String]? {
+            BooStore.moved(moving, in: order, beside: target, after: after)
+        }
+        #expect(moved(["a"], ["c"], after: false) == ["b", "a", "c", "d"])
+        #expect(moved(["a"], ["c"], after: true) == ["b", "c", "a", "d"])
+        #expect(moved(["d"], ["b"], after: false) == ["a", "d", "b", "c"])
+        // A whole group goes before or after another whole block.
+        #expect(moved(["a", "b"], ["c", "d"], after: true) == ["c", "d", "a", "b"])
+        // The first tab of a group dropped above its own group stays put and only leaves it.
+        #expect(moved(["a"], ["a", "b"], after: false) == order)
+        // Dropped on itself, or dragged in from another window: nothing moves.
+        #expect(moved(["a"], ["a"], after: true) == nil)
+        #expect(moved(["z"], ["a"], after: true) == nil)
+    }
+
     @Test func gitBranchFromRepoSubfolderWorktreeAndOutside() throws {
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)

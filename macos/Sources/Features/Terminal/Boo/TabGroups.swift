@@ -35,6 +35,17 @@ struct BooTabConfig: Codable, Identifiable {
 
 /// State shared by the sidebars of all tabs: each native tab is its own window with its own
 /// sidebar, so anything kept per view would be lost on every tab switch.
+enum BooDrag {
+    case tab(NSWindow)
+    case group(UUID)
+}
+
+/// The insertion line: above or below the row, header or empty space named by `key`.
+struct BooDropMark: Equatable {
+    let key: String
+    let after: Bool
+}
+
 final class BooStore: ObservableObject {
     static let shared = BooStore()
     private static let key = "BooGroups"
@@ -58,6 +69,9 @@ final class BooStore: ObservableObject {
     @Published var filtering: (window: ObjectIdentifier, lines: [String])?
     /// The window showing its recent commands.
     @Published var history: ObjectIdentifier?
+    /// What the sidebar is dragging, and where it would land.
+    @Published var drag: BooDrag?
+    @Published var dropMark: BooDropMark?
     /// The window showing the tab switcher.
     @Published var switching: ObjectIdentifier?
     /// Windows where typing goes to every split.
@@ -270,25 +284,38 @@ final class BooStore: ObservableObject {
         apply(blocks.flatMap { $0 }, to: window)
     }
 
-    /// Puts a group where another one is now.
-    func moveGroup(_ id: UUID, before target: UUID, in window: NSWindow) {
-        var blocks = blocks(of: window)
-        guard id != target,
-              let from = blocks.firstIndex(where: { groupID(of: $0[0]) == id }),
-              let to = blocks.firstIndex(where: { groupID(of: $0[0]) == target }) else { return }
-        blocks.insert(blocks.remove(at: from), at: to)
-        apply(blocks.flatMap { $0 }, to: window)
+    // MARK: Drag and drop
+
+    /// The new order after putting `moving` next to `target`, or nil if there is nothing to do.
+    static func moved<T: Equatable>(_ moving: [T], in order: [T], beside target: [T], after: Bool) -> [T]? {
+        let target = target.filter { !moving.contains($0) }
+        guard moving.allSatisfy(order.contains),
+              let anchor = after ? target.last : target.first else { return nil }
+        var result = order.filter { !moving.contains($0) }
+        guard let index = result.firstIndex(of: anchor) else { return nil }
+        result.insert(contentsOf: moving, at: after ? index + 1 : index)
+        return result
     }
 
-    /// Moves a tab next to another one, joining that tab's group (or leaving its own).
-    func move(_ moving: NSWindow, to target: NSWindow) {
-        var order = blocks(of: target).flatMap { $0 }
-        guard moving !== target, let from = order.firstIndex(of: moving),
-              let to = order.firstIndex(of: target) else { return }
-        order.remove(at: from)
-        order.insert(moving, at: to)
-        (moving as? TerminalWindow)?.booGroup = groupID(of: target)
-        apply(order, to: target)
+    /// Drops what is being dragged next to `target`. A tab takes `group` as its group; a dragged
+    /// group keeps its tabs together and never goes inside another one.
+    func drop(beside target: [NSWindow], after: Bool, joining group: UUID?) -> Bool {
+        defer { drag = nil; dropMark = nil }
+        guard let drag, let first = target.first else { return false }
+        let blocks = blocks(of: first)
+        let order = blocks.flatMap { $0 }
+        switch drag {
+        case .tab(let tab):
+            guard let new = Self.moved([tab], in: order, beside: target, after: after) else { return false }
+            (tab as? TerminalWindow)?.booGroup = group
+            apply(new, to: first)
+        case .group(let id):
+            guard let moving = blocks.first(where: { groupID(of: $0[0]) == id }),
+                  let block = blocks.first(where: { $0.contains(first) }),
+                  let new = Self.moved(moving, in: order, beside: block, after: after) else { return false }
+            apply(new, to: first)
+        }
+        return true
     }
 
     /// Moves a tab to the end of the list, outside any group.
