@@ -54,7 +54,7 @@ extension NSWindow {
             Boo.logger.error("addTabbedWindow failed: \(error.localizedDescription, privacy: .public)")
         }
 
-        if success { BooYabai.stack(child, with: self) }
+        if success { BooYabai.gather(self) }
         return success
     }
 }
