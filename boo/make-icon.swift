@@ -25,3 +25,45 @@ let dir = "macos/Assets.xcassets/AppIconImage.imageset/"
 render(256, dir + "macOS-AppIcon-256px-128pt@2x.png")
 render(512, dir + "macOS-AppIcon-512px.png")
 render(1024, dir + "macOS-AppIcon-1024px.png")
+
+// The `macos-icon` alternates: the same ghost, filtered.
+func filtered(_ path: String, _ name: String, _ filters: [(String, [String: Any])]) {
+    var image = CIImage(contentsOf: URL(fileURLWithPath: path))!
+    let extent = image.extent
+    for (filter, values) in filters {
+        image = image.applyingFilter(filter, parameters: values).cropped(to: extent)
+    }
+    let out = "macos/Assets.xcassets/Alternate Icons/\(name)Image.imageset/macOS-AppIcon-1024px.png"
+    try! CIContext().writePNGRepresentation(of: image, to: URL(fileURLWithPath: out), format: .RGBA8,
+                                           colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)
+}
+let base = dir + "macOS-AppIcon-1024px.png"
+func mono(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> (String, [String: Any]) {
+    ("CIColorMonochrome", ["inputColor": CIColor(red: r, green: g, blue: b), "inputIntensity": 0.9])
+}
+filtered(base, "Blueprint", [mono(0.25, 0.5, 0.95)])
+filtered(base, "Chalkboard", [("CIPhotoEffectNoir", [:])])
+filtered(base, "Glass", [("CIBloom", ["inputRadius": 18, "inputIntensity": 0.7]), ("CIColorControls", ["inputSaturation": 0.6])])
+filtered(base, "Holographic", [("CIHueAdjust", ["inputAngle": 1.9]), ("CIVibrance", ["inputAmount": 0.6])])
+filtered(base, "Microchip", [mono(0.2, 0.85, 0.45)])
+filtered(base, "Paper", [("CIColorInvert", [:]), ("CIHueAdjust", ["inputAngle": Double.pi])])
+filtered(base, "Retro", [("CISepiaTone", ["inputIntensity": 0.85])])
+filtered(base, "Xray", [("CIPhotoEffectNoir", [:]), ("CIColorInvert", [:])])
+
+// The ghost alone, for the custom-color icon: the dark background becomes transparent.
+let photo = NSBitmapImageRep(data: source.tiffRepresentation!)!
+let cut = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: photo.pixelsWide, pixelsHigh: photo.pixelsHigh,
+    bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+    bytesPerRow: 0, bitsPerPixel: 0)!
+for y in 0..<photo.pixelsHigh {
+    for x in 0..<photo.pixelsWide {
+        let color = photo.colorAt(x: x, y: y)!.usingColorSpace(.deviceRGB)!
+        let light = max(color.redComponent, color.greenComponent, color.blueComponent)
+        let alpha = min(1, max(0, (light - 0.2) / 0.25))
+        var pixel = [Int(color.redComponent * alpha * 255), Int(color.greenComponent * alpha * 255),
+                     Int(color.blueComponent * alpha * 255), Int(alpha * 255)]
+        cut.setPixel(&pixel, atX: x, y: y)
+    }
+}
+try! cut.representation(using: .png, properties: [:])!
+    .write(to: URL(fileURLWithPath: "macos/Assets.xcassets/Custom Icon/CustomIconGhost.imageset/ghosty.png"))

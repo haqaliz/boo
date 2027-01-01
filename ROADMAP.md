@@ -14,8 +14,9 @@ integration with jump-to-prompt, in-terminal search, undo close, secure input, A
 - [ ] Prove the PR badge against a real open PR on GitHub and on Azure DevOps
 - [ ] Restart check: groups and names come back
 - [x] Commit the rename; public repo at github.com/haqaliz/boo, CI for the core library
-- [ ] CI for the app tests (needs a macOS runner)
-- [ ] Upstream watch: each Ghostty release, review security and crash fixes and port by hand
+- [x] CI for the app tests
+- [ ] Upstream watch (ongoing). Last done 2026-12-31: all published advisories covered and crash
+      fixes ported, except `983d59618` (cloneRow) and `cc975a401` (resize), which need newer page internals
 
 ## M1: Agent awareness
 
@@ -28,7 +29,8 @@ The reason to leave Warp should not be losing this.
 - [x] macOS notification when an unfocused tab finishes or waits
 
 - [ ] Hand-test with a real agent session
-- [ ] OpenCode hook, and native status reporting (OSC 7501) so Claude Code needs none
+- [x] Native status reporting (OSC 7501): Claude Code and OpenCode need no hooks
+- [x] Inbox in the title bar, laid out like Warp's
 
 ## M2: Survive restarts
 
@@ -36,8 +38,8 @@ The reason to leave Warp should not be losing this.
 - [x] Keep recent scrollback per pane (local, plain text, deleted once restored; off switch)
 - [x] Offer to resume Claude Code and OpenCode in restored tabs (typed, not run)
 - [x] Longer, visible "reopen closed tab" history
-- [ ] Scrollback survives a crash too (today it is saved only on a normal quit)
-- [ ] Resume the exact conversation when two agents share a folder
+- [x] Scrollback survives a crash too (saved every 30 seconds)
+- [x] Resume the exact Claude Code conversation (OpenCode still resumes the latest)
 
 ## M3: Find and drive
 
@@ -54,7 +56,7 @@ Built on the shell integration marks, without replacing the shell's editor.
 - [x] A failed command shows its exit code and duration on its tab
 - [x] Sticky header for the command whose output is on screen
 - [x] Filter the lines of the last output (⌥⌘L)
-- [ ] Pick any earlier block, and mark failed commands beside the output itself
+- [x] Pick any earlier command (⌥⌘P), and a red mark beside failed ones
 
 ## M5: Workspaces
 
@@ -64,15 +66,16 @@ Built on the shell integration marks, without replacing the shell's editor.
       and a repository's `.boo/snippets.json`; typed, never run
 - [x] Tab color by folder or SSH host, from `~/.config/boo/profiles.json`
 - [x] Drag a group's header onto another to reorder
-- [ ] Profiles that change theme or font, not only the tab color
+- [x] Profiles that change theme or font, through a config file per rule
 
 ## M6: Ship it
 
-- [ ] Pick a public name ("Boo" is taken by coder/boo, a terminal multiplexer)
+- [x] Public name: Boo (coder/boo, a terminal multiplexer, shares it)
 - [x] Settings window for the sidebar and view options
 - [ ] Developer ID signing, notarization, our own update feed (on hold: no releases for now)
 - [x] Own README and Linux icons; release and packaging files removed
-- [ ] Replace the alternate app icons (still Ghostty's ghost art) and the Ghostty wording in `HACKING.md`
+- [x] Alternate icons and `HACKING.md` are our own
+- [x] First release: v0.1.0, unsigned
 
 ## Ideas to revisit
 
