@@ -1,6 +1,6 @@
 # Boo
 
-Our own macOS terminal, started from Ghostty v1.4.0 and renamed throughout. Zig core, Swift app.
+Our own open-source terminal for running many coding agents, started from Ghostty v1.4.0 and renamed throughout. Zig core, Swift app.
 Build and test commands for the core are in @AGENTS.md; product plan in `ROADMAP.md`.
 
 ## Commands
@@ -22,7 +22,7 @@ Run `zig build` before the app tests: the app copies its resources from `zig-out
 | Sidebar, groups, view options, PR/diff badges | `macos/Sources/Features/Terminal/Boo/` |
 | Hooks into the app | `TerminalController.swift`, `Window Styles/TerminalWindow.swift`, `AppDelegate.swift` |
 | Tests for our code | `macos/Tests/BooTabsTests.swift` |
-| `+ghost` animation | `src/cli/ghost.zig` |
+| `+woo` animation | `src/cli/woo.zig` |
 | Build script, icon | `boo/` |
 
 ## Invariants
@@ -47,4 +47,4 @@ Boo may be in use: before replacing `/Applications/Boo.app`, check it has only i
 ## Workflow
 
 `boo-next` → `boo-begin-fast` (or `boo-begin`) → `boo-prd` → `boo-plan` → TDD → `boo-end-fast`
-(or `boo-end`). Branches are `<type>/<slug>/aliz` off `main-boo`; `origin` is github.com/haqaliz/boo (public). Releases are unsigned `.dmg` files; no signing or updater.
+(or `boo-end`). Branches are `<type>/<slug>/aliz` off `main-boo`; `origin` is github.com/haqaliz/boo (public). Every `ROADMAP.md` milestone ends with a tagged GitHub release. Releases are unsigned `.dmg` files until M5 adds signing and updates.

@@ -1,96 +1,109 @@
 # Boo Roadmap
 
-Boo aims to be the terminal for running many things at once, especially coding agents, with
-Warp's sidebar and Ghostty's speed, and no account or cloud.
+Boo is a public, open-source macOS terminal for running many coding agents at once: see them,
+steer them and let them work together, in real terminals, with no account and no cloud.
 
-Already inherited, so not listed below: splits, command palette, quick terminal, shell
-integration with jump-to-prompt, in-terminal search, undo close, secure input, AppleScript.
+## Decisions (2027-01-01)
 
-## M0: Settle what is built (next)
+| Topic | Decision |
+|---|---|
+| Audience | Public, open source |
+| Edge | Agent orchestration first, then project workspaces, then remote and durable work |
+| Agent UI | Agents keep their own terminal UI; Boo adds a control panel. No chat GUI for now |
+| Agent to agent | Boo is the hub (local command line and MCP server) |
+| Permissions | Reading and messaging are free; starting an agent or typing into a shell asks you |
+| First agents | Claude Code, OpenCode, Codex |
+| AI | Boo calls no models. An "orchestrator" is one of your own agent sessions using the hub |
+| Privacy | Nothing leaves the machine automatically. No accounts, no cloud or relay servers |
+| Releases | Every milestone ends with a tagged GitHub release |
+| Signing | Developer ID ($99 a year) when going public (M5); unsigned until then |
+| Platforms | macOS. Linux after macOS 1.0; keep the hub portable meanwhile |
+| Engine | Keep porting Ghostty's security and crash fixes; keep our changes out of the core |
+| Name | Boo, although coder/boo shares it |
 
-- [x] Vertical tabs, groups, colors, tab configs, view options, badges
-- [x] Full rename, gradient `+ghost`
-- [ ] Try by hand: hover ⋮/✕, double-click rename, drag and drop, pane rows, tooltips
-- [x] PR badge proved against a real open PR on GitHub
-- [ ] Prove the PR badge on Azure DevOps: the app does not see shell variables such as
-      `AZURE_DEVOPS_EXT_PAT`, so run `az devops login` first. Not yet seen working in the app
-- [ ] Restart check: groups and names come back
-- [x] Commit the rename; public repo at github.com/haqaliz/boo, CI for the core library
-- [x] CI for the app tests
-- [ ] Upstream watch (ongoing). Last done 2026-12-31: all published advisories covered and crash
-      fixes ported, except `983d59618` (cloneRow) and `cc975a401` (resize): they sit on about 140
-      unreleased engine commits, so take them with Ghostty's next release
+## Already built
 
-## M1: Agent awareness
+Vertical tabs with groups and colors, agent status and notifications, restore with scrollback,
+switcher and cross-tab search, command blocks, tab configs, worktree tabs, snippets, profiles,
+`boo://` links, and (0.2.0) a settings page. From Ghostty: splits, command palette, quick
+terminal, shell integration, search, secure input, AppleScript.
 
-The reason to leave Warp should not be losing this.
+Each milestone below starts with its own PRD (`boo-prd`) and plan (`boo-plan`) in a new session.
 
-- [x] Tab status from programs: working, waiting, done, failed (OSC 9/777 first, then a small
-      hook for Claude Code, see `boo/agents/`). Sidebar icon plus a group roll-up
-- [x] Unread ring on the pane and row; a shortcut to jump to the latest one
-- [x] Notification list with All / Unread / Errors
-- [x] macOS notification when an unfocused tab finishes or waits
+## M0: Release 0.2.0 (next)
 
-- [ ] Hand-test with a real agent session
-- [x] Native status reporting (OSC 7501): Claude Code and OpenCode need no hooks
-- [x] Inbox in the title bar, laid out like Warp's
+- [ ] Merge `feat/settings-page/aliz` into `main-boo`, push, CI green
+- [ ] Try by hand: settings page, theme and icon, notifications (other tab, other app, long
+      command, click to jump), tab drag and drop, hover, rename, groups after restart, a real
+      agent session, PR badge on Azure DevOps (`az devops login` first)
+- [ ] Publish v0.2.0 (unsigned `.dmg`), with notes on allowing notifications in System Settings
 
-## M2: Survive restarts
+## M1: Agent hub (0.3)
 
-- [x] Restore groups, splits, folders and names, whatever the macOS setting says
-- [x] Keep recent scrollback per pane (local, plain text, deleted once restored; off switch)
-- [x] Offer to resume Claude Code and OpenCode in restored tabs (typed, not run)
-- [x] Longer, visible "reopen closed tab" history
-- [x] Scrollback survives a crash too (saved every 30 seconds)
-- [x] Resume the exact Claude Code conversation (OpenCode still resumes the latest)
+Agents can see and talk to each other through Boo.
 
-## M3: Find and drive
+- [ ] Local server in the app (Unix socket) with a `boo agents` command and an MCP server:
+      list, read output, send, start, wait
+- [ ] Claude Code, OpenCode and Codex appear with status; setup is one click or command
+- [ ] Permission rules as decided above; a visible log of every message; pause all
+- [ ] Safety: only local panes with a per-pane token may connect; message text is untrusted;
+      no agent can approve another's prompt; rate and loop limits
+- [ ] Protocol written so that it can later move into a background server (M7)
 
-- [x] Switcher (⌘P): find any pane by title, folder, branch or status
-- [x] Search output across all tabs, in the same switcher
-- [x] `boo://` links to open a folder, config or group, after confirming (`open boo://…` from scripts)
-- [x] Type into all panes of a tab (View menu; red border while on; keys only, not paste)
+## M2: Agent panel (0.4)
 
-## M4: Command blocks, lightly
+- [ ] A tab, like Settings: every agent with status, folder, branch and last message
+- [ ] Reply, jump to, stop, and answer permission prompts where the agent allows it
+- [ ] Message timeline between agents
+- [ ] Start an orchestrator: one of your agents, given the hub tools
 
-Built on the shell integration marks, without replacing the shell's editor.
+## M3: Parallel work (0.5)
 
-- [x] Copy (⌥⌘C) or select (⌥⌘A) the last command's output
-- [x] A failed command shows its exit code and duration on its tab
-- [x] Sticky header for the command whose output is on screen
-- [x] Filter the lines of the last output (⌥⌘L)
-- [x] Pick any earlier command (⌥⌘P), and a red mark beside failed ones
+- [ ] Worktree per agent, so parallel agents never edit the same files; clean up when done
+- [ ] Diff review panel per agent, with line comments sent back to it
 
-## M5: Workspaces
+## M4: Project workspaces (0.6)
 
-- [x] Tab configs keep split layouts, with a command per pane (split sizes are not kept)
-- [x] New Worktree Tab: branch name in, worktree and tab out
-- [x] Snippets with `{parameters}` in the command palette, from `~/.config/boo/snippets.json`
-      and a repository's `.boo/snippets.json`; typed, never run
-- [x] Tab color by folder or SSH host, from `~/.config/boo/profiles.json`
-- [x] Drag a group's header onto another to reorder
-- [x] Profiles that change theme or font, through a config file per rule
+- [ ] Open a project and get its tabs, splits (with sizes), commands, agents and worktrees
+- [ ] A shareable file in the repository; nothing in it runs without your confirmation
 
-## M6: Ship it
+## M5: Public 1.0
 
-- [x] Public name: Boo (coder/boo, a terminal multiplexer, shares it)
-- [x] Settings window for the sidebar and view options
-- [ ] Developer ID signing, notarization, our own update feed (on hold: no releases for now)
-- [x] Own README and Linux icons; release and packaging files removed
-- [x] Alternate icons and `HACKING.md` are our own
-- [x] First release: v0.1.0, unsigned
+- [ ] Developer ID signing and notarization
+- [ ] Signed auto-update from our own feed
+- [ ] Local crash reports and an issue template that asks for them
+- [ ] Documentation (Help menu opens ours, not Ghostty's), security and contributing notes
+- [ ] First-run setup: agents, notifications, shell integration
 
-## Ideas to revisit
+## M6: Browser and usage (1.1)
 
-Scriptable browser pane, SFTP drag and drop, durable SSH sessions, phone companion.
+- [ ] Browser pane that agents can read and drive
+- [ ] Usage and cost per agent, where the agent reports it
 
-## Not doing
+## M7: Durable and remote (1.2)
 
-Accounts, cloud sync, block sharing links, a built-in AI agent.
+- [ ] Background session server: agents survive quitting, crashes and updates
+- [ ] SSH sessions that survive sleep and network loss; remote agents appear in the hub
+
+## M8: Linux (2.0)
+
+- [ ] Sidebar, hub and panel in the GTK app
+
+## Ongoing
+
+- Upstream watch. Last done 2026-12-31: published advisories covered and crash fixes ported,
+  except `983d59618` (cloneRow) and `cc975a401` (resize), which sit on unreleased engine
+  commits; take them with Ghostty's next release.
+
+## Later ideas
+
+Chat view for agents, shared task board, phone companion over your own network, SFTP drag and drop.
 
 ## Sources
 
 Surveyed 2026-12-31: [Warp docs](https://docs.warp.dev/), [cmux changelog](https://cmux.com/docs/changelog),
 [Wave release notes](https://docs.waveterm.dev/releasenotes), [kitty](https://sw.kovidgoyal.net/kitty/overview/),
 [iTerm2](https://iterm2.com/features.html), [WezTerm](https://wezterm.org/features.html).
+Surveyed 2027-01-01: [T3 Code](https://github.com/pingdotgg/t3code), [cmux agents](https://cmux.com/next/docs/agents),
+[Claude Code cross-session messaging](https://code.claude.com/docs/en/cross-session-messaging).
 Re-check a feature there before writing its PRD; parts of some pages were only skimmed.
