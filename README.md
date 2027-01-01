@@ -42,4 +42,7 @@ boo/build.sh install    # build and copy to /Applications/Boo.app
 Links for scripts (each asks before doing anything): `open "boo://tab?dir=/path"`,
 `open boo://config/<name>`, `open boo://group/<name>`.
 
-Sidebar options are under View > Sidebar Settings. See [ROADMAP.md](ROADMAP.md) for what comes next.
+Sidebar options are under View > Sidebar Settings.
+
+Pull request badges use `gh` and `az`. Boo does not see your shell's variables, so sign in once
+with `gh auth login`, and for Azure DevOps `az devops login`. See [ROADMAP.md](ROADMAP.md) for what comes next.

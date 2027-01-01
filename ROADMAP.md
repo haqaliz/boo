@@ -11,7 +11,7 @@ integration with jump-to-prompt, in-terminal search, undo close, secure input, A
 - [x] Vertical tabs, groups, colors, tab configs, view options, badges
 - [x] Full rename, gradient `+ghost`
 - [ ] Try by hand: hover ⋮/✕, double-click rename, drag and drop, pane rows, tooltips
-- [ ] Prove the PR badge against a real open PR on GitHub and on Azure DevOps
+- [x] PR badge lookup proved against a real open PR on GitHub and on Azure DevOps
 - [ ] Restart check: groups and names come back
 - [x] Commit the rename; public repo at github.com/haqaliz/boo, CI for the core library
 - [x] CI for the app tests
