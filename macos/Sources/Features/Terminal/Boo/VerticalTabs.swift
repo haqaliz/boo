@@ -79,6 +79,7 @@ final class BooTabsMenu: NSObject, NSMenuItemValidation {
             ("Copy Last Output", #selector(copyOutput), "c"),
             ("Select Last Output", #selector(selectOutput), "a"),
             ("Filter Last Output…", #selector(filterOutput), "l"),
+            ("Recent Commands…", #selector(showCommands), "p"),
         ]
         for (index, block) in blocks.enumerated() {
             let item = NSMenuItem(title: block.0, action: block.1, keyEquivalent: block.2)
@@ -86,11 +87,11 @@ final class BooTabsMenu: NSObject, NSMenuItemValidation {
             item.target = self
             view.insertItem(item, at: 5 + index)
         }
-        view.insertItem(.separator(), at: 8)
+        view.insertItem(.separator(), at: 9)
         let settings = NSMenuItem(title: "Sidebar Settings…", action: #selector(showSettings), keyEquivalent: "")
         settings.target = self
-        view.insertItem(settings, at: 9)
-        view.insertItem(.separator(), at: 10)
+        view.insertItem(settings, at: 10)
+        view.insertItem(.separator(), at: 11)
     }
 
     @objc private func toggle() { BooTabs.toggle() }
@@ -101,7 +102,7 @@ final class BooTabsMenu: NSObject, NSMenuItemValidation {
 
     /// Beeps when there is no output to act on, such as without shell integration.
     private func withOutput(select: Bool = false, _ body: (String) -> Void) {
-        guard let view = focused, let text = BooBlocks.lastOutput(of: view, select: select) else {
+        guard let view = focused, let text = BooBlocks.output(of: view, select: select) else {
             NSSound.beep()
             return
         }
@@ -115,6 +116,11 @@ final class BooTabsMenu: NSObject, NSMenuItemValidation {
     @objc private func filterOutput() {
         guard let window = NSApp.keyWindow else { return }
         withOutput { BooStore.shared.filtering = (ObjectIdentifier(window), BooOutputFilter.lines($0)) }
+    }
+
+    @objc private func showCommands() {
+        guard let window = NSApp.keyWindow else { return }
+        BooStore.shared.history = ObjectIdentifier(window)
     }
 
     @objc private func showSettings() { BooSettingsView.show() }
@@ -162,6 +168,14 @@ struct BooLayout<Content: View>: View {
                     guard !shown else { return }
                     store.switching = nil
                     if let view = controller?.focusedSurface { Boo.moveFocus(to: view) }
+                }))
+            }
+            if let window = controller?.window, store.history == ObjectIdentifier(window),
+               let surface = controller?.focusedSurface {
+                BooCommandHistory(surface: surface, isPresented: Binding(get: { true }, set: { shown in
+                    guard !shown else { return }
+                    store.history = nil
+                    Boo.moveFocus(to: surface)
                 }))
             }
             if let window = controller?.window, let filtering = store.filtering,
@@ -413,7 +427,6 @@ private struct BooSidebar: View {
     @AppStorage(BooTabs.widthKey, store: .boo) private var width = BooTabs.defaultWidth
     @ObservedObject private var store = BooStore.shared
     @ObservedObject private var activity = BooActivity.shared
-    @State private var showingNotifications = false
     @AppStorage(BooPaneSession.restoreKey, store: .boo) private var restoreScrollback = true
     @State private var dragStartWidth: Double?
     @State private var showingOptions = false
@@ -489,10 +502,6 @@ private struct BooSidebar: View {
                     .accessibilityHidden(true)
                 TextField("Search tabs...", text: $store.query)
                     .textFieldStyle(.plain)
-                button(activity.unreadCount > 0 ? "bell.badge" : "bell", "Notifications (⇧⌘U jumps to unread)") {
-                    showingNotifications.toggle()
-                }
-                .popover(isPresented: $showingNotifications, arrowEdge: .bottom) { BooNotificationList() }
                 button("slider.horizontal.3", "View options") { showingOptions.toggle() }
                     .popover(isPresented: $showingOptions, arrowEdge: .bottom) { BooViewOptionsPanel() }
                 button("plus", "New tab") { controller?.newWindowForTab(nil) }

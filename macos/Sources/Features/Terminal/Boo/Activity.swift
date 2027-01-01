@@ -109,8 +109,11 @@ final class BooActivity: ObservableObject {
         let id = UUID()
         let surface: UUID
         let title: String
+        /// The branch of the pane's folder, or the folder itself outside a repository.
+        let place: String
         let message: String
-        let isError: Bool
+        let state: BooState
+        var isError: Bool { state == .failed }
         let date = Date()
         var unread: Bool
     }
@@ -125,6 +128,8 @@ final class BooActivity: ObservableObject {
         let watched = NSApp.isActive && surface.focused && surface.window?.isKeyWindow == true
         let id = surface.id
         let title = surface.title
+        let pwd = surface.pwd
+        let place = pwd.flatMap { BooTabs.gitBranch(at: $0) } ?? pwd?.abbreviatedPath ?? ""
         DispatchQueue.main.async {
             let before = self.panes[id] ?? BooPaneActivity()
             let after = before.applying(event, watched: watched)
@@ -139,11 +144,16 @@ final class BooActivity: ObservableObject {
                 text = "\(exit > 0 ? "Command failed" : "Command finished") after \(BooPaneActivity.duration(seconds))"
             }
             if case .progressFailed = event { text = "Reported an error" }
+            if event == .progressEnded && after.state == .done && before.state != .done { text = "Task completed." }
             guard let text, !watched else { return }
-            self.entries.insert(Entry(surface: id, title: title, message: text,
-                                      isError: after.state == .failed, unread: true), at: 0)
+            self.entries.insert(Entry(surface: id, title: title, place: place, message: text,
+                                      state: after.state, unread: true), at: 0)
             self.entries = Array(self.entries.prefix(100))
         }
+    }
+
+    func markAllRead() {
+        for index in entries.indices { entries[index].unread = false }
     }
 
     func seen(_ surface: UUID) {
@@ -192,65 +202,135 @@ final class BooActivity: ObservableObject {
     }
 }
 
-/// The notification list behind the sidebar's bell button.
+/// The inbox button in the title bar.
+struct BooNotificationButton: View {
+    @ObservedObject private var activity = BooActivity.shared
+    @State private var open = false
+
+    var body: some View {
+        Button { open.toggle() } label: {
+            Image(systemName: "tray")
+                .frame(width: 24, height: 20)
+                .overlay(alignment: .topTrailing) {
+                    if activity.unreadCount > 0 {
+                        Circle().fill(Color.red).frame(width: 7, height: 7)
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.trailing, 8)
+        .padding(.top, 2)
+        .help("Notifications (⇧⌘U jumps to unread)")
+        .accessibilityLabel("Notifications, \(activity.unreadCount) unread")
+        .popover(isPresented: $open, arrowEdge: .bottom) { BooNotificationList(close: { open = false }) }
+    }
+}
+
 struct BooNotificationList: View {
-    enum Filter: String, CaseIterable { case all = "All", unread = "Unread", errors = "Errors" }
+    enum Filter: String, CaseIterable {
+        case all = "All tabs", unread = "Unread", errors = "Errors"
+
+        func includes(_ entry: BooActivity.Entry) -> Bool {
+            switch self {
+            case .all: true
+            case .unread: entry.unread
+            case .errors: entry.isError
+            }
+        }
+    }
+
+    var close: () -> Void = {}
 
     @ObservedObject private var activity = BooActivity.shared
     @State private var filter = Filter.all
 
-    private var shown: [BooActivity.Entry] {
-        activity.entries.filter {
-            switch filter {
-            case .all: true
-            case .unread: $0.unread
-            case .errors: $0.isError
-            }
-        }
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Picker("Filter", selection: $filter) {
-                ForEach(Filter.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("Notifications").font(.system(size: 13, weight: .medium))
+                Spacer()
+                Button(action: close) { Image(systemName: "xmark") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Close")
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
+            .padding(12)
+            Divider()
+            HStack(spacing: 6) {
+                ForEach(Filter.allCases, id: \.self) { chip($0) }
+            }
+            .padding(12)
+            let shown = activity.entries.filter(filter.includes)
             if shown.isEmpty {
-                Text("Nothing here").foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 60)
+                Text("No notifications").foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 60)
             } else {
                 ScrollView {
-                    VStack(spacing: 2) {
+                    VStack(spacing: 0) {
                         ForEach(shown) { entry in
-                            Button { activity.jump(to: entry.surface) } label: { line(entry) }
+                            Button {
+                                close()
+                                activity.jump(to: entry.surface)
+                            } label: { card(entry) }
                                 .buttonStyle(.plain)
+                            Divider()
                         }
                     }
                 }
-                .frame(maxHeight: 320)
+                .frame(height: min(CGFloat(shown.count) * 86, 420))
+            }
+        }
+        .frame(width: 400)
+        // Closing the inbox is what marks it read, so the dots are visible while it is open.
+        .onDisappear { activity.markAllRead() }
+    }
+
+    /// A chip is shown for "All tabs" and for filters that have something in them.
+    @ViewBuilder
+    private func chip(_ option: Filter) -> some View {
+        let count = activity.entries.filter(option.includes).count
+        if option == .all || count > 0 {
+            Button("\(option.rawValue) (\(count))") { filter = option }
+                .buttonStyle(.plain)
+                .font(.system(size: 12, weight: .medium))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(RoundedRectangle(cornerRadius: 5).fill(Color.primary.opacity(filter == option ? 0.14 : 0.04)))
+                .accessibilityAddTraits(filter == option ? .isSelected : [])
+        }
+    }
+
+    private func card(_ entry: BooActivity.Entry) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "terminal")
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(Color.primary.opacity(0.1)))
+                .overlay(alignment: .bottomTrailing) {
+                    if let badge = entry.state.symbol {
+                        Image(systemName: badge)
+                            .font(.system(size: 7, weight: .black))
+                            .foregroundStyle(.white)
+                            .frame(width: 12, height: 12)
+                            .background(Circle().fill(entry.state.color))
+                            .offset(x: 3, y: 2)
+                    }
+                }
+            VStack(alignment: .leading, spacing: 2) {
+                HStack {
+                    Label(entry.place, systemImage: "arrow.triangle.branch").lineLimit(1)
+                    Spacer()
+                    Text(entry.date, format: .relative(presentation: .named))
+                }
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                Text(entry.title).font(.system(size: 13, weight: .semibold)).lineLimit(3)
+                Text(entry.message).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(2)
             }
         }
         .padding(12)
-        .frame(width: 300)
-    }
-
-    private func line(_ entry: BooActivity.Entry) -> some View {
-        HStack(alignment: .top, spacing: 8) {
-            Circle()
-                .fill(entry.isError ? Color.red : entry.unread ? Color.accentColor : .clear)
-                .frame(width: 7, height: 7)
-                .padding(.top, 5)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(entry.title).lineLimit(1)
-                Text(entry.message).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(2)
-            }
-            Spacer(minLength: 0)
-            Text(entry.date, style: .time).font(.system(size: 11)).foregroundStyle(.secondary)
-        }
-        .padding(6)
+        .background(entry.unread ? Color.primary.opacity(0.05) : .clear)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityValue(entry.unread ? "Unread" : "")
+        .accessibilityValue(entry.unread ? "Unread" : entry.state.label)
     }
 }
 

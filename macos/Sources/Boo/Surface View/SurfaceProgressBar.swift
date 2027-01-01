@@ -8,10 +8,15 @@ struct SurfaceProgressBar: View {
 
     /// The icon's colors, softened so the bar glows without shouting.
     private static let iconColors = LinearGradient(
-        colors: [0x6FD3E3, 0x86A8EE, 0xAE98E4, 0xDC9DCB, 0xEDB491].map { hex in
-            Color(red: Double(hex >> 16) / 255, green: Double(hex >> 8 & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
-        },
+        colors: [
+            rgb(0x6F, 0xD3, 0xE3), rgb(0x86, 0xA8, 0xEE), rgb(0xAE, 0x98, 0xE4),
+            rgb(0xDC, 0x9D, 0xCB), rgb(0xED, 0xB4, 0x91),
+        ],
         startPoint: .leading, endPoint: .trailing)
+
+    private static func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {
+        Color(red: red / 255, green: green / 255, blue: blue / 255)
+    }
 
     /// Errors and pauses keep their own color so that they stand out.
     private var style: AnyShapeStyle {

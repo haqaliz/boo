@@ -233,6 +233,7 @@ class AppDelegate: NSObject,
         BooTabsMenu.shared.install()
         BooLinkHandler.shared.install()
         BooProfiles.shared.install()
+        BooPaneSession.startAutosave()
 
         // Register our service provider. This must happen after everything is initialized.
         NSApp.servicesProvider = ServiceProvider()

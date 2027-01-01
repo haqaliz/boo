@@ -261,6 +261,12 @@ const Mouse = struct {
     /// only process link hover events when the mouse actually moves cells.
     link_point: ?terminal.point.Coordinate = null,
 
+    /// Returns true if the given mods match our mods. Only binding
+    /// modifiers are compared because those are all that we store.
+    fn modsEqual(self: *const Mouse, mods: input.Mods) bool {
+        return self.mods.equal(mods.binding());
+    }
+
     /// Return the left-click pin only if it still belongs to the active screen.
     fn activeLeftClickPin(self: *const Mouse, screens: *const terminal.ScreenSet) ?*terminal.Pin {
         return self.selection_gesture.validatedLeftClickPin(screens);
@@ -1608,7 +1614,7 @@ fn searchCallback_(
 /// The renderer state mutex MUST NOT be held.
 fn modsChanged(self: *Surface, mods: input.Mods) void {
     // The only place we keep track of mods currently is on the mouse.
-    if (!self.mouse.mods.equal(mods)) {
+    if (!self.mouse.modsEqual(mods)) {
         // The mouse mods only contain binding modifiers since we don't
         // want caps/num lock or sided modifiers to affect the mouse.
         self.mouse.mods = mods.binding();
@@ -1633,6 +1639,31 @@ fn modsChanged(self: *Surface, mods: input.Mods) void {
             log.warn("failed to notify renderer of mods change err={}", .{err});
         };
     }
+}
+
+/// Call this with the mods a mouse event carries. They only differ from
+/// ours if we missed the key event that changed them: a release can go to
+/// another app after a global hotkey takes focus, or be held back while an
+/// input method is composing. A mouse shape that a modifier key set would
+/// then be stale, so set it again from the mods.
+///
+/// The renderer state mutex MUST NOT be held.
+fn mouseModsChanged(self: *Surface, mods: input.Mods) !void {
+    if (self.mouse.mods.equal(mods.binding())) return;
+    self.modsChanged(mods);
+
+    if ((SurfaceMouse{
+        .physical_key = .unidentified,
+        .mouse_event = self.io.terminal.flags.mouse_event,
+        .mouse_shape = self.io.terminal.mouse_shape,
+        .mods = self.mouse.mods,
+        .over_link = self.mouse.over_link,
+        .hidden = self.mouse.hidden,
+    }).modsToMouseShape()) |shape| _ = try self.rt_app.performAction(
+        .{ .surface = self },
+        .mouse_shape,
+        shape,
+    );
 }
 
 /// Call this whenever the mouse moves or mods changed. The time
@@ -2858,7 +2889,7 @@ pub fn keyCallback(
 
     // If our mouse modifiers change we may need to change our
     // link highlight state.
-    if (!self.mouse.mods.equal(event.mods)) mouse_mods: {
+    if (!self.mouse.modsEqual(event.mods)) mouse_mods: {
         // Update our modifiers, this will update mouse mods too
         self.modsChanged(event.mods);
 
@@ -3939,7 +3970,7 @@ pub fn mouseButtonCallback(
     if (self.mouse.hidden) self.showMouse();
 
     // Update our modifiers if they changed
-    self.modsChanged(mods);
+    try self.mouseModsChanged(mods);
 
     // This is set to true if the terminal is allowed to capture the shift
     // modifier. Note we can do this more efficiently probably with less
@@ -4721,7 +4752,7 @@ pub fn cursorPosCallback(
     if (self.mouse.hidden) self.showMouse();
 
     // Update our modifiers if they changed
-    if (mods) |v| self.modsChanged(v);
+    if (mods) |v| try self.mouseModsChanged(v);
 
     // The mouse position in the viewport
     const pos_vp = self.posToViewport(pos.x, pos.y);
@@ -6702,6 +6733,20 @@ test "Mouse.click_state holds every button" {
     for (mouse.click_state) |state| {
         try std.testing.expectEqual(.press, state);
     }
+}
+
+test "Mouse.modsEqual ignores lock and sided mods" {
+    const testing = std.testing;
+    const mouse: Mouse = .{ .mods = .{ .shift = true } };
+    try testing.expect(mouse.modsEqual(.{ .shift = true }));
+    try testing.expect(mouse.modsEqual(.{ .shift = true, .num_lock = true }));
+    try testing.expect(mouse.modsEqual(.{ .shift = true, .caps_lock = true }));
+    try testing.expect(mouse.modsEqual(.{
+        .shift = true,
+        .sides = .{ .shift = .right },
+    }));
+    try testing.expect(!mouse.modsEqual(.{}));
+    try testing.expect(!mouse.modsEqual(.{ .shift = true, .ctrl = true }));
 }
 
 test "promptClickRelativeRow" {

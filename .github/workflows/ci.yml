@@ -1,4 +1,4 @@
-# Checks only. Boo publishes no releases and signs nothing.
+# Checks only: nothing is published or signed here.
 name: CI
 on:
   push:
@@ -16,3 +16,17 @@ jobs:
         with:
           version: 0.17.1
       - run: zig build test-lib-vt
+  app:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - run: brew install gettext
+      - run: xcodebuild -downloadComponent MetalToolchain
+      - run: zig build -Demit-macos-app=false
+      - run: >
+          xcodebuild -project macos/Boo.xcodeproj -scheme Boo -configuration Debug
+          SYMROOT="$PWD/macos/build" -skip-testing BooUITests
+          CODE_SIGNING_ALLOWED=NO test

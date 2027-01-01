@@ -118,8 +118,11 @@ final class BooRepoStatus {
         }
         switch remote {
         case .github:
-            let found = json(run("gh", ["pr", "view", branch, "--json", "number,url,state"], in: directory))
-            guard let pr = found as? [String: Any], pr["state"] as? String == "OPEN",
+            // Name the repository: with an `upstream` remote, gh would otherwise look there.
+            let found = json(run("gh", ["pr", "list", "--repo", origin.trimmingCharacters(in: .whitespacesAndNewlines),
+                                        "--head", branch, "--state", "open", "--limit", "1",
+                                        "--json", "number,url"], in: directory))
+            guard let pr = (found as? [[String: Any]])?.first,
                   let number = pr["number"] as? Int,
                   let url = (pr["url"] as? String).flatMap(URL.init(string:)), url.scheme == "https"
             else { return nil }

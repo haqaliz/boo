@@ -1656,6 +1656,8 @@ extension Boo {
                 guard let surface = target.target.surface else { return }
                 guard let surfaceView = self.surfaceView(from: surface) else { return }
 
+                // Back at the prompt, so nothing is still in progress (OSC 7501's lifetime rule).
+                DispatchQueue.main.async { surfaceView.progressReport = nil }
                 BooActivity.shared.record(
                     .commandFinished(exit: Int(v.exit_code), seconds: Double(v.duration) / 1e9),
                     from: surfaceView)

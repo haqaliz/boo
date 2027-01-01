@@ -1,5 +1,6 @@
 #if os(macOS)
 import AppKit
+import BooKit
 
 /// The splits of a saved tab config, with the folder and command of each pane.
 indirect enum BooPaneLayout: Codable, Equatable {
@@ -176,10 +177,12 @@ struct BooSnippet: Codable, Equatable {
 struct BooProfile: Codable, Equatable {
     var folder: String?
     var host: String?
-    let color: String
+    var color: String?
+    /// A Boo config file applied on top of yours while the rule matches: theme, font, opacity.
+    var config: String?
 
     var tabColor: TerminalTabColor? {
-        TerminalTabColor.allCases.first { String(describing: $0) == color.lowercased() }
+        TerminalTabColor.allCases.first { String(describing: $0) == color?.lowercased() }
     }
 
     func matches(folder pwd: String, host ssh: String?) -> Bool {
@@ -236,6 +239,23 @@ final class BooProfiles {
 
     private var timer: Timer?
     private var original: [ObjectIdentifier: (own: TerminalTabColor, applied: TerminalTabColor)] = [:]
+    /// The extra config file currently applied to each pane.
+    private var themed: [UUID: String] = [:]
+
+    private func theme(_ view: Boo.SurfaceView, with file: String?) {
+        guard themed[view.id] != file, let surface = view.surface,
+              let base = (NSApp.delegate as? AppDelegate)?.boo.config.config,
+              let config = boo_config_clone(base) else { return }
+        defer { boo_config_free(config) }
+        if let file {
+            let path = (file as NSString).expandingTildeInPath
+            guard FileManager.default.fileExists(atPath: path) else { return }
+            boo_config_load_file(config, path)
+        }
+        boo_config_finalize(config)
+        boo_surface_update_config(surface, config)
+        themed[view.id] = file
+    }
 
     func install() {
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
@@ -247,12 +267,14 @@ final class BooProfiles {
         let file = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/boo/profiles.json")
         let rules = (try? Data(contentsOf: file))
             .flatMap { try? JSONDecoder().decode([BooProfile].self, from: $0) } ?? []
-        guard !rules.isEmpty || !original.isEmpty else { return }
+        guard !rules.isEmpty || !original.isEmpty || !themed.isEmpty else { return }
         for controller in TerminalController.all {
             guard let window = controller.window as? TerminalWindow,
                   let view = controller.focusedSurface else { continue }
             let host = view.surfaceModel?.foregroundPID.flatMap { BooProfile.sshHost(BooProfile.arguments(of: $0)) }
-            let color = rules.first { $0.matches(folder: view.pwd ?? "", host: host) }?.tabColor
+            let rule = rules.first { $0.matches(folder: view.pwd ?? "", host: host) }
+            theme(view, with: rule?.config)
+            let color = rule?.tabColor
             let key = ObjectIdentifier(window)
             if let color {
                 let own = original[key]?.own ?? window.tabColor
