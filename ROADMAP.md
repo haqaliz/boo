@@ -30,13 +30,13 @@ terminal, shell integration, search, secure input, AppleScript.
 
 Each milestone below starts with its own PRD (`boo-prd`) and plan (`boo-plan`) in a new session.
 
-## M0: Release 0.2.0 (next)
+## M0: Release 0.2.0 (hand tests left; M1 next)
 
-- [ ] Merge `feat/settings-page/aliz` into `main-boo`, push, CI green
+- [x] Merge `feat/settings-page/aliz` into `main-boo`, push, CI green
 - [ ] Try by hand: settings page, theme and icon, notifications (other tab, other app, long
       command, click to jump), tab drag and drop, hover, rename, groups after restart, a real
       agent session, PR badge on Azure DevOps (`az devops login` first)
-- [ ] Publish v0.2.0 (unsigned `.dmg`), with notes on allowing notifications in System Settings
+- [x] Publish v0.2.0 (unsigned `.dmg`), with notes on allowing notifications in System Settings
 
 ## M1: Agent hub (0.3)
 
